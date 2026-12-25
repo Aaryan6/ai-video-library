@@ -3,7 +3,7 @@
   find  <words...> [--in captions|animations|themes|backgrounds|assets|sfx|music] [--type <type>] [--where speaker|full] [--max 20]
   show  <id>                                 show all metadata and paths for one item
   use   <id> <project folder>                copy item + required fonts, styles, and images into a project
-  update                                     pull latest items from GitHub and refresh the installed skill
+  update [--preview | --refresh-skill]       pull library updates; --preview shows incoming diff, --refresh-skill updates installed skill
   check                                      check for videos, absolute paths, missing files/posters, stale index
   poster <captions/<slug> | animations/components/<pack> | backgrounds/<slug>> [--force]
   build                                      rebuild catalog.json and data.js
@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import argparse
+import difflib
 import io
 import json
 import os
@@ -148,10 +149,102 @@ def maybe_check_update() -> None:
 
     if remote_sha and remote_sha != local_sha:
         me = pathlib.Path(__file__).resolve().as_posix()
-        print(f'\nUpdate available: newer items are on GitHub. Run `python "{me}" update` to sync.')
+        print(
+            f'\nUpdate available: newer items are on GitHub. Ask the user before updating; '
+            f'run `python "{me}" update --preview` to inspect incoming changes (including any SKILL.md diff).'
+        )
 
 
-def cmd_update() -> None:
+def _upstream_ref() -> str:
+    r = _git("rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}", timeout=5)
+    if r and r.returncode == 0 and r.stdout.strip():
+        return r.stdout.strip()
+    return "origin/main"
+
+
+def _print_unified_diff(old_text: str, new_text: str, old_label: str, new_label: str) -> bool:
+    lines = list(
+        difflib.unified_diff(
+            old_text.splitlines(keepends=True),
+            new_text.splitlines(keepends=True),
+            fromfile=old_label,
+            tofile=new_label,
+        )
+    )
+    if not lines:
+        return False
+    print("".join(lines).rstrip())
+    return True
+
+
+def _skill_diffs_against_installed(repo_skill: pathlib.Path, inst_skill: pathlib.Path) -> list[tuple[str, str, str]]:
+    """Return [(rel_path, installed_text, repo_text)] for skill files that differ."""
+    diffs = []
+    for rel in ("SKILL.md", "scripts/lib.py"):
+        src = repo_skill / rel
+        dst = inst_skill / rel
+        if not src.is_file():
+            continue
+        new_text = src.read_text(encoding="utf-8", errors="replace")
+        old_text = dst.read_text(encoding="utf-8", errors="replace") if dst.is_file() else ""
+        if old_text != new_text:
+            diffs.append((rel, old_text, new_text))
+    return diffs
+
+
+def cmd_update_preview() -> None:
+    """Fetch origin without modifying working tree or installed skill, and show incoming changes + any skill diff."""
+    if not (L / ".git").is_dir():
+        sys.exit(f"{L} is not a git clone; clone https://github.com/Aaryan6/ai-video-library to enable updates.")
+    r = _git("fetch", "origin", timeout=30)
+    if not r or r.returncode != 0:
+        sys.exit(f"Could not fetch origin in {L}:\n{(r.stderr if r else 'git not available').strip()}")
+
+    up = _upstream_ref()
+    log_r = _git("log", "--oneline", f"HEAD..{up}", timeout=10)
+    commits = log_r.stdout.strip() if log_r and log_r.returncode == 0 else ""
+
+    here = pathlib.Path(__file__).resolve()
+    repo_skill = (L / "skill").resolve()
+    inst_skill = here.parents[1]
+
+    if not commits:
+        print("Repo is already up to date with", up)
+    else:
+        print(f"Incoming commits ({up}):\n{commits}\n")
+        stat_r = _git("diff", "--stat", f"HEAD..{up}", timeout=10)
+        if stat_r and stat_r.returncode == 0 and stat_r.stdout.strip():
+            print("Files changed:\n" + stat_r.stdout.strip() + "\n")
+
+    any_skill_diff = False
+    for rel in ("SKILL.md", "scripts/lib.py"):
+        up_show = _git("show", f"{up}:skill/{rel}", timeout=10)
+        if not up_show or up_show.returncode != 0:
+            continue
+        new_text = up_show.stdout
+        cur_file = inst_skill / rel if inst_skill != repo_skill else repo_skill / rel
+        old_text = cur_file.read_text(encoding="utf-8", errors="replace") if cur_file.is_file() else ""
+        if old_text != new_text:
+            if not any_skill_diff:
+                print("=== Skill instruction / CLI changes (review before applying) ===")
+            any_skill_diff = True
+            _print_unified_diff(old_text, new_text, f"installed/{rel}", f"{up}/skill/{rel}")
+            print()
+
+    if not any_skill_diff:
+        print("No changes to SKILL.md or scripts/lib.py.")
+    else:
+        me = here.as_posix()
+        print("No files were modified. Ask the user to approve before running:")
+        print(f'  python "{me}" update                   # pull library items only')
+        if inst_skill != repo_skill:
+            print(f'  python "{me}" update --refresh-skill   # also apply the SKILL.md / lib.py changes above')
+
+
+def cmd_update(preview: bool = False, refresh_skill: bool = False) -> None:
+    if preview:
+        cmd_update_preview()
+        return
     if not (L / ".git").is_dir():
         sys.exit(f"{L} is not a git clone; clone https://github.com/Aaryan6/ai-video-library to enable updates.")
     before = {k: len(v) for k, v in load().get("sections", {}).items()}
@@ -212,16 +305,6 @@ def cmd_update() -> None:
         if b.returncode == 0:
             print("Rebuilt local index to include both upstream and your local items.")
 
-    # 6. If installed outside the repo (e.g. ~/.claude/skills/ai-video-library), refresh SKILL.md and lib.py
-    here = pathlib.Path(__file__).resolve()
-    repo_skill = (L / "skill").resolve()
-    inst_skill = here.parents[1]
-    skill_refreshed = False
-    if inst_skill != repo_skill and (repo_skill / "SKILL.md").is_file():
-        shutil.copy2(repo_skill / "SKILL.md", inst_skill / "SKILL.md")
-        shutil.copy2(repo_skill / "scripts" / "lib.py", inst_skill / "scripts" / "lib.py")
-        skill_refreshed = True
-
     after = {k: len(v) for k, v in load().get("sections", {}).items()}
     after_total = sum(after.values())
     if head_before == head_after:
@@ -230,8 +313,36 @@ def cmd_update() -> None:
         diffs = [f"{after[k] - before.get(k, 0):+d} {k}" for k in after if after[k] != before.get(k, 0)]
         delta = f" ({', '.join(diffs)})" if diffs else ""
         print(f"Updated ai-video-library: {before_total} -> {after_total} items{delta}.")
-    if skill_refreshed:
-        print(f"Refreshed installed skill in {inst_skill.as_posix()}")
+
+    # 6. Never silently overwrite an installed skill copy; show the diff unless --refresh-skill was explicitly passed
+    here = pathlib.Path(__file__).resolve()
+    repo_skill = (L / "skill").resolve()
+    inst_skill = here.parents[1]
+    if inst_skill != repo_skill and (repo_skill / "SKILL.md").is_file():
+        skill_diffs = _skill_diffs_against_installed(repo_skill, inst_skill)
+        if not skill_diffs:
+            if refresh_skill:
+                print(f"Installed skill in {inst_skill.as_posix()} is already up to date.")
+        elif refresh_skill:
+            for rel, _, _ in skill_diffs:
+                dst = inst_skill / rel
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(repo_skill / rel, dst)
+            names = ", ".join(rel for rel, _, _ in skill_diffs)
+            print(f"Refreshed installed skill ({names}) in {inst_skill.as_posix()}")
+        else:
+            print("\n=== Pending skill update (NOT applied automatically) ===")
+            for rel, old_text, new_text in skill_diffs:
+                _print_unified_diff(old_text, new_text, f"installed/{rel}", f"repo/skill/{rel}")
+                print()
+            me = here.as_posix()
+            print("Installed SKILL.md / scripts/lib.py were NOT overwritten.")
+            print(f'Review the diff above and run `python "{me}" update --refresh-skill` only if you approve.')
+    elif head_before != head_after:
+        sk_diff = _git("diff", f"{head_before}..{head_after}", "--", "skill/SKILL.md", "skill/scripts/lib.py", timeout=10)
+        if sk_diff and sk_diff.returncode == 0 and sk_diff.stdout.strip():
+            print("\n=== Skill files changed in this pull ===")
+            print(sk_diff.stdout.strip())
 
 
 def cmd_show(i: dict) -> None:
@@ -424,6 +535,8 @@ def main() -> None:
     p.add_argument("--where", choices=["speaker", "full"])
     p.add_argument("--max", type=int, default=20)
     p.add_argument("--force", action="store_true")
+    p.add_argument("--preview", action="store_true")
+    p.add_argument("--refresh-skill", action="store_true")
     a = p.parse_args()
 
     if a.cmd == "find":
@@ -433,7 +546,7 @@ def main() -> None:
     elif a.cmd == "use" and len(a.words) == 2:
         cmd_use(resolve_one(a.words[0]), a.words[1])
     elif a.cmd == "update":
-        cmd_update()
+        cmd_update(preview=a.preview, refresh_skill=a.refresh_skill)
     elif a.cmd == "check":
         cmd_check()
     elif a.cmd == "poster" and a.words:

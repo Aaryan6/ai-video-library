@@ -20,7 +20,9 @@ LIB find cinematic --in music                  # search AI instrumental music
 LIB find --in themes                           # list all visual themes
 LIB show <id>                                  # full metadata + file path
 LIB use <id> <project-folder>                  # copy item + required fonts/CSS/assets into a project
-LIB update                                     # pull the latest items from GitHub and refresh the installed skill
+LIB update --preview                           # inspect incoming commits and any SKILL.md / lib.py diff (read-only)
+LIB update                                     # pull the latest library items (leaves installed skill untouched)
+LIB update --refresh-skill                     # apply reviewed SKILL.md / lib.py updates to the installed skill
 LIB check                                      # verify files, posters, and zero absolute paths
 LIB build                                      # rebuild catalog.json and data.js
 ```
@@ -37,7 +39,12 @@ LIB build                                      # rebuild catalog.json and data.j
 
 ## Staying in sync
 
-`LIB find` quietly checks GitHub at most once every 24 hours. If it prints `Update available: newer items are on GitHub` (or whenever the user asks to sync/update the library), run `LIB update` to pull the latest captions, animations, themes, SFX, music, and skill updates automatically.
+`LIB find` quietly checks GitHub at most once every 24 hours without modifying any files. If it prints `Update available: newer items are on GitHub` (or when the user asks to check for updates):
+
+1. **Ask the user first.** Never run `LIB update` automatically without user approval.
+2. **Preview changes first:** Run `LIB update --preview` (read-only `git fetch`) and show the user the incoming commits, changed files, and the exact diff of `SKILL.md` and `scripts/lib.py` if either changed.
+3. **Pull library items only after approval:** Run `LIB update`. By default this pulls captions, animations, themes, backgrounds, assets, SFX, and music, and does **not** overwrite the installed `SKILL.md` or `scripts/lib.py` (it prints any pending diff instead).
+4. **Refresh skill instructions only with explicit approval:** If `SKILL.md` or `scripts/lib.py` changed and the user explicitly approves the diff, run `LIB update --refresh-skill`.
 
 ## Sections & filters
 
