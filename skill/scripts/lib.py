@@ -3,6 +3,7 @@
   find  <words...> [--in captions|animations|themes|backgrounds|assets|sfx|music] [--type <type>] [--where speaker|full] [--max 20]
   show  <id>                                 show all metadata and paths for one item
   use   <id> <project folder>                copy item + required fonts, styles, and images into a project
+  update                                     pull latest items from GitHub and refresh the installed skill
   check                                      check for videos, absolute paths, missing files/posters, stale index
   poster <captions/<slug> | animations/components/<pack> | backgrounds/<slug>> [--force]
   build                                      rebuild catalog.json and data.js
@@ -18,6 +19,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
@@ -107,6 +109,88 @@ def cmd_find(a: argparse.Namespace) -> None:
         if note:
             print(f"    {note[:150]}")
     print(f"\n{len(out)} found" + (f", showing {a.max}" if len(out) > a.max else ""))
+    maybe_check_update()
+
+
+def _git(*args: str, timeout: int = 8) -> subprocess.CompletedProcess | None:
+    try:
+        return subprocess.run(["git", "-C", str(L), *args], capture_output=True, text=True, timeout=timeout)
+    except Exception:
+        return None
+
+
+def maybe_check_update() -> None:
+    """Silently check GitHub at most once every 24h without touching the working tree."""
+    git_dir = L / ".git"
+    if not git_dir.is_dir():
+        return
+    stamp = git_dir / "avl-update-check.json"
+    now = time.time()
+    data = {}
+    try:
+        data = json.loads(stamp.read_text(encoding="utf-8"))
+    except Exception:
+        pass
+    local_r = _git("rev-parse", "HEAD", timeout=3)
+    local_sha = local_r.stdout.strip() if local_r and local_r.returncode == 0 else ""
+    if not local_sha:
+        return
+
+    remote_sha = data.get("remote_sha", "")
+    if now - float(data.get("checked_at", 0)) > 86400 or not remote_sha:
+        r = _git("ls-remote", "origin", "HEAD", timeout=4)
+        if r and r.returncode == 0 and r.stdout.strip():
+            remote_sha = r.stdout.strip().split()[0]
+            try:
+                stamp.write_text(json.dumps({"checked_at": now, "local_sha": local_sha, "remote_sha": remote_sha}), encoding="utf-8")
+            except Exception:
+                pass
+
+    if remote_sha and remote_sha != local_sha:
+        me = pathlib.Path(__file__).resolve().as_posix()
+        print(f'\nUpdate available: newer items are on GitHub. Run `python "{me}" update` to sync.')
+
+
+def cmd_update() -> None:
+    if not (L / ".git").is_dir():
+        sys.exit(f"{L} is not a git clone; clone https://github.com/Aaryan6/ai-video-library to enable updates.")
+    before = {k: len(v) for k, v in load().get("sections", {}).items()}
+    before_total = sum(before.values())
+    head_before = (_git("rev-parse", "HEAD") or subprocess.CompletedProcess([], 1, "")).stdout.strip()
+
+    r = _git("pull", "--ff-only", timeout=120)
+    if not r or r.returncode != 0:
+        err = (r.stderr if r else "git not available").strip()
+        sys.exit(f"Could not fast-forward pull in {L}:\n{err}\nCommit or stash local changes, then re-run update.")
+
+    head_after = (_git("rev-parse", "HEAD") or subprocess.CompletedProcess([], 1, "")).stdout.strip()
+    try:
+        (L / ".git" / "avl-update-check.json").write_text(
+            json.dumps({"checked_at": time.time(), "local_sha": head_after, "remote_sha": head_after}), encoding="utf-8"
+        )
+    except Exception:
+        pass
+
+    # If installed outside the repo (e.g. ~/.claude/skills/ai-video-library), refresh SKILL.md and lib.py
+    here = pathlib.Path(__file__).resolve()
+    repo_skill = (L / "skill").resolve()
+    inst_skill = here.parents[1]
+    skill_refreshed = False
+    if inst_skill != repo_skill and (repo_skill / "SKILL.md").is_file():
+        shutil.copy2(repo_skill / "SKILL.md", inst_skill / "SKILL.md")
+        shutil.copy2(repo_skill / "scripts" / "lib.py", inst_skill / "scripts" / "lib.py")
+        skill_refreshed = True
+
+    after = {k: len(v) for k, v in load().get("sections", {}).items()}
+    after_total = sum(after.values())
+    if head_before == head_after:
+        print(f"Already up to date ({after_total} items).")
+    else:
+        diffs = [f"{after[k] - before.get(k, 0):+d} {k}" for k in after if after[k] != before.get(k, 0)]
+        delta = f" ({', '.join(diffs)})" if diffs else ""
+        print(f"Updated ai-video-library: {before_total} -> {after_total} items{delta}.")
+    if skill_refreshed:
+        print(f"Refreshed installed skill in {inst_skill.as_posix()}")
 
 
 def cmd_show(i: dict) -> None:
@@ -307,6 +391,8 @@ def main() -> None:
         cmd_show(resolve_one(a.words[0]))
     elif a.cmd == "use" and len(a.words) == 2:
         cmd_use(resolve_one(a.words[0]), a.words[1])
+    elif a.cmd == "update":
+        cmd_update()
     elif a.cmd == "check":
         cmd_check()
     elif a.cmd == "poster" and a.words:

@@ -20,6 +20,7 @@ LIB find cinematic --in music                  # search AI instrumental music
 LIB find --in themes                           # list all visual themes
 LIB show <id>                                  # full metadata + file path
 LIB use <id> <project-folder>                  # copy item + required fonts/CSS/assets into a project
+LIB update                                     # pull the latest items from GitHub and refresh the installed skill
 LIB check                                      # verify files, posters, and zero absolute paths
 LIB build                                      # rebuild catalog.json and data.js
 ```
@@ -33,6 +34,10 @@ LIB build                                      # rebuild catalog.json and data.j
 5. **Pick backgrounds, assets, SFX & music:** Search `--in backgrounds`, `--in assets`, `--in sfx`, and `--in music`.
 6. **Copy into your project:** Run `LIB use <id> <project-folder>`. It copies the component plus the fonts, stylesheets, scripts, and images it references (and strips the preview-only `embed.js` player), leaving the library untouched.
 7. **Adapt `CONFIG`:** Edit the `CONFIG` block at the top of each copied HTML file with the video's own words, timestamps, numbers, accent colors, and footage. Swap stand-in presenter photos for real footage.
+
+## Staying in sync
+
+`LIB find` quietly checks GitHub at most once every 24 hours. If it prints `Update available: newer items are on GitHub` (or whenever the user asks to sync/update the library), run `LIB update` to pull the latest captions, animations, themes, SFX, music, and skill updates automatically.
 
 ## Sections & filters
 

@@ -44,8 +44,10 @@ This repo includes a portable agent skill in [`skill/`](skill/SKILL.md) with a z
    python skill/scripts/lib.py find --in animations --type transition --where full
    python skill/scripts/lib.py find whoosh --in sfx
    python skill/scripts/lib.py use cap-amber-skewed-glow ./my-video-project
+   python skill/scripts/lib.py update
    ```
 2. `lib.py use` automatically copies the component HTML plus every font, stylesheet, script, and image it references into your project (and strips the preview-only `embed.js` player).
+3. **Staying up to date:** `lib.py find` automatically checks GitHub once every 24 hours and notifies your AI agent when new items are added; running `python skill/scripts/lib.py update` pulls the latest pieces and refreshes the installed skill in one step.
 
 ## Using a component manually
 
