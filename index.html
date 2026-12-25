@@ -581,17 +581,11 @@ document.addEventListener("mouseover", e => {
 addEventListener("message", e => { if (e.data?.hfp === "ready") $$("iframe").forEach(f => { if (f.contentWindow === e.source) f.classList.add("ready"); }); });
 
 /* ---------- right panel ---------- */
-async function copyHtml(it){
-  const url = it.live?.page || it.url;
-  if (!url) return;
-  try {
-    const r = await fetch(url);
-    if (!r.ok) throw new Error();
-    const txt = await r.text();
-    await copy(txt, `Copied HTML for "${it.title}"`);
-  } catch {
-    await copy(it.path, "Copied file path (open standalone to view source over file://)");
-  }
+function itemPrompt(it){
+  if (it.section === "themes") return `Use the "${it.title}" theme (${it.id}) from ai-video-library for this video. Read ${it.spec || it.path} first, copy it in via \`python skill/scripts/lib.py use ${it.id} <project>\`, and build with its palette, typography, and matching components.`;
+  if (it.section === "captions") return `Use the "${it.title}" caption style (${it.id}) from ai-video-library in this video. Copy it in via \`python skill/scripts/lib.py use ${it.id} <project>\` and adapt the words and timestamps in CONFIG.`;
+  if (it.section === "animations") return `Use the "${it.title}" animation (${it.id}) from ai-video-library in this video. Copy it in via \`python skill/scripts/lib.py use ${it.id} <project>\` and adapt the copy and numbers in CONFIG.`;
+  return `Use the "${it.title}" ${ONE[it.section]} (${it.id}) from ai-video-library in this video (\`python skill/scripts/lib.py use ${it.id} <project>\`).`;
 }
 
 function itemPanel(it){
@@ -618,7 +612,7 @@ function itemPanel(it){
   const stills = s === "themes" ? it.previews : [];
   const primaryAct = s === "assets" || snd
     ? `<a class="btn" href="${esc(it.url)}" download>${I.ext}<span>Download ${snd ? "MP3" : "image"}</span></a>`
-    : `<button class="btn" data-act="copyhtml" data-id="${it.id}">${I.copy}<span>Copy HTML</span></button>`;
+    : `<button class="btn" data-act="copyprompt" data-id="${it.id}">${I.copy}<span>Copy prompt</span></button>`;
 
   return `<div class="ptop"><span>${at >= 0 ? `${at + 1} of ${num(shown.length)}` : ONE[s]}</span><button class="ic" data-act="step" data-by="-1" aria-label="Previous" title="Previous (left arrow)" ${at > 0 ? "" : "disabled"}>${I.left}</button><button class="ic" data-act="step" data-by="1" aria-label="Next" title="Next (right arrow)" ${at >= 0 && at < shown.length - 1 ? "" : "disabled"}>${I.right}</button><button class="ic" data-act="close" aria-label="Close" title="Close (Esc)">${I.x}</button></div>
   <div class="pbody">${media}
@@ -684,7 +678,7 @@ const ACT = {
   open: d => open(d.id), close, pick: d => pick(d.id), step: d => step(+d.by),
   play: d => play(byId[d.id]),
   seek: (d, e, t) => { const r = t.getBoundingClientRect(); play(byId[d.id], (e.clientX - r.left) / r.width); },
-  copy: d => copy(d.text), copyhtml: d => copyHtml(byId[d.id]),
+  copy: d => copy(d.text), copyprompt: d => copy(itemPrompt(byId[d.id]), "Prompt copied — paste it into your AI agent"),
   zoom: d => { $("#box img").src = d.src; $("#box").classList.add("show"); },
   showlist: () => { panel = {mode:"list"}; drawPanel(); side(); },
   clearlist: () => { shortlist = []; store.set("avl-shortlist", shortlist); main(); drawPanel(); side(); toast("Shortlist cleared"); },
