@@ -8,7 +8,7 @@ Zero MP4 files. Every component runs live in the browser at 1080×1920 with a si
 
 Paste this into your AI coding agent and it will clone the repo and install the skill automatically:
 
-> Set up AI Video Library so you can use its 312 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos:
+> Set up AI Video Library so you can use its 331 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos:
 > 1. Clone https://github.com/Aaryan6/ai-video-library to `~/ai-video-library`.
 > 2. Copy `skill/` into your agent's skills folder (`~/.claude/skills/ai-video-library/`, `~/.codex/skills/ai-video-library/`, or `~/.gemini/config/skills/ai-video-library/`).
 > 3. Write the cloned repo's absolute path into `library-path.txt` inside the installed skill folder.
@@ -24,10 +24,10 @@ Paste this into your AI coding agent and it will clone the repo and install the 
 | Section | Count | Folder |
 |---|---:|---|
 | **Captions** | 18 | `captions/<slug>/` |
-| **Animations** | 179 | `animations/components/<pack>/` |
-| **Themes** | 18 | `themes/styles/<slug>/` |
+| **Animations** | 185 | `animations/components/<pack>/` |
+| **Themes** | 19 | `themes/styles/<slug>/` |
 | **Backgrounds** | 10 | `backgrounds/<slug>/` |
-| **Assets** | 4 | `assets/editorial-collage/` |
+| **Assets** | 16 | `assets/<pack>/` (collage cutouts, cartoon people) |
 | **Sound effects** | 40 | `sfx/synth/` (+ `make_sfx.py` generator) |
 | **Music** | 43 | `music/` (AI-generated instrumentals + prompts) |
 | **AI Skill** | 1 | `skill/` (`SKILL.md` + `scripts/lib.py` CLI) |
