@@ -158,10 +158,45 @@ def cmd_update() -> None:
     before_total = sum(before.values())
     head_before = (_git("rev-parse", "HEAD") or subprocess.CompletedProcess([], 1, "")).stdout.strip()
 
+    status_r = _git("status", "--porcelain")
+    status_lines = status_r.stdout.splitlines() if status_r and status_r.returncode == 0 else []
+    gen_files = {"catalog.json", "data.js"}
+    changed_gen = [l[3:].strip() for l in status_lines if l[3:].strip() in gen_files]
+    has_local_untracked = any(l.startswith("?? ") for l in status_lines)
+    need_rebuild = bool(changed_gen) or has_local_untracked
+
+    # 1. Reset generated index files so local rebuilds never block git pull
+    if changed_gen:
+        _git("checkout", "--", *changed_gen)
+
+    # 2. Auto-stash any remaining tracked edits so local customizations are never lost
+    stashed = False
+    dirty_r = _git("status", "--porcelain", "-uno")
+    if dirty_r and dirty_r.returncode == 0 and dirty_r.stdout.strip():
+        st = _git("stash", "push", "-m", "ai-video-library auto-backup before update")
+        if not st or st.returncode != 0:
+            sys.exit("Could not back up local changes before update:\n" + (st.stderr if st else ""))
+        stashed = True
+        print("Backed up your local edits to git stash before pulling.")
+
+    # 3. Pull latest commits (fast-forward first, rebase if local commits exist)
     r = _git("pull", "--ff-only", timeout=120)
     if not r or r.returncode != 0:
+        r = _git("pull", "--rebase", timeout=120)
+    if not r or r.returncode != 0:
         err = (r.stderr if r else "git not available").strip()
-        sys.exit(f"Could not fast-forward pull in {L}:\n{err}\nCommit or stash local changes, then re-run update.")
+        if stashed:
+            _git("stash", "pop")
+        sys.exit(f"Could not pull latest changes in {L}:\n{err}")
+
+    # 4. Re-apply any stashed local edits safely
+    stash_conflict = False
+    if stashed:
+        pop = _git("stash", "pop")
+        if not pop or pop.returncode != 0:
+            stash_conflict = True
+            print("Warning: your local edits had a merge conflict when re-applying.")
+            print("Your edits are still safely preserved in `git stash list`. Resolve conflicts or run `git stash show -p`.")
 
     head_after = (_git("rev-parse", "HEAD") or subprocess.CompletedProcess([], 1, "")).stdout.strip()
     try:
@@ -171,7 +206,13 @@ def cmd_update() -> None:
     except Exception:
         pass
 
-    # If installed outside the repo (e.g. ~/.claude/skills/ai-video-library), refresh SKILL.md and lib.py
+    # 5. Rebuild catalog.json + data.js if user has local custom items or edits
+    if (need_rebuild or stashed) and not stash_conflict:
+        b = subprocess.run([sys.executable, str(L / "build.py")], capture_output=True, text=True)
+        if b.returncode == 0:
+            print("Rebuilt local index to include both upstream and your local items.")
+
+    # 6. If installed outside the repo (e.g. ~/.claude/skills/ai-video-library), refresh SKILL.md and lib.py
     here = pathlib.Path(__file__).resolve()
     repo_skill = (L / "skill").resolve()
     inst_skill = here.parents[1]
