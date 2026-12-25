@@ -4,9 +4,20 @@ Open collection of **live HTML, CSS, and GSAP building blocks**, **original code
 
 Zero MP4 files. Every component runs live in the browser at 1080×1920 with a single paused GSAP timeline (`window.__timelines[id]`) and an editable `CONFIG` object at the top of the file.
 
-## Browse locally
+## One-click AI agent setup (Claude Code, ChatGPT / Codex, Antigravity)
 
-Double-click [`index.html`](index.html) in any modern browser — no build step or dev server required. Hover any card to preview its live animation, or click to inspect its palette, fonts, motion details, and file path.
+Paste this into your AI coding agent and it will clone the repo and install the skill automatically:
+
+> Set up AI Video Library so you can use its 312 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos:
+> 1. Clone https://github.com/Aaryan6/ai-video-library to `~/ai-video-library`.
+> 2. Copy `skill/` into your agent's skills folder (`~/.claude/skills/ai-video-library/`, `~/.codex/skills/ai-video-library/`, or `~/.gemini/config/skills/ai-video-library/`).
+> 3. Write the cloned repo's absolute path into `library-path.txt` inside the installed skill folder.
+> 4. Run `python <installed-skill>/scripts/lib.py check` to verify, then read `SKILL.md`.
+
+## Browse online or locally
+
+- **Live showcase:** https://aaryan6.github.io/ai-video-library/
+- **Locally:** double-click [`index.html`](index.html) in any browser — no build step or server required. Hover any card to preview its live animation, or click to inspect its palette, fonts, motion details, and file path.
 
 ## What's inside
 

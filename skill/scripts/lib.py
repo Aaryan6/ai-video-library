@@ -24,16 +24,20 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 def root() -> pathlib.Path:
     here = pathlib.Path(__file__).resolve()
+    saved = here.parents[1] / "library-path.txt"
+    saved_path = saved.read_text(encoding="utf-8").strip() if saved.is_file() else None
     candidates = [
         os.environ.get("AI_VIDEO_LIBRARY"),
+        saved_path,
         here.parents[2],  # <repo>/skill/scripts/lib.py -> <repo>
         pathlib.Path.cwd(),
         *pathlib.Path.cwd().parents,
+        pathlib.Path.home() / "ai-video-library",
     ]
     for c in candidates:
         if c and (pathlib.Path(c) / "catalog.json").exists() and (pathlib.Path(c) / "build.py").exists():
             return pathlib.Path(c).resolve()
-    sys.exit("ai-video-library not found; run from inside the repo or set AI_VIDEO_LIBRARY")
+    sys.exit("ai-video-library not found; clone to ~/ai-video-library, write its path to skill/library-path.txt, or set AI_VIDEO_LIBRARY")
 
 
 L = root()

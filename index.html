@@ -66,12 +66,24 @@ textarea{width:100%;resize:vertical;min-height:62px;display:block}
 
 /* ---- main ---- */
 main{display:flex;flex-direction:column;min-width:0;min-height:0}
-.bar{display:flex;gap:12px;align-items:center;padding:16px 28px 14px}
-.find{position:relative;flex:1;max-width:620px}
+.bar{display:flex;gap:10px;align-items:center;padding:16px 28px 14px;flex-wrap:wrap}
+.find{position:relative;flex:1;min-width:220px;max-width:560px}
 .find svg{position:absolute;left:13px;top:12px;width:18px;height:18px;color:var(--smoke);pointer-events:none}
 .find input{width:100%;height:42px;border-radius:10px;border:1px solid var(--edge);background:var(--pit);padding:0 14px 0 41px;font-size:15px}
 .find input::placeholder{color:var(--smoke)}
-.bar .btn{margin-left:auto}
+.bar-acts{display:flex;gap:8px;align-items:center;margin-left:auto}
+.ai-btn{display:inline-flex;align-items:center;gap:9px;min-height:38px;padding:0 14px;border-radius:9px;background:var(--paper);color:#1a1b1c;font-weight:650;white-space:nowrap;transition:background .15s}
+.ai-btn:hover{background:#fff}
+.ai-logos{display:inline-flex;align-items:center;gap:5px}
+.ai-logos svg{width:16px;height:16px;display:block;flex:none}
+.setup-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--desk);border:1px solid #3a3d40;border-radius:12px;padding:13px 16px;margin:-4px 0 22px}
+.setup-bar .sb-txt{min-width:240px;flex:1}
+.setup-bar .sb-txt b{display:block;font-size:14.5px;font-weight:650;color:var(--paper)}
+.setup-bar .sb-txt small{display:block;font-size:13px;color:var(--ash);margin-top:2px}
+.setup-btns{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.agent-btn{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 12px;border-radius:8px;background:var(--lift);color:var(--paper);font-size:13px;font-weight:550;border:1px solid #44474a;transition:background .15s,border-color .15s}
+.agent-btn:hover{background:#43464a;border-color:#5b5f63}
+.agent-btn svg{width:15px;height:15px;display:block;flex:none}
 .content{flex:1;overflow:auto;padding:6px 28px 90px}
 .head{display:flex;align-items:baseline;gap:12px;margin:6px 0 14px;flex-wrap:wrap}
 .head h1{font-size:28px;font-weight:700;letter-spacing:-.025em;line-height:1.15}
@@ -237,7 +249,7 @@ details[open] summary{margin-bottom:10px;color:var(--paper)}
   .side .scroll{display:flex;padding:8px 10px;overflow-x:auto}.side .secs{display:flex}
   .nav{width:auto;white-space:nowrap}
   .bar,.content{padding-left:16px;padding-right:16px}
-  .bar .btn span{display:none}
+  .bar .btn span,.ai-btn .lbl{display:none}
   .row{grid-template-columns:36px minmax(0,1fr) 44px auto}.row .wave,.row .cat{display:none}
   .size{display:none}
 }
@@ -261,7 +273,13 @@ details[open] summary{margin-bottom:10px;color:var(--paper)}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
         <input id="q" type="search" autocomplete="off" placeholder="Search captions, transitions, charts, pills, themes...">
       </label>
-      <button class="btn" data-act="showlist" id="listbtn"></button>
+      <div class="bar-acts">
+        <button class="ai-btn" data-act="setupai" data-agent="any" title="Copy one-click setup prompt for Claude, ChatGPT/Codex, or Antigravity">
+          <span class="ai-logos" id="top-logos"></span>
+          <span class="lbl">Setup for AI agent</span>
+        </button>
+        <button class="btn" data-act="showlist" id="listbtn"></button>
+      </div>
     </div>
     <div class="content" id="content" tabindex="-1"></div>
   </main>
@@ -297,7 +315,21 @@ const I = {
   ext: svg('<path d="M14 5h5v5M10 14 19 5M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>'),
   list: svg('<path d="M4 6h2M4 12h2M4 18h2M10 6h10M10 12h10M10 18h10"/>'),
   bin: svg('<path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7"/>'),
+  claude: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#D97757" d="M12 1.8c.55 0 1 .45 1 1v5.1l3.6-3.6a1 1 0 1 1 1.42 1.42L14.4 9.3l5.1-.01a1 1 0 1 1 0 2h-5.1l3.61 3.6a1 1 0 1 1-1.42 1.42L13 12.7v5.1a1 1 0 1 1-2 0v-5.1l-3.6 3.61a1 1 0 1 1-1.42-1.42l3.6-3.6H4.5a1 1 0 1 1 0-2h5.1L6 5.72A1 1 0 0 1 7.4 4.3L11 7.9V2.8c0-.55.45-1 1-1Z"/></svg>',
+  chatgpt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2a4.3 4.3 0 0 1 3.9 2.5 4.3 4.3 0 0 1 3.6 5.8 4.3 4.3 0 0 1-1.7 5.7 4.3 4.3 0 0 1-5.8 3.6 4.3 4.3 0 0 1-5.7-1.7 4.3 4.3 0 0 1-3.6-5.8 4.3 4.3 0 0 1 1.7-5.7A4.3 4.3 0 0 1 12 3.2Z"/><path d="M9.5 8.5 14.5 5.6M14.5 8.5v5.8M14.5 14.3l-5 2.9M9.5 14.3V8.5M9.5 11.4l5 2.9M14.5 11.4l-5 2.9"/></svg>',
+  antigravity: '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ag-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4F8DFF"/><stop offset="55%" stop-color="#8A6CFF"/><stop offset="100%" stop-color="#FF6B9D"/></linearGradient></defs><path fill="url(#ag-g)" d="M12 2.4c.5 0 .95.28 1.18.73l7.9 15.6c.42.83-.34 1.78-1.23 1.53l-6.1-1.73a6.4 6.4 0 0 0-3.5 0l-6.1 1.73c-.89.25-1.65-.7-1.23-1.53l7.9-15.6c.23-.45.68-.73 1.18-.73Zm0 5.4-3.7 7.45a9.4 9.4 0 0 1 7.4 0L12 7.8Z"/></svg>',
 };
+const REPO_URL = "https://github.com/Aaryan6/ai-video-library";
+function setupPrompt(agent){
+  const target = agent === "claude"
+    ? "Copy `skill/` into `~/.claude/skills/ai-video-library/`"
+    : agent === "chatgpt"
+    ? "Copy `skill/` into `~/.codex/skills/ai-video-library/` (or your local skills folder)"
+    : agent === "antigravity"
+    ? "Copy `skill/` into `~/.gemini/config/skills/ai-video-library/`"
+    : "Copy `skill/` into your agent's skills folder (`~/.claude/skills/ai-video-library/` for Claude Code, `~/.codex/skills/ai-video-library/` for Codex/ChatGPT, or `~/.gemini/config/skills/ai-video-library/` for Antigravity)";
+  return `Set up AI Video Library so you can use its 312 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos:\n\n1. Clone ${REPO_URL} to ~/ai-video-library (or pull if it already exists).\n2. ${target}.\n3. Write the cloned repo's absolute path into \`library-path.txt\` inside the installed skill folder so \`scripts/lib.py\` always finds it.\n4. Run \`python <installed-skill>/scripts/lib.py check\` to verify everything works, then read \`SKILL.md\` and tell me when you're ready.`;
+}
 const RING = `<svg class="ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M58 1.6C38 .4 14 .6 4.8 3.4 1 7 2.4 30 2 52c-.3 20-.6 39 2.6 43.4C10 99.4 34 98 55 98.4c20 .3 37 .8 41.6-2.6C100.4 90 98 66 98.4 45 98.7 25 99.6 9 96 4.4 90 .6 66 2.2 40 3.6"/></svg>`;
 const SECS = [["captions","Captions"],["animations","Animations"],["themes","Themes"],["backgrounds","Backgrounds"],["assets","Assets"],["sfx","Sound effects"],["music","Music"]];
 const ONE = {captions:"caption style", animations:"animation", themes:"theme", backgrounds:"background", assets:"asset", sfx:"sound effect", music:"music track"};
@@ -414,6 +446,7 @@ function side(){
     SECS.map(([id, l]) => `<button class="nav" data-act="sec" data-sec="${id}" aria-current="${S.sec === id}">${I[id]}<span class="txt">${l}</span><span class="n">${num(base(id).length)}</span></button>`).join("") + `</div>
     <div class="lists"><h2>Saved</h2><button class="nav" data-act="showlist" aria-current="${panel?.mode === "list"}">${I.list}<span class="txt">Your shortlist</span><span class="n">${shortlist.length}</span></button></div>`;
   $("#listbtn").innerHTML = `${I.list}<span>Shortlist</span> ${shortlist.length}`;
+  const tl = $("#top-logos"); if (tl && !tl.innerHTML) tl.innerHTML = I.claude + I.chatgpt + I.antigravity;
   $("#foot").innerHTML = `${num(all.length)} reusable pieces.<br>Hover any card to play live.<br><a class="quiet" href="skill/SKILL.md" target="_blank" rel="noopener">AI agent skill (SKILL.md)</a>`;
 }
 
@@ -489,6 +522,14 @@ function home(){
   shown = [...caps.slice(0, 12), ...th];
   return `<div class="head"><h1>AI Video Library</h1><p>${num(all.length)} reusable pieces</p></div>
     <p class="hero-sub">Open collection of animated captions, motion primitives, full visual themes, code backgrounds, synthesized SFX, and AI-generated instrumental music built for AI video workflows. Hover any card to play live.</p>
+    <div class="setup-bar">
+      <div class="sb-txt"><b>Use this library with your AI agent</b><small>Click once to copy a setup prompt — paste it into your agent and it will clone the repo and install the skill automatically.</small></div>
+      <div class="setup-btns">
+        <button class="agent-btn" data-act="setupai" data-agent="claude">${I.claude}<span>Claude</span></button>
+        <button class="agent-btn" data-act="setupai" data-agent="chatgpt">${I.chatgpt}<span>ChatGPT / Codex</span></button>
+        <button class="agent-btn" data-act="setupai" data-agent="antigravity">${I.antigravity}<span>Antigravity</span></button>
+      </div>
+    </div>
     <div class="jobs">${jobs}</div>` +
     group("Caption styles", "Drop-in word-synced and kinetic caption animations", see("captions", `See all ${caps.length}`)) + `<div class="strip tall">${caps.slice(0, 12).map(card).join("")}</div>` +
     group("Themes", "Complete looks: palettes, typography, motion rules, and matching components", see("themes", `See all ${th.length}`)) + `<div class="strip">${th.filter(thumb).map(card).join("")}</div>` +
@@ -635,6 +676,7 @@ function pick(id){
 /* ---------- events ---------- */
 const ACT = {
   sec: d => visit(d.sec, {}), job: d => visit("animations", {type:d.type}), cat: d => visit("sfx", {cat:d.cat}), mood: d => visit("music", {cat:d.cat}),
+  setupai: d => { const label = {claude:"Claude", chatgpt:"ChatGPT / Codex", antigravity:"Antigravity"}[d.agent] || "your AI agent"; copy(setupPrompt(d.agent), `Setup prompt copied — paste it into ${label}`); },
   set: d => go({[d.k]: d.v}), clear: () => { $("#q").value = ""; go({...NAV, sec:S.sec}); },
   open: d => open(d.id), close, pick: d => pick(d.id), step: d => step(+d.by),
   play: d => play(byId[d.id]),

@@ -7,7 +7,7 @@ description: Search, inspect, use, and extend the AI Video Library (animated cap
 
 Reusable building blocks for vertical (9:16) HTML/GSAP videos — animated captions, motion components, complete visual themes, code backgrounds, transparent assets, code-synthesized SFX, and AI-generated instrumental music.
 
-`LIB` below means `python <path-to-repo>/skill/scripts/lib.py` (it locates the repo automatically from the script path, the current directory, or the `AI_VIDEO_LIBRARY` environment variable).
+`LIB` below means `python <path-to-skill>/scripts/lib.py` (it locates the repo automatically from `~/ai-video-library`, a `library-path.txt` file next to `SKILL.md`, the current directory, or the `AI_VIDEO_LIBRARY` environment variable).
 
 ## Quick commands
 
