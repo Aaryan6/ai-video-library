@@ -342,6 +342,7 @@ const all = Object.values(L.sections).flat(), byId = Object.fromEntries(all.map(
 /* ---------- browser shortlist ---------- */
 const store = { get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 let shortlist = store.get("avl-shortlist", []).filter(id => byId[id]);
+let hideSetup = !!store.get("avl-hide-setup", false);
 const inList = id => shortlist.includes(id);
 
 /* ---------- state ---------- */
@@ -522,14 +523,15 @@ function home(){
   shown = [...caps.slice(0, 12), ...th];
   return `<div class="head"><h1>AI Video Library</h1><p>${num(all.length)} reusable pieces</p></div>
     <p class="hero-sub">Open collection of animated captions, motion primitives, full visual themes, code backgrounds, synthesized SFX, and AI-generated instrumental music built for AI video workflows. Hover any card to play live.</p>
-    <div class="setup-bar">
+    ${hideSetup ? "" : `<div class="setup-bar">
       <div class="sb-txt"><b>Use this library with your AI agent</b><small>Click once to copy a setup prompt — paste it into your agent and it will clone the repo and install the skill automatically.</small></div>
       <div class="setup-btns">
         <button class="agent-btn" data-act="setupai" data-agent="claude">${I.claude}<span>Claude</span></button>
         <button class="agent-btn" data-act="setupai" data-agent="chatgpt">${I.chatgpt}<span>ChatGPT / Codex</span></button>
         <button class="agent-btn" data-act="setupai" data-agent="antigravity">${I.antigravity}<span>Antigravity</span></button>
+        <button class="ic" data-act="hidesetup" aria-label="Dismiss setup card" title="Dismiss">${I.x}</button>
       </div>
-    </div>
+    </div>`}
     <div class="jobs">${jobs}</div>` +
     group("Caption styles", "Drop-in word-synced and kinetic caption animations", see("captions", `See all ${caps.length}`)) + `<div class="strip tall">${caps.slice(0, 12).map(card).join("")}</div>` +
     group("Themes", "Complete looks: palettes, typography, motion rules, and matching components", see("themes", `See all ${th.length}`)) + `<div class="strip">${th.filter(thumb).map(card).join("")}</div>` +
@@ -677,6 +679,7 @@ function pick(id){
 const ACT = {
   sec: d => visit(d.sec, {}), job: d => visit("animations", {type:d.type}), cat: d => visit("sfx", {cat:d.cat}), mood: d => visit("music", {cat:d.cat}),
   setupai: d => { const label = {claude:"Claude", chatgpt:"ChatGPT / Codex", antigravity:"Antigravity"}[d.agent] || "your AI agent"; copy(setupPrompt(d.agent), `Setup prompt copied — paste it into ${label}`); },
+  hidesetup: () => { hideSetup = true; store.set("avl-hide-setup", true); main(); },
   set: d => go({[d.k]: d.v}), clear: () => { $("#q").value = ""; go({...NAV, sec:S.sec}); },
   open: d => open(d.id), close, pick: d => pick(d.id), step: d => step(+d.by),
   play: d => play(byId[d.id]),
