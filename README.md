@@ -62,3 +62,7 @@ python build.py
 ```
 
 This regenerates `catalog.json` and `data.js` in under a second.
+
+## License
+
+Released under the [MIT License](LICENSE). The MIT License covers the original code, HTML/CSS/GSAP templates, themes, captions, CLI, synthesized SFX, and AI-generated assets in this repository. Bundled third-party files (such as GSAP in `assets/vendor/`, fonts in `assets/fonts/`, and brand icons in `assets/icons/`) remain under their respective licenses.
