@@ -1,0 +1,317 @@
+"""AI Video Library CLI helper.
+
+  find  <words...> [--in captions|animations|themes|backgrounds|assets|sfx|music] [--type <type>] [--where speaker|full] [--max 20]
+  show  <id>                                 show all metadata and paths for one item
+  use   <id> <project folder>                copy item + required fonts, styles, and images into a project
+  check                                      check for videos, absolute paths, missing files/posters, stale index
+  poster <captions/<slug> | animations/components/<pack> | backgrounds/<slug>> [--force]
+  build                                      rebuild catalog.json and data.js
+"""
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+
+def root() -> pathlib.Path:
+    here = pathlib.Path(__file__).resolve()
+    candidates = [
+        os.environ.get("AI_VIDEO_LIBRARY"),
+        here.parents[2],  # <repo>/skill/scripts/lib.py -> <repo>
+        pathlib.Path.cwd(),
+        *pathlib.Path.cwd().parents,
+    ]
+    for c in candidates:
+        if c and (pathlib.Path(c) / "catalog.json").exists() and (pathlib.Path(c) / "build.py").exists():
+            return pathlib.Path(c).resolve()
+    sys.exit("ai-video-library not found; run from inside the repo or set AI_VIDEO_LIBRARY")
+
+
+L = root()
+MEDIA = {".mp4", ".mov", ".webm", ".mkv"}
+
+
+def load() -> dict:
+    return json.loads((L / "catalog.json").read_text(encoding="utf-8"))
+
+
+def all_items(c: dict) -> list[dict]:
+    return [i for v in c["sections"].values() for i in v]
+
+
+def item_path(i: dict) -> str:
+    return i.get("path") or i.get("spec") or ""
+
+
+def resolve_one(q: str) -> dict:
+    items = all_items(load())
+    matches = [i for i in items if i["id"] == q] or [
+        i for i in items if q.lower() in (i["id"].lower(), str(i.get("slug", "")).lower(), i["title"].lower())
+    ]
+    if len(matches) != 1:
+        extra = "".join(f'\n  {i["id"]}  {i["title"]}' for i in matches[:8])
+        sys.exit(f'{len(matches)} items match "{q}". Use the exact id from find.' + extra)
+    return matches[0]
+
+
+def cmd_find(a: argparse.Namespace) -> None:
+    c = load()
+    jobs = {t["id"]: f"{t['label']} {t['search']}" for t in c.get("types", [])}
+    caps = {t["id"]: f"{t['label']} {t['search']}" for t in c.get("captionStyles", [])}
+    known = caps if a.section == "captions" else jobs if a.section == "animations" else {**caps, **jobs}
+    if a.type and a.type not in known:
+        sys.exit("Unknown type. Choices: " + ", ".join(known))
+
+    out = []
+    words = [w.lower() for w in a.words]
+    for i in all_items(c):
+        if a.section and i["section"] != a.section:
+            continue
+        tval = i.get("style") if i["section"] == "captions" else i.get("type")
+        if a.type and tval != a.type:
+            continue
+        if a.where and i.get("where") != a.where:
+            continue
+        title = i["title"].lower()
+        hay = (
+            " ".join(str(v) for k, v in i.items() if k not in ("wave", "url", "live", "specText"))
+            + " "
+            + (caps if i["section"] == "captions" else jobs).get(tval, "")
+        ).lower()
+        if not all(w in hay for w in words):
+            continue
+        rank = (-sum(w in title for w in words), i["section"], i["title"])
+        out.append((rank, i))
+
+    out.sort(key=lambda x: x[0])
+    for _, i in out[: a.max]:
+        note = i.get("motion") or i.get("bestFor") or i.get("desc") or i.get("prompt") or ""
+        dur = f'{i["dur"]:.1f}s ' if isinstance(i.get("dur"), (int, float)) else ""
+        tval = i.get("style") if i["section"] == "captions" else i.get("type") or i.get("category")
+        meta = ", ".join(x for x in (tval, i.get("where")) if x)
+        meta_s = f"{meta} | " if meta else ""
+        print(f'{i["id"]}\n    {i["section"]} | {dur}{i["title"]} | {meta_s}{item_path(i)}')
+        if note:
+            print(f"    {note[:150]}")
+    print(f"\n{len(out)} found" + (f", showing {a.max}" if len(out) > a.max else ""))
+
+
+def cmd_show(i: dict) -> None:
+    for k, v in i.items():
+        if k not in ("wave", "url", "live", "specText") and v not in (None, "", []):
+            val = ", ".join(map(str, v)) if isinstance(v, list) else v
+            print(f"{k}: {val}")
+    if item_path(i):
+        print("full path:", (L / item_path(i)).as_posix())
+    if i.get("specText"):
+        print("\n" + i["specText"])
+
+
+REF = re.compile(
+    r'''(?<=["'(])((?:\.\.?/)*[\w@%. +-]+(?:/[\w@%. +-]+)*\.(?:css|js|woff2|ttf|otf|png|jpe?g|webp|svg|gif|mp3|wav))(?=["')?#])''',
+    re.I,
+)
+
+
+def bundle(src: pathlib.Path, dst: pathlib.Path, done: dict) -> None:
+    """Copy an HTML page and everything it references; shared files land in <dst>/lib-assets/."""
+    out = dst / "lib-assets"
+
+    def copy(f: pathlib.Path, to: pathlib.Path) -> pathlib.Path:
+        if f in done:
+            return done[f]
+        done[f] = to
+        to.parent.mkdir(parents=True, exist_ok=True)
+        if f.suffix.lower() not in (".html", ".css", ".js") or f.stat().st_size > 400_000 or "vendor" in f.parts:
+            shutil.copy2(f, to)
+            return to
+        s = f.read_text(encoding="utf-8")
+        if f.suffix.lower() == ".html":
+            s = re.sub(r"[ \t]*<script[^>]*embed\.js[^>]*></script>\s*", "", s)
+
+        def sub(m: re.Match) -> str:
+            t = (f.parent / m[1]).resolve()
+            if not t.is_file() and f.suffix == ".js":
+                t = (src.parent / m[1]).resolve()
+            if not t.is_file() or L not in t.parents:
+                return m[1]
+            return pathlib.PurePath(os.path.relpath(copy(t, out / t.relative_to(L)), to.parent)).as_posix()
+
+        to.write_text(REF.sub(sub, s), encoding="utf-8")
+        return to
+
+    copy(src, dst / src.name)
+
+
+def cmd_use(i: dict, project: str) -> None:
+    p = pathlib.Path(project).resolve()
+    s = i["section"]
+    if L == p or L in p.parents:
+        sys.exit("Destination is inside the library; pass an external project folder.")
+    src = L / item_path(i)
+    if s in ("sfx", "music", "assets"):
+        d = p / s
+        d.mkdir(parents=True, exist_ok=True)
+        name = re.sub(r"[^a-z0-9]+", "-", (i.get("slug") or i["title"]).lower()).strip("-") + src.suffix.lower()
+        to = d / name
+        shutil.copy2(src, to)
+    elif s in ("captions", "animations", "backgrounds"):
+        src = L / (i.get("path") or i["live"]["page"])
+        d = p / s / (i.get("slug") or src.parent.name)
+        bundle(src, d, {})
+        to = d / src.name
+    elif s == "themes":
+        d = p / "theme"
+        t = src.parent if src.is_file() else src
+        d.mkdir(parents=True, exist_ok=True)
+        for f in t.iterdir():
+            if f.is_file() and f.name not in ("preview.html", "meta.json"):
+                shutil.copy2(f, d / f.name)
+            elif f.is_dir() and f.name == "assets":
+                shutil.copytree(f, d / "assets", dirs_exist_ok=True)
+        css = d / "theme.css"
+        to = d
+        if css.exists():
+            def copy_font(m: re.Match) -> str:
+                f = (t / m[1]).resolve()
+                if not f.is_file():
+                    return m[1]
+                (d / "fonts").mkdir(exist_ok=True)
+                shutil.copy2(f, d / "fonts" / f.name)
+                return "fonts/" + f.name
+
+            css.write_text(
+                re.sub(r"((?:\.\./)+[\w./-]+\.(?:woff2|ttf|otf))", copy_font, css.read_text(encoding="utf-8")),
+                encoding="utf-8",
+            )
+    else:
+        sys.exit(f"Unsupported section: {s}")
+    print("copied to", to.as_posix())
+
+
+def cmd_check() -> None:
+    c = load()
+    bad = []
+    items = all_items(c)
+    for f in L.rglob("*"):
+        if not f.is_file() or "__pycache__" in f.parts or ".git" in f.parts:
+            continue
+        r = f.relative_to(L).as_posix()
+        if f.suffix.lower() in MEDIA:
+            bad.append(f"video file: {r}")
+        if f.suffix.lower() in (".html", ".css") and f.stat().st_size < 3_000_000:
+            if re.search(
+                r'''(?:src|href)=["'](?:file:|[A-Za-z]:[\\/])|url\(["']?(?:file:|[A-Za-z]:[\\/])''',
+                f.read_text(encoding="utf-8", errors="ignore"),
+            ):
+                bad.append(f"absolute path inside: {r}")
+
+    if "file:///" in (L / "catalog.json").read_text(encoding="utf-8"):
+        bad.append("catalog.json contains file:/// links")
+
+    seen = set()
+    cstyles = {t["id"] for t in c.get("captionStyles", [])}
+    atypes = {t["id"] for t in c.get("types", [])}
+    for i in items:
+        n = f'{i["section"]} "{i["title"]}"'
+        if i["id"] in seen:
+            bad.append(f'duplicate id: {i["id"]}')
+        seen.add(i["id"])
+        if item_path(i) and not (L / item_path(i)).exists():
+            bad.append(f"{n}: file missing {item_path(i)}")
+        if i["section"] in ("captions", "animations", "backgrounds", "assets") and not i.get("poster"):
+            bad.append(f"{n}: missing poster")
+        if i["section"] == "themes" and not i.get("previews"):
+            bad.append(f"{n}: missing preview images")
+        if i["section"] == "captions" and cstyles and i.get("style") not in cstyles:
+            bad.append(f'{n}: unknown caption style {i.get("style")}')
+        if i["section"] == "animations" and atypes and i.get("type") not in atypes:
+            bad.append(f'{n}: unknown animation job {i.get("type")}')
+
+    print(f'{len(items)} items: ' + ", ".join(f"{len(v)} {k}" for k, v in c["sections"].items()) + f' | built {c["built"]}')
+    print("\n".join("! " + b for b in bad[:50]) if bad else "no problems found")
+
+
+def cmd_poster(folder: str, force: bool) -> None:
+    from PIL import Image
+    from playwright.sync_api import sync_playwright
+
+    P = pathlib.Path(folder)
+    P = P if P.is_absolute() or P.exists() else L / folder
+    P = P.resolve()
+    mf = P / "manifest.json"
+    jobs = []
+    if mf.exists():
+        for c in json.loads(mf.read_text(encoding="utf-8"))["components"]:
+            jobs.append((P / c["file"], P / "posters" / f'{c["slug"]}.jpg', c.get("posterAt", c.get("duration", 3) / 2)))
+    elif (P / "caption.html").exists() and (P / "meta.json").exists():
+        m = json.loads((P / "meta.json").read_text(encoding="utf-8"))
+        jobs.append((P / m.get("file", "caption.html"), P / m.get("poster", "poster.jpg"), m.get("posterAt", m.get("duration", 3.2) / 2)))
+    elif P.name == "captions" and any(P.glob("*/meta.json")):
+        for q in sorted(P.glob("*/meta.json")):
+            m = json.loads(q.read_text(encoding="utf-8"))
+            jobs.append((q.parent / m.get("file", "caption.html"), q.parent / m.get("poster", "poster.jpg"), m.get("posterAt", m.get("duration", 3.2) / 2)))
+    elif (P / "bg.html").exists():
+        jobs.append((P / "bg.html", P / "poster.jpg", None))
+    else:
+        sys.exit("No manifest.json, caption.html, or bg.html found in " + str(P))
+
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(channel="chrome", args=["--allow-file-access-from-files"])
+        g = b.new_page(viewport={"width": 540, "height": 960})
+        g.on("pageerror", lambda e: print("  page error:", e))
+        g.on("requestfailed", lambda r: print("  missing:", r.url))
+        for h, o, t in jobs:
+            if o.exists() and not force:
+                continue
+            g.goto(h.as_uri() + "#play=0", wait_until="load")
+            if t is not None:
+                g.wait_for_function("document.documentElement.dataset.hfpReady === '1'", timeout=15000)
+                g.evaluate("document.fonts.ready")
+                g.evaluate(f"window.hfp.seek({t}); 0")
+            g.wait_for_timeout(300)
+            o.parent.mkdir(exist_ok=True)
+            im = Image.open(io.BytesIO(g.screenshot(type="png"))).convert("RGB")
+            im.save(o, quality=88)
+            print("poster", o.relative_to(L).as_posix() if L in o.parents else o)
+        b.close()
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(add_help=False)
+    p.add_argument("cmd", nargs="?")
+    p.add_argument("words", nargs="*")
+    p.add_argument("--in", dest="section")
+    p.add_argument("--type")
+    p.add_argument("--where", choices=["speaker", "full"])
+    p.add_argument("--max", type=int, default=20)
+    p.add_argument("--force", action="store_true")
+    a = p.parse_args()
+
+    if a.cmd == "find":
+        cmd_find(a)
+    elif a.cmd == "show" and a.words:
+        cmd_show(resolve_one(a.words[0]))
+    elif a.cmd == "use" and len(a.words) == 2:
+        cmd_use(resolve_one(a.words[0]), a.words[1])
+    elif a.cmd == "check":
+        cmd_check()
+    elif a.cmd == "poster" and a.words:
+        cmd_poster(a.words[0], a.force)
+    elif a.cmd == "build":
+        sys.exit(subprocess.run([sys.executable, str(L / "build.py")], env=dict(os.environ, PYTHONIOENCODING="utf-8")).returncode)
+    else:
+        print(__doc__)
+
+
+if __name__ == "__main__":
+    main()
