@@ -590,5 +590,26 @@
       "quiet-bed",
       "space"
     ]
+  },
+  "music/dark-trailer-strings.mp3": {
+    "id": "mus-dark-trailer-strings",
+    "slug": "dark-trailer-strings",
+    "title": "Dark Trailer Strings",
+    "mood": "cinematic",
+    "prompt": "Dark cinematic trailer score, 90 BPM, D minor: relentless staccato cello and viola ostinato, ticking clock, deep taiko and sub booms, distorted low synth bass, brass swells underneath. Instrumental only, no vocals, 85 seconds. Thick, layered, modern film-score production with wide low end and many moving layers; dark, serious, high stakes. Not relaxed, not lo-fi, not jazzy, no electric piano, no acoustic guitar. Starts at full intensity from the very first second, no slow intro. Structure: [0:00-0:15] tense, driving, low layers already moving. [0:15-0:44] heavier, more percussion and bass layers stack up, pressure keeps rising. [0:44-0:46] sudden near silence, only a sub tail. [0:46-1:05] returns full and wide, determined. [1:05-1:18] biggest and most triumphant section, chords open up to hopeful. [1:18-1:25] final hit and long ring out. Made with Lyria 3.5. Bars are 2.667 s at 90 BPM and the first clean downbeat is at 13.4 s. Hold it about 10 dB under a voice, let the middle step back about 5 dB while the person speaks and keep the lows full. Cut it on its downbeats so the heavy part, the silence and the big chords land on your own scenes.",
+    "tags": [
+      "90bpm",
+      "ai-generated",
+      "cello",
+      "cinematic",
+      "d minor",
+      "dark",
+      "dense",
+      "high stakes",
+      "strings",
+      "taiko",
+      "talking-head",
+      "trailer"
+    ]
   }
 }
