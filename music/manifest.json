@@ -572,5 +572,23 @@
       "tech",
       "tension"
     ]
+  },
+  "music/deep-space-drone.mp3": {
+    "id": "mus-deep-space-drone",
+    "slug": "deep-space-drone",
+    "title": "Deep Space Drone",
+    "mood": "quiet-bed",
+    "prompt": "Dark, deep, hypnotic ambient underscore for a slow philosophical spoken-word film about the universe. Instrumental only, no vocals, no choir words. Starts instantly at full tone, no intro fade. Very low warm analog sub drone, a soft slow heartbeat-like pulse at 60 BPM, distant glassy bowed textures and faint shimmering harmonics high above, long reverb, huge empty space. Minor key, tense and full of wonder, restrained. No drums, no melody hook, no piano, no guitar, no drops, no big rises. Steady level throughout so a deep voice can sit on top. Made with Lyria 3.5. Starts at full level, so use it from 1 s in. Hold it about 9 dB under a deep voice and cut it to silence for a third of a second before the last line.",
+    "tags": [
+      "60bpm",
+      "ai-generated",
+      "ambient",
+      "bed",
+      "dark",
+      "deep-talk",
+      "drone",
+      "quiet-bed",
+      "space"
+    ]
   }
 }
