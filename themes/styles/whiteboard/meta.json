@@ -19,7 +19,7 @@
     "#f9cf4a",
     "#93cf78"
   ],
-  "how": "Edit the CONFIG block in any component HTML, or install skills/whiteboard and ask your agent for /whiteboard <topic>.",
+  "how": "Edit the CONFIG block in any component HTML, or install the whiteboard skill (github.com/Aaryan6/skills) and ask your agent for /whiteboard <topic>.",
   "spec": "themes/styles/whiteboard/THEME.md",
   "preview": "themes/styles/whiteboard/preview.html",
   "sample": null,

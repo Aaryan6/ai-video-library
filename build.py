@@ -8,6 +8,7 @@ Indexes self-contained live HTML/CSS/GSAP building blocks inside this repo:
   assets/                 shared fonts/vendor + transparent graphic asset packs
   sfx/                    original code-synthesized sound effects (MP3 + generator script)
   music/                  AI-generated instrumental music tracks (MP3 + manifest.json)
+  skills/skills.json      list of agent skills that make videos (links only, the skills live in other repos)
 
 Writes:
   catalog.json            machine-readable index (100% relative paths)
@@ -33,6 +34,7 @@ ROOT = Path(__file__).resolve().parent
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 AUDIO_EXT = {".mp3", ".wav", ".m4a", ".ogg", ".flac"}
 BARS = 48
+OWN_SKILLS_REPO = "https://github.com/Aaryan6/skills"
 
 SFX_CATEGORIES = [
     ("whoosh", ["whoosh", "woosh", "swoosh", "swish", "swipe", "zoom", "fade"]),
@@ -377,6 +379,50 @@ def build_music() -> list[dict]:
     return items
 
 
+def build_skills() -> list[dict]:
+    """Agent skills shown on the site. They live in other repos, so they are links, not library pieces."""
+    p = ROOT / "skills" / "skills.json"
+    if not p.is_file():
+        return []
+    listed = json.loads(p.read_text(encoding="utf-8"))
+    items: list[dict] = []
+    for group in ("own", "community"):
+        for s in listed.get(group, []):
+            if group == "own":
+                s = {"author": "Aaryan", "repo": OWN_SKILLS_REPO, "folder": s["slug"], "license": "MIT", **s}
+            missing = [k for k in ("slug", "title", "author", "repo", "desc", "needs", "license", "try") if not s.get(k)]
+            if group == "community" and not s.get("tested"):
+                missing.append("tested")
+            if missing:
+                raise SystemExit(f"skills/skills.json: {s.get('slug', '?')} is missing {', '.join(missing)}")
+            if not s["repo"].startswith("https://"):
+                raise SystemExit(f"skills/skills.json: {s['slug']} needs an https:// repo link")
+            preview = s.get("preview")
+            if preview and not (ROOT / preview).is_file():
+                raise SystemExit(f"skills/skills.json: {s['slug']} preview not found: {preview}")
+            folder = s.get("folder", "")
+            items.append({
+                "id": "skill-" + s["slug"],
+                "section": "skills",
+                "group": group,
+                "slug": s["slug"],
+                "title": s["title"],
+                "author": s["author"],
+                "repo": s["repo"],
+                "folder": folder,
+                "url": f"{s['repo']}/tree/{s.get('branch', 'main')}/{folder}" if folder else s["repo"],
+                "poster": rel_url(preview) if preview else None,
+                "desc": s["desc"],
+                "needs": s["needs"],
+                "license": s["license"],
+                "try": s["try"],
+                "tested": s.get("tested"),
+                "theme": s.get("theme"),
+                "tags": s.get("tags", []),
+            })
+    return items
+
+
 def main() -> None:
     t0 = time.time()
     sections = {
@@ -394,12 +440,13 @@ def main() -> None:
         "types": [{k: t.get(k, "") for k in ("id", "label", "hint", "search")} for t in anim_types().get("types", [])],
         "captionStyles": [{k: t.get(k, "") for k in ("id", "label", "hint", "search")} for t in caption_types().get("types", [])],
         "sections": sections,
+        "skills": build_skills(),
     }
     total = sum(len(v) for v in sections.values())
     (ROOT / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False), encoding="utf-8")
     (ROOT / "data.js").write_text("window.AI_VIDEO_LIBRARY = " + json.dumps(catalog, ensure_ascii=False) + ";\n", encoding="utf-8")
     counts = ", ".join(f"{len(v)} {k}" for k, v in sections.items())
-    print(f"AI Video Library built: {total} items ({counts}) in {time.time() - t0:.2f}s")
+    print(f"AI Video Library built: {total} items ({counts}) + {len(catalog['skills'])} linked skills in {time.time() - t0:.2f}s")
 
 
 if __name__ == "__main__":

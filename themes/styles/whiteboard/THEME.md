@@ -2,7 +2,7 @@
 
 A hand with a marker writes and draws on a board while a voice explains. Black pen lines, a few flat colours, one red word per board, nothing else.
 
-**Two ways to use it.** Install the skill in `skills/whiteboard` and ask your agent for `/whiteboard <any topic>`: it has the hands, the pen font, about 80 drawings, people, the voice timing and the pen sounds. Or edit one of the nine ready moves in `animations/components/whiteboard` (title question, cross out, this or that, bars, checklist, in and out, mood turn, erase and rewrite, find the line).
+**Two ways to use it.** Install the [whiteboard skill](https://github.com/Aaryan6/skills/tree/main/whiteboard) and ask your agent for `/whiteboard <any topic>`: it has the hands, the pen font, about 80 drawings, people, the voice timing and the pen sounds. Or edit one of the nine ready moves in `animations/components/whiteboard` (title question, cross out, this or that, bars, checklist, in and out, mood turn, erase and rewrite, find the line).
 
 ## Numbers
 - Boards: stucco off-white (`#e9eae5` with grain and specks, default), clean glossy white, squared paper. One board look per film.

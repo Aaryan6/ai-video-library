@@ -31,8 +31,7 @@ Paste this into your AI coding agent and it will clone the repo and install the 
 | **Sound effects** | 40 | `sfx/synth/` (+ `make_sfx.py` generator) |
 | **Music** | 43 | `music/` (AI-generated instrumentals + prompts) |
 | **AI Skill** | 1 | `skill/` (`SKILL.md` + `scripts/lib.py` CLI) |
-| **Stickman skill** | 1 | `skills/stickman/` (stick-figure films on any topic) |
-| **Whiteboard skill** | 1 | `skills/whiteboard/` (a hand draws any topic on a whiteboard) |
+| **Skills that make videos** | 6 | listed in `skills/skills.json`, stored in [Aaryan6/skills](https://github.com/Aaryan6/skills) |
 
 All presenters shown in previews are **generated fictional stand-ins** — replace their image paths with your own footage or cutout plates.
 
@@ -52,23 +51,38 @@ This repo includes a portable agent skill in [`skill/`](skill/SKILL.md) with a z
 2. `lib.py use` automatically copies the component HTML plus every font, stylesheet, script, and image it references into your project (and strips the preview-only `embed.js` player).
 3. **Staying up to date:** `lib.py find` checks GitHub at most once every 24 hours and notifies you when new items are available without changing anything automatically. Run `python skill/scripts/lib.py update --preview` to inspect incoming commits and any diff to `SKILL.md` or `lib.py`, then `update` to pull library assets (it leaves your installed skill untouched unless you explicitly pass `--refresh-skill`).
 
-## Make a stickman film on any topic
+## Skills that make videos
 
-[`skills/stickman/`](skills/stickman/SKILL.md) is a second skill that draws and animates stick figures entirely in code: 56 actions, 15 feelings, clothes, about 40 props, crowds, speech bubbles, five looks, and original music with synced sound effects, rendered to MP4.
+These are agent skills that make a whole video, or a part of one. They live in [Aaryan6/skills](https://github.com/Aaryan6/skills), so you can install one without cloning this library. The [Skills page](https://aaryan6.github.io/ai-video-library/#sec=skills) has a ready install prompt for each.
 
-1. Copy `skills/stickman/` into your agent's skills folder (for example `~/.claude/skills/stickman/`).
-2. Ask for `/stickman why small daily habits beat one big push`.
+| Skill | What it makes |
+|---|---|
+| [stickman](https://github.com/Aaryan6/skills/tree/main/stickman) | Stick-figure films on any topic, with music and sound |
+| [whiteboard](https://github.com/Aaryan6/skills/tree/main/whiteboard) | A hand draws any topic on a whiteboard while a voice explains |
+| [stop-motion-explainer](https://github.com/Aaryan6/skills/tree/main/stop-motion-explainer) | Vertical explainer reels in a paper stop-motion look |
+| [omni-flow](https://github.com/Aaryan6/skills/tree/main/omni-flow) | AI video clips and images on Google Flow |
+| [codex-image](https://github.com/Aaryan6/skills/tree/main/codex-image) | Images and transparent cut-outs with your ChatGPT login |
+| [gemini-tts](https://github.com/Aaryan6/skills/tree/main/gemini-tts) | Voiceovers from a script |
 
-It needs Python 3 with `playwright`, `numpy`, `scipy` and `pillow`, Google Chrome, Node and ffmpeg. To see every action moving, open [`skills/stickman/assets/template/actions.html`](skills/stickman/assets/template/actions.html).
+**Suggest a skill:** know a good one for making or editing video, yours or someone else's? [Open an issue](https://github.com/Aaryan6/ai-video-library/issues/new) or add it to the `community` list in [`skills/skills.json`](skills/skills.json) and send a PR. Community skills are linked, never copied here, and are tested before they are listed. An entry looks like this:
 
-## Make a whiteboard video on any topic
+```json
+{
+  "slug": "skill-name",
+  "title": "Skill name",
+  "author": "Author's name",
+  "repo": "https://github.com/author/repo",
+  "folder": "path/to/skill-name",
+  "desc": "What it makes, in one sentence.",
+  "needs": "ffmpeg, an API key, ...",
+  "license": "MIT",
+  "try": "/skill-name an example request",
+  "tested": "2026-12-26",
+  "tags": ["captions"]
+}
+```
 
-[`skills/whiteboard/`](skills/whiteboard/SKILL.md) makes whiteboard explainers entirely in code: a hand with a marker writes the words and draws the pictures while a voice explains. It has about 80 ready drawings, people in 25 poses, a pen font, crossing out, circling, erasing and changing drawings, and pen sounds that follow the hand, rendered to MP4 (upright, wide or square).
-
-1. Copy `skills/whiteboard/` into your agent's skills folder (for example `~/.claude/skills/whiteboard/`).
-2. Ask for `/whiteboard why your phone battery dies faster in winter`.
-
-It needs Python 3 with `playwright`, `numpy`, `scipy`, `pillow` and `faster-whisper`, Google Chrome and ffmpeg. The voice uses the Gemini API (`GEMINI_API_KEY`), or your own recording. For single moves, edit the nine animations in `animations/components/whiteboard/`.
+Leave out `folder` if the skill is the whole repo. Add `"branch"` if the default branch is not `main`, and `"preview"` for an image stored in `skills/previews/`.
 
 ## Using a component manually
 
