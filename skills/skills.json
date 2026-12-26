@@ -21,6 +21,16 @@
       "tags": ["hand drawn", "doodle", "explainer", "film"]
     },
     {
+      "slug": "mannequin-3d",
+      "title": "3D mannequin",
+      "desc": "A grey faceless 3D mannequin does any exercise, stretch or posture fix while the working muscles glow.",
+      "needs": "Python 3.11 with Blender's bpy module, a GPU, Node 18+, Chrome and ffmpeg. Full-quality renders are slow.",
+      "try": "/mannequin-3d 5 moves for back pain from sitting",
+      "preview": "skills/previews/mannequin-3d.jpg",
+      "theme": "theme-style-mannequin-3d",
+      "tags": ["3d", "blender", "exercise", "gym", "anatomy", "film"]
+    },
+    {
       "slug": "stop-motion-explainer",
       "title": "Stop-motion explainer",
       "desc": "Vertical explainer reels in a paper stop-motion look, where every line of the voiceover gets its own scene.",
