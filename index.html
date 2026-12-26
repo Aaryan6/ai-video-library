@@ -161,6 +161,38 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 @keyframes draw{from{--a:0deg}}
 .frame{position:relative}
 
+/* ---- guide ---- */
+.guide{max-width:860px;display:flex;flex-direction:column;gap:26px}
+.g-paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.g-path{background:var(--desk);border:1px solid #3a3d40;border-radius:12px;padding:15px 16px;display:flex;flex-direction:column;gap:6px;text-align:left;transition:border-color .15s,background .15s}
+.g-path:hover{background:#313336;border-color:#54585c}
+.g-path .g-tag{font-size:11.5px;font-weight:650;letter-spacing:.03em;text-transform:uppercase;color:var(--wax)}
+.g-path b{font-size:15.5px;font-weight:700;color:var(--paper);line-height:1.25}
+.g-path p{font-size:13px;color:var(--ash);line-height:1.45}
+.g-sec{background:var(--desk);border:1px solid #36393c;border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.g-sec h2{font-size:19px;font-weight:700;letter-spacing:-.015em;display:flex;align-items:center;gap:10px}
+.g-num{width:24px;height:24px;border-radius:7px;background:var(--wax);color:var(--wax-ink);font-size:13px;font-weight:750;display:grid;place-items:center;flex:none}
+.g-sec .g-lead{color:var(--ash);font-size:14px;line-height:1.5;max-width:68ch}
+.g-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.g-step{background:var(--pit);border:1px solid #323538;border-radius:10px;padding:12px 13px;display:flex;flex-direction:column;gap:5px}
+.g-step b{font-size:13.5px;color:var(--paper)}
+.g-step p{font-size:12.5px;color:var(--ash);line-height:1.45}
+.g-cmd{display:flex;align-items:center;gap:8px;background:var(--pit);border:1px solid var(--edge);border-radius:9px;padding:7px 8px 7px 13px;min-width:0}
+.g-cmd code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;font:500 12.5px/1.4 ui-monospace,Consolas,monospace;color:var(--paper)}
+.g-cmd.wrap code{white-space:normal;overflow-x:visible;font-family:inherit;font-size:13px;line-height:1.45;color:#e4e3df}
+.g-note{font-size:13px;color:var(--ash);line-height:1.5;background:#232426;border-left:3px solid var(--wax);border-radius:0 8px 8px 0;padding:10px 13px}
+.g-note b{color:var(--paper)}
+.g-grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.g-grid2>*{min-width:0}
+.g-tips{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g-tips li{background:var(--pit);border:1px solid #323538;border-radius:10px;padding:11px 13px;font-size:13px;color:var(--ash);line-height:1.45}
+.g-tips li b{display:block;color:var(--paper);margin-bottom:3px;font-size:13.5px}
+.g-kbd{display:inline-block;padding:1px 6px;border-radius:5px;background:var(--desk);border:1px solid var(--edge);font:600 11.5px/1.3 ui-monospace,Consolas,monospace;color:var(--paper)}
+.g-faq{display:flex;flex-direction:column;gap:10px}
+.g-faq details{background:var(--pit);border:1px solid #323538;border-radius:10px;padding:11px 14px}
+.g-faq summary{font-size:14px;color:var(--paper);font-weight:600}
+.g-faq p{margin-top:8px;font-size:13.5px;color:var(--ash);line-height:1.5}
+
 /* ---- skills ---- */
 .shot .cmd{position:absolute;inset:0;display:grid;place-items:center;padding:16px;text-align:center;font:600 19px/1.3 ui-monospace,Consolas,monospace;color:var(--ash);overflow-wrap:anywhere}
 .live.auto{height:auto}.live.auto img{height:auto}
@@ -289,6 +321,8 @@ details[open] summary{margin-bottom:10px;color:var(--paper)}
   .size{display:none}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
   .grid.wide{grid-template-columns:minmax(0,1fr)}
+  .g-paths,.g-steps,.g-grid2,.g-tips{grid-template-columns:minmax(0,1fr)}
+  .g-sec{padding:16px}
   .play-card,.pick{opacity:1}
   .panel{left:0;right:0;bottom:0;top:auto;width:100%;max-height:88dvh;border-radius:18px 18px 0 0;border-top:1px solid #45484c;box-shadow:0 -18px 50px rgba(0,0,0,.6);animation:sheetUp .22s cubic-bezier(.22,1,.36,1)}
   .sheet-handle{display:flex;justify-content:center;padding:10px 0 4px;cursor:grab;touch-action:none;flex:none}
@@ -343,6 +377,7 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;
 const svg = (d, fill) => `<svg viewBox="0 0 24 24" ${fill ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'} aria-hidden="true">${d}</svg>`;
 const I = {
   home: svg('<path d="M4 11 12 4l8 7v8.5a.5.5 0 0 1-.5.5H14v-6h-4v6H4.5a.5.5 0 0 1-.5-.5z"/>'),
+  guide: svg('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>'),
   captions: svg('<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M6.5 13.5h5M13.5 13.5h4M6.5 16.5h3M11.5 16.5h6"/>'),
   animations: svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/>'),
   themes: svg('<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-1.2-1-1.4-1-2.6 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Z"/><path d="M7.5 11.5h0M10 7.5h0M15 7.5h0" stroke-width="2.6"/>'),
@@ -417,7 +452,7 @@ const inList = id => shortlist.includes(id);
 /* ---------- state ---------- */
 const NAV = {sec:"home", type:"", where:"", theme:"", kind:"", cat:"", q:"", item:"", list:""};
 const S = {...NAV}, P = Object.assign({group:"job", sort:"name", size:176}, store.get("avl-view", {}));
-let panel = null, shown = [], cur = -1;
+let panel = null, shown = [], cur = -1, guideTab = "hyperframes";
 const tlState = {playing:true, dur:0, a:0, b:0, t:0, dragging:false};
 const codeCache = {};
 const readHash = () => Object.assign(S, NAV, Object.fromEntries(new URLSearchParams(location.hash.slice(1))));
@@ -522,13 +557,13 @@ const rows = a => `<div class="rows">${a.map(row).join("")}</div>`;
 
 /* ---------- side ---------- */
 function side(){
-  $("#side").innerHTML = `<div class="secs"><button class="nav" data-act="sec" data-sec="home" aria-current="${S.sec === "home"}">${I.home}<span class="txt">${S.q ? "All results" : "Overview"}</span></button>` +
+  $("#side").innerHTML = `<div class="secs"><button class="nav" data-act="sec" data-sec="home" aria-current="${S.sec === "home"}">${I.home}<span class="txt">${S.q ? "All results" : "Overview"}</span></button><button class="nav" data-act="sec" data-sec="guide" aria-current="${S.sec === "guide"}">${I.guide}<span class="txt">Guide</span></button>` +
     SECS.map(([id, l]) => `<button class="nav" data-act="sec" data-sec="${id}" aria-current="${S.sec === id}">${I[id]}<span class="txt">${l}</span><span class="n">${num(base(id).length)}</span></button>`).join("") + `</div>
     <div class="lists"><h2>Saved</h2><button class="nav" data-act="showlist" aria-current="${panel?.mode === "list"}">${I.list}<span class="txt">Your shortlist</span><span class="n">${shortlist.length}</span></button></div>`;
   $("#listbtn").innerHTML = `${I.list}<span>Shortlist</span> ${shortlist.length}`;
   const gh = $("#ghbtn"); if (gh && !gh.innerHTML) gh.innerHTML = `${I.github}<span>GitHub</span>`;
   const tl = $("#top-logos"); if (tl && !tl.innerHTML) tl.innerHTML = I.claude + I.chatgpt + I.antigravity;
-  $("#foot").innerHTML = `${num(all.length)} reusable pieces.<br>Hover or tap play to preview.<br><a class="quiet" href="${REPO_URL}" target="_blank" rel="noopener">GitHub</a> · <a class="quiet" href="${REPO_URL}/blob/main/starters/README.md" target="_blank" rel="noopener">MP4 guide</a> · <a class="quiet" href="skill/SKILL.md" target="_blank" rel="noopener">AI skill</a>`;
+  $("#foot").innerHTML = `${num(all.length)} reusable pieces.<br>Hover or tap play to preview.<br><button class="quiet" data-act="sec" data-sec="guide">How to use</button> · <a class="quiet" href="${REPO_URL}" target="_blank" rel="noopener">GitHub</a> · <a class="quiet" href="skill/SKILL.md" target="_blank" rel="noopener">AI skill</a>`;
 }
 
 /* ---------- filters & sections ---------- */
@@ -596,6 +631,153 @@ function section(sec){
   return h + grid(a, wide);
 }
 
+function guidePage(){
+  if (S.q) return results();
+  shown = [];
+  const cmdBox = (c, label, wrap) => `<div class="g-cmd${wrap ? " wrap" : ""}"><code>${esc(c)}</code><button class="ic" data-act="copy" data-text="${esc(c)}" aria-label="Copy ${esc(label || "command")}" title="Copy">${I.copy}</button></div>`;
+  const exPrompt = "Make a 30-second vertical reel about [my topic] using my shortlist picks from ai-video-library. Swap the words and timestamps in CONFIG and render it to MP4.";
+  const configSample = `const CONFIG = {\n  duration: 3.6,\n  lines: [\n    [0.10, 1.75, 1230, [["If you want your", 0.12]], [["weekends", 0.62]], [["back again,", 1.05]]],\n  ],\n};`;
+  const renderTabs = {
+    hyperframes: {
+      label: "HyperFrames (native)",
+      note: "Every component already follows the HyperFrames contract (data-composition-id, data-duration, window.__timelines). Render straight to MP4:",
+      code: `# 1. Render the HTML component to MP4\nnpx hyperframes render ./my-video/captions/amber-skewed-glow/caption.html -o out.mp4\n\n# 2. Optional: mux a voiceover or music bed\nffmpeg -i out.mp4 -i voiceover.mp3 -c:v copy -c:a aac -shortest final.mp4`,
+      link: `${REPO_URL}/blob/main/starters/README.md`,
+      linkLabel: "Open full HyperFrames recipe on GitHub",
+    },
+    remotion: {
+      label: "Remotion",
+      note: "Drop starters/remotion/LibraryComponent.tsx into your Remotion project, put the copied component inside public/, and render deterministically frame by frame:",
+      code: `import { LibraryComponent } from "./LibraryComponent";\n\nexport const MyReel = () => (\n  <LibraryComponent\n    src="amber-skewed-glow/caption.html"\n    compositionId="amber-skewed-glow"\n  />\n);`,
+      link: `${REPO_URL}/blob/main/starters/remotion/LibraryComponent.tsx`,
+      linkLabel: "Get LibraryComponent.tsx on GitHub",
+    },
+    playwright: {
+      label: "Playwright + FFmpeg (no framework)",
+      note: "Want a plain script with zero framework lock-in? Use starters/playwright-ffmpeg/render.py. Add --transparent to export a .mov (ProRes 4444) or .webm overlay for CapCut, Premiere, or DaVinci:",
+      code: `# Install once\npip install playwright && playwright install chromium\n\n# Render MP4 with optional voiceover\npython starters/playwright-ffmpeg/render.py \\\n  ./my-video/captions/amber-skewed-glow/caption.html out.mp4 --fps 30 --audio voiceover.mp3\n\n# Or transparent overlay for CapCut / Premiere / DaVinci\npython starters/playwright-ffmpeg/render.py \\\n  ./my-video/captions/amber-skewed-glow/caption.html overlay.mov --transparent`,
+      link: `${REPO_URL}/blob/main/starters/playwright-ffmpeg/render.py`,
+      linkLabel: "Get render.py on GitHub",
+    },
+  };
+  const rt = renderTabs[guideTab] || renderTabs.hyperframes;
+
+  return `<div class="head"><h1>How to use AI Video Library</h1><p>Setup &amp; workflow guide</p></div>
+  <p class="hero-sub">Every caption, animation, and background in this library is a plain 1080x1920 HTML file with an editable <code>CONFIG</code> block at the top. No giant video packs, no paid plugins, and no full repo clone required.</p>
+  <div class="guide">
+    <div class="g-paths">
+      <button class="g-path" data-act="jump" data-to="g-agent">
+        <span class="g-tag">Fastest</span>
+        <b>Use with an AI agent</b>
+        <p>Claude Code, Codex, Cursor, Windsurf, OpenCode, or Antigravity. Install one skill, pick your favorites, and let the agent assemble the video.</p>
+      </button>
+      <button class="g-path" data-act="jump" data-to="g-cli">
+        <span class="g-tag">Developers</span>
+        <b>Pull pieces with the CLI</b>
+        <p>Download just the one caption, animation, theme, or sound you need into any folder, edit CONFIG, and render to MP4.</p>
+      </button>
+      <button class="g-path" data-act="jump" data-to="g-nocode">
+        <span class="g-tag">No coding</span>
+        <b>Editors &amp; creative directors</b>
+        <p>Download SFX, music, and transparent cutouts directly here, or collect picks into a Shortlist link for your editor or AI agent.</p>
+      </button>
+    </div>
+
+    <section class="g-sec" id="g-agent">
+      <h2><span class="g-num">1</span>Set up with your AI coding agent</h2>
+      <p class="g-lead">Run one command in your terminal. It installs the 30 KB skill (~2 seconds) without cloning the full media repo. When your agent picks a caption, animation, or sound, it downloads only the files for that piece on demand.</p>
+      ${cmdBox(SKILLS_CMD, "skills.sh install command")}
+      <div>
+        <span class="lab">Or copy a setup prompt to paste into your agent</span>
+        <div class="setup-btns">
+          <button class="agent-btn" data-act="setupai" data-agent="claude">${I.claude}<span>Claude Code</span></button>
+          <button class="agent-btn" data-act="setupai" data-agent="chatgpt">${I.chatgpt}<span>Codex / ChatGPT CLI</span></button>
+          <button class="agent-btn" data-act="setupai" data-agent="cursor">${I.code}<span>Cursor / Windsurf / OpenCode</span></button>
+          <button class="agent-btn" data-act="setupai" data-agent="antigravity">${I.antigravity}<span>Antigravity</span></button>
+        </div>
+      </div>
+      <div class="g-steps">
+        <div class="g-step"><b>Step 1 · Pick what you like</b><p>Browse Captions, Animations, Themes, SFX, and Music. Click <b>+</b> on anything you want for your video.</p></div>
+        <div class="g-step"><b>Step 2 · Copy your shortlist</b><p>Open <b>Shortlist</b> in the top bar and click <b>Copy AI prompt</b>. It formats every ID and path cleanly.</p></div>
+        <div class="g-step"><b>Step 3 · Paste with your topic</b><p>Paste the shortlist into your agent along with your script, voiceover, or footage, and ask it to build and render.</p></div>
+      </div>
+      <div>
+        <span class="lab">Example prompt to paste after your shortlist</span>
+        ${cmdBox(exPrompt, "example prompt", true)}
+      </div>
+      <div class="g-note"><b>Using Claude Desktop or web chat?</b> For Claude Desktop, zip the <code>skill/</code> folder from GitHub and upload it in Settings &rarr; Capabilities &rarr; Skills. Regular browser chats (ChatGPT.com / Claude.ai) cannot run local commands, so open any item's <b>View code &amp; CONFIG</b> drawer, copy the HTML, and ask chat to edit the words for you.</div>
+    </section>
+
+    <section class="g-sec" id="g-cli">
+      <h2><span class="g-num">2</span>Grab single items without cloning the repo</h2>
+      <p class="g-lead">Need one caption style or sound effect inside an existing project? Pull just that item plus its fonts, CSS, and assets over HTTP with Node or Python.</p>
+      <div class="g-grid2">
+        <div>
+          <span class="lab">With Node 18+ (zero install)</span>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            ${cmdBox("npx github:Aaryan6/ai-video-library find pill --in captions", "Node find command")}
+            ${cmdBox("npx github:Aaryan6/ai-video-library add cap-amber-skewed-glow ./my-video", "Node add command")}
+          </div>
+        </div>
+        <div>
+          <span class="lab">With the installed Python skill</span>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            ${cmdBox("python scripts/lib.py find pill --in captions", "Python find command")}
+            ${cmdBox("python scripts/lib.py use cap-amber-skewed-glow ./my-video", "Python use command")}
+          </div>
+        </div>
+      </div>
+      <div>
+        <span class="lab">Then edit the CONFIG block at the top of the copied HTML</span>
+        <pre class="code-pre">${esc(configSample)}</pre>
+      </div>
+    </section>
+
+    <section class="g-sec" id="g-render">
+      <h2><span class="g-num">3</span>Render your first MP4 in 2 minutes</h2>
+      <p class="g-lead">Every component exposes one paused GSAP timeline on <code>window.__timelines[id]</code>, so any Chromium renderer can seek it frame by frame with zero drift.</p>
+      <div class="code-tabs" style="margin-bottom:0">
+        ${Object.entries(renderTabs).map(([k, v]) => `<button class="code-tab" data-act="guidetab" data-tab="${k}" aria-pressed="${guideTab === k}">${esc(v.label)}</button>`).join("")}
+        <button class="btn" style="margin-left:auto;min-height:28px;padding:0 10px;font-size:12.5px" data-act="copy" data-text="${esc(rt.code)}">${I.copy}<span>Copy</span></button>
+      </div>
+      <p class="g-lead" style="font-size:13.5px">${esc(rt.note)}</p>
+      <pre class="code-pre">${esc(rt.code)}</pre>
+      <div><a class="quiet" href="${esc(rt.link)}" target="_blank" rel="noopener">${esc(rt.linkLabel)}</a></div>
+    </section>
+
+    <section class="g-sec" id="g-nocode">
+      <h2><span class="g-num">4</span>Using this without coding (editors &amp; teams)</h2>
+      <p class="g-lead">You do not need to touch code to get value out of the library right now.</p>
+      <ul class="g-tips">
+        <li><b>Direct downloads for audio &amp; cutouts</b>Open any Sound Effect, Music track, or transparent Asset and hit Download to drop the MP3 or PNG straight into CapCut, Premiere, or DaVinci.</li>
+        <li><b>Shareable shortlist links</b>Click <b>+</b> on the look, captions, animations, and music you want for a reel, open Shortlist, and click <b>Copy share link</b> to send that exact brief to your editor or developer.</li>
+        <li><b>Check Reels / TikTok safe zones</b>Open any caption or animation and toggle <b>Safe zone</b> under the preview to see if text stays clear of app buttons and captions.</li>
+        <li><b>Transparent overlays via one script</b>Need a caption style over real footage in CapCut or Premiere? Run the Playwright + FFmpeg recipe above with <code>--transparent</code> to get a ready-to-drop <code>.mov</code> or <code>.webm</code>.</li>
+      </ul>
+    </section>
+
+    <section class="g-sec">
+      <h2>Handy shortcuts &amp; tips</h2>
+      <ul class="g-tips">
+        <li><b>Preview anywhere</b>Hover any card on desktop, or tap the play button in the bottom-left corner of any card on phones and tablets.</li>
+        <li><b>Scrub &amp; inspect code</b>Use the timeline bar in the detail panel to scrub frame by frame, and expand <b>View code &amp; CONFIG</b> to copy just the editable block.</li>
+        <li><b>Direct links to any item</b>Click the link icon in the top bar of any detail panel to copy a direct URL (<code>#item=...</code>) straight to that piece.</li>
+        <li><b>Keyboard navigation</b>Press <span class="g-kbd">/</span> to search, <span class="g-kbd">&larr;</span> <span class="g-kbd">&rarr;</span> to step through items, <span class="g-kbd">&uarr;</span> <span class="g-kbd">&darr;</span> and <span class="g-kbd">Space</span> to audition SFX and music, and <span class="g-kbd">Esc</span> to close.</li>
+      </ul>
+    </section>
+
+    <section class="g-sec">
+      <h2>Good to know</h2>
+      <div class="g-faq">
+        <details><summary>Are the people in the previews real creators?</summary><p>No. Every presenter shown in captions, animations, and themes is a generated fictional stand-in. Swap those image paths for your own footage or cutout plates.</p></details>
+        <details><summary>Can I use these in client or commercial videos?</summary><p>Yes. All original HTML/CSS/GSAP templates, themes, captions, CLI scripts, synthesized SFX, and AI instrumental music are MIT licensed. Bundled third-party files (such as GSAP, web fonts, and CC0/public-domain photos in <code>assets/round-photos/</code>) keep their respective licenses listed in the repo README.</p></details>
+        <details><summary>Do I need to clone the whole GitHub repo?</summary><p>No. Installing via <code>npx skills add Aaryan6/skills --skill ai-video-library</code> or using the Node CLI downloads only the pieces you actually use. Cloning the repo is only needed for offline browsing or contributing new items.</p></details>
+        <details><summary>How do I get newly added pieces later?</summary><p>In zero-clone mode, the catalog refreshes automatically every 24 hours (or anytime you run <code>lib.py update</code>). Skill instructions are never overwritten silently: run <code>lib.py update --preview</code> to inspect diffs first.</p></details>
+      </div>
+    </section>
+  </div>`;
+}
+
 function home(){
   if (S.q) return results();
   const caps = base("captions"), an = base("animations"), th = sorted(base("themes"), "name"), bg = base("backgrounds"), ast = base("assets");
@@ -616,7 +798,7 @@ function home(){
     ${hideSetup ? "" : `<div class="setup-bar">
       <div class="sb-txt">
         <b>Use this library with your AI agent (no full clone needed)</b>
-        <small>Install once with <code>skills.sh</code>, or copy an agent prompt. Components download on demand. <a class="quiet" href="${REPO_URL}/blob/main/starters/README.md" target="_blank" rel="noopener">2-min MP4 render guide</a></small>
+        <small>Install once with <code>skills.sh</code>, or copy an agent prompt. Components download on demand. <button class="quiet" data-act="sec" data-sec="guide">Read the full guide</button></small>
         <div class="setup-row">
           <button class="setup-cmd" data-act="copy" data-text="${esc(SKILLS_CMD)}" title="Copy one-command zero-clone install">${I.term}<span>${esc(SKILLS_CMD)}</span>${I.copy}</button>
           <button class="agent-btn" data-act="setupai" data-agent="claude">${I.claude}<span>Claude</span></button>
@@ -647,7 +829,7 @@ function results(){
 
 function main(){
   const c = $("#content"); document.body.style.setProperty("--card", P.size + "px"); c.classList.toggle("small", P.size < 150);
-  c.innerHTML = S.sec === "home" ? home() : section(S.sec); marks();
+  c.innerHTML = S.sec === "home" ? home() : S.sec === "guide" ? guidePage() : section(S.sec); marks();
 }
 
 /* ---------- sound player ---------- */
@@ -907,6 +1089,8 @@ function pick(id){
 /* ---------- events ---------- */
 const ACT = {
   sec: d => visit(d.sec, {}), job: d => visit("animations", {type:d.type}), cat: d => visit("sfx", {cat:d.cat}), mood: d => visit("music", {cat:d.cat}),
+  guidetab: d => { guideTab = d.tab; main(); },
+  jump: d => { const el = document.getElementById(d.to); if (el) el.scrollIntoView({behavior:"smooth", block:"start"}); },
   setupai: d => { const label = {claude:"Claude Code", chatgpt:"Codex / ChatGPT", cursor:"Cursor / Windsurf / OpenCode", antigravity:"Antigravity"}[d.agent] || "your AI agent"; copy(setupPrompt(d.agent), `Setup prompt copied — paste it into ${label}`); },
   hidesetup: () => { hideSetup = true; store.set("avl-hide-setup", true); main(); },
   set: d => go({[d.k]: d.v}), clear: () => { $("#q").value = ""; go({...NAV, sec:S.sec}); },
