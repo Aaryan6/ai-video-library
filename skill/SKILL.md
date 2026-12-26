@@ -29,13 +29,14 @@ LIB build                                      # rebuild catalog.json and data.j
 
 ## Using the library when building a video
 
-1. **Plan your beats:** List what each line needs (hook, caption style, numbers/charts, comparisons, scene transitions, ending) and whether a speaker is on screen (`--where speaker`) or faceless (`--where full`).
-2. **Pick a theme first:** Run `LIB find --in themes` and read the chosen theme's `THEME.md` (palette, typography, motion timing, and don'ts).
-3. **Pick a caption style:** Run `LIB find --in captions` (or filter by `--type kinetic-stack|pill-box|strip-bar|word-pop` and `--where speaker|full`).
-4. **Pick scene animations by job:** Run `LIB find --in animations --type <job> --where <speaker|full>` for each beat.
-5. **Pick backgrounds, assets, SFX & music:** Search `--in backgrounds`, `--in assets`, `--in sfx`, and `--in music`.
-6. **Copy into your project:** Run `LIB use <id> <project-folder>`. It copies the component plus the fonts, stylesheets, scripts, and images it references (and strips the preview-only `embed.js` player), leaving the library untouched.
-7. **Adapt `CONFIG`:** Edit the `CONFIG` block at the top of each copied HTML file with the video's own words, timestamps, numbers, accent colors, and footage. Swap stand-in presenter photos for real footage.
+1. **Read the design tips:** Open `skill/DESIGN-TIPS.md` in the library folder (text, layout, colour, movement, cuts and sound for vertical video). `LIB show <id>` prints a file path if you need to find that folder.
+2. **Plan your beats:** List what each line needs (hook, caption style, numbers/charts, comparisons, scene transitions, ending) and whether a speaker is on screen (`--where speaker`) or faceless (`--where full`).
+3. **Pick a theme first:** Run `LIB find --in themes` and read the chosen theme's `THEME.md` (palette, typography, motion timing, and don'ts).
+4. **Pick a caption style:** Run `LIB find --in captions` (or filter by `--type kinetic-stack|pill-box|strip-bar|word-pop` and `--where speaker|full`).
+5. **Pick scene animations by job:** Run `LIB find --in animations --type <job> --where <speaker|full>` for each beat.
+6. **Pick backgrounds, assets, SFX & music:** Search `--in backgrounds`, `--in assets`, `--in sfx`, and `--in music`.
+7. **Copy into your project:** Run `LIB use <id> <project-folder>`. It copies the component plus the fonts, stylesheets, scripts, and images it references (and strips the preview-only `embed.js` player), leaving the library untouched.
+8. **Adapt `CONFIG`:** Edit the `CONFIG` block at the top of each copied HTML file with the video's own words, timestamps, numbers, accent colors, and footage. Swap stand-in presenter photos for real footage.
 
 ## Staying in sync
 
