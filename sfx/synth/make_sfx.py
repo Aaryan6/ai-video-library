@@ -3,7 +3,7 @@
 Every sound is synthesized with numpy and scipy (no external samples) and ready to drop into any video project.
 
 Tuned for short-form edits: bright, short, punchy transients.
-Every file is high-passed at 400 Hz and stays under -1 dBTP. 48 kHz mono WAV.
+Every file is high-passed at 400 Hz (except the stone sounds, which keep their weight) and stays under -1 dBTP. 48 kHz mono WAV.
 
     python make_sfx.py            # all sounds + audition.wav + spectrogram.png
     python make_sfx.py pop ding   # just these
@@ -362,19 +362,60 @@ def glitch_long():  # longer digital stutter
     return place(*[(i * 0.2, glitch() * rng.uniform(0.6, 1)) for i in range(3)])
 
 
+# ---------- stone: deep, so they skip the 400 Hz high-pass
+def _low(x, f):
+    return sosfilt(butter(2, f, "lowpass", fs=SR, output="sos"), x)
+
+
+def _slab(secs, f, r):
+    """A heavy block landing: falling sub tone, a dull body, a short scrape of grit, then small chips."""
+    x = t(secs)
+    n = r.standard_normal(len(x))
+    out = np.sin(2 * np.pi * (f * x + 36 * (1 - np.exp(-x * 28)) / 28)) * np.exp(-x * 9)
+    out += _low(n, 380) * np.exp(-x * 22) * 2.2 + band(n, 500, 2600, 2) * np.exp(-x * 48) * 1.1
+    for _ in range(26):
+        i, k = int((0.05 + r.random() ** 1.6 * 0.55) * SR), int(0.012 * SR)
+        chip = band(r.standard_normal(k), r.uniform(900, 2200), r.uniform(3000, 6000), 2) * np.exp(-np.arange(k) / SR * 320)
+        out[i:i + k] += (chip * r.uniform(0.05, 0.28) * np.exp(-i / SR * 3))[:len(out[i:i + k])]
+    return out
+
+
+def stone_hit():  # a block of stone lands
+    return _slab(0.9, 62, np.random.default_rng(4))
+
+
+def stone_shatter():  # the block breaks and the pieces fall
+    r = np.random.default_rng(5)
+    out = np.zeros(int(1.5 * SR))
+    h = _slab(1.2, 48, r)
+    out[int(0.02 * SR):int(0.02 * SR) + len(h)] += h
+    for _ in range(120):
+        i, k = int(r.random() ** 1.9 * 1.2 * SR), int(r.uniform(0.006, 0.03) * SR)
+        s = band(r.standard_normal(k), r.uniform(500, 1800), r.uniform(2400, 7000), 2) * np.exp(-np.arange(k) / SR * r.uniform(90, 320))
+        out[i:i + k] += (s * r.uniform(0.1, 0.8) * np.exp(-i / SR * 2.2))[:len(out[i:i + k])]
+    return out
+
+
+def stone_scrape():  # stone sliding on stone
+    r, x = np.random.default_rng(6), t(2.6)
+    rough = (0.6 + 0.4 * _low(r.standard_normal(len(x)), 14) * 18).clip(0.1, 1.4)
+    return (band(r.standard_normal(len(x)), 180, 1500, 2) * rough + _low(r.standard_normal(len(x)), 120) * 2) * np.sin(np.pi * x / 2.6) ** 0.7
+
+
 SOUNDS = {f.__name__.replace("_", "-"): f for f in [
     tick, pop, ding, chime_up, success, sparkle, whoosh, swipe, riser, glass_tap, paper_flick, paper_slide,
     tape_rip, marker, shutter, typing, count_ticks, nope, glitch,
     whoosh_fast, whoosh_big, whoosh_double, swoosh_in, whoosh_out, zoom_in, whoosh_hit, hit, fade_out,
     reverse_cymbal, reverse_swell, riser_long, tape_stop, rewind, record_scratch, camera_flash, mouse_click,
-    pop_up, bling, ka_ching, glitch_long]}
+    pop_up, bling, ka_ching, glitch_long, stone_hit, stone_shatter, stone_scrape]}
+DEEP = {"stone-hit", "stone-shatter", "stone-scrape"}
 
 LOUD = -11  # dBFS RMS of the loudest 20 ms; store-bought editor SFX sit around here, so ticks no longer vanish
 CEIL = 10 ** (-1.3 / 20)  # true-peak ceiling, under -1 dBTP
 
 
-def finish(x):
-    x = hp(hp(x))  # no low end
+def finish(x, deep=False):
+    x = sosfilt(butter(2, 30, "highpass", fs=SR, output="sos"), x) if deep else hp(hp(x))  # no low end
     x = x[np.argmax(np.abs(x) > 1e-4):]  # sound starts on sample 0, so it lands on the frame
     fade = min(len(x), int(0.01 * SR))
     x[-fade:] *= np.linspace(1, 0, fade)
@@ -399,7 +440,7 @@ def main():
     made = {}
     for name, fn in SOUNDS.items():
         if only and name not in only: continue
-        made[name] = finish(fn())
+        made[name] = finish(fn(), name in DEEP)
         write_wav(OUT / f"{name}.wav", made[name])
         print(f"{name:12s} {len(made[name]) / SR:5.2f}s")
     if not only:  # every sound in a row with gaps, to listen through once

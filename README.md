@@ -8,7 +8,7 @@ Zero MP4 files. Every component runs live in the browser at 1080×1920 with a si
 
 Paste this into your AI coding agent and it will clone the repo and install the skill automatically:
 
-> Set up AI Video Library so you can use its 443 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos:
+> Set up AI Video Library so you can use its 462 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos:
 > 1. Clone https://github.com/Aaryan6/ai-video-library to `~/ai-video-library`.
 > 2. Copy `skill/` into your agent's skills folder (`~/.claude/skills/ai-video-library/`, `~/.codex/skills/ai-video-library/`, or `~/.gemini/config/skills/ai-video-library/`).
 > 3. Write the cloned repo's absolute path into `library-path.txt` inside the installed skill folder.
@@ -24,12 +24,12 @@ Paste this into your AI coding agent and it will clone the repo and install the 
 | Section | Count | Folder |
 |---|---:|---|
 | **Captions** | 19 | `captions/<slug>/` |
-| **Animations** | 207 | `animations/components/<pack>/` |
-| **Themes** | 23 | `themes/styles/<slug>/` |
+| **Animations** | 221 | `animations/components/<pack>/` |
+| **Themes** | 24 | `themes/styles/<slug>/` |
 | **Backgrounds** | 10 | `backgrounds/<slug>/` |
 | **Assets** | 100 | `assets/<pack>/` (collage cutouts, cartoon people, 84 round photos for match cuts) |
-| **Sound effects** | 40 | `sfx/synth/` (+ `make_sfx.py` generator) |
-| **Music** | 44 | `music/` (AI-generated instrumentals + prompts) |
+| **Sound effects** | 43 | `sfx/synth/` (+ `make_sfx.py` generator) |
+| **Music** | 45 | `music/` (AI-generated instrumentals + prompts) |
 | **AI Skill** | 1 | `skill/` (`SKILL.md` + `scripts/lib.py` CLI) |
 | **Skills that make videos** | 7 | listed in `skills/skills.json`, stored in [Aaryan6/skills](https://github.com/Aaryan6/skills) |
 
@@ -103,4 +103,4 @@ This regenerates `catalog.json` and `data.js` in under a second.
 
 ## License
 
-Released under the [MIT License](LICENSE). The MIT License covers the original code, HTML/CSS/GSAP templates, themes, captions, CLI, synthesized SFX, and AI-generated assets in this repository. Bundled third-party files (such as GSAP in `assets/vendor/`, fonts in `assets/fonts/`, and brand icons in `assets/icons/`) remain under their respective licenses. The photos in `assets/round-photos/` are CC0, public domain, or NASA images; the source, license, and credit line for each one are in that folder's `manifest.json`.
+Released under the [MIT License](LICENSE). The MIT License covers the original code, HTML/CSS/GSAP templates, themes, captions, CLI, synthesized SFX, and AI-generated assets in this repository. Bundled third-party files (such as GSAP in `assets/vendor/`, fonts in `assets/fonts/` and theme `template/` folders, and brand icons in `assets/icons/`) remain under their respective licenses. The photos in `assets/round-photos/` are CC0, public domain, or NASA images; the source, license, and credit line for each one are in that folder's `manifest.json`.
