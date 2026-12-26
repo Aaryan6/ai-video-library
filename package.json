@@ -1,0 +1,34 @@
+{
+  "name": "ai-video-library",
+  "version": "1.0.0",
+  "description": "Zero-clone CLI to search and install live HTML/CSS/GSAP captions, animations, themes, backgrounds, synth SFX, and AI music from AI Video Library.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Aaryan6/ai-video-library.git"
+  },
+  "homepage": "https://aaryan6.github.io/ai-video-library/",
+  "bin": {
+    "ai-video-library": "./bin/cli.mjs"
+  },
+  "files": [
+    "bin/",
+    "skill/",
+    "starters/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "ai-video",
+    "gsap",
+    "captions",
+    "motion-graphics",
+    "hyperframes",
+    "remotion",
+    "agent-skills"
+  ]
+}

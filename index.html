@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Video Library — HTML, GSAP &amp; Audio Building Blocks for AI Video</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23212223'/><path d='M12 9.5v13l11-6.5z' fill='%23ffd03d'/></svg>">
 <style>
 @font-face{font-family:"Schibsted";src:url("assets/fonts/schibsted-grotesk-latin-var.woff2") format("woff2");font-weight:400 800;font-display:swap}
 :root{
@@ -76,10 +77,15 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 .ai-btn:hover{background:#fff}
 .ai-logos{display:inline-flex;align-items:center;gap:6px}
 .ai-logos svg,.ai-logos img{width:17px;height:17px;display:block;flex:none}
-.setup-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--desk);border:1px solid #3a3d40;border-radius:12px;padding:13px 16px;margin:-4px 0 22px}
+.setup-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--desk);border:1px solid #3a3d40;border-radius:12px;padding:13px 16px;margin:-4px 0 22px}
 .setup-bar .sb-txt{min-width:240px;flex:1}
 .setup-bar .sb-txt b{display:block;font-size:14.5px;font-weight:650;color:var(--paper)}
 .setup-bar .sb-txt small{display:block;font-size:13px;color:var(--ash);margin-top:2px}
+.setup-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:9px}
+.setup-cmd{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:0 11px;border-radius:8px;background:var(--pit);border:1px solid var(--edge);font:500 12.5px/1 ui-monospace,Consolas,monospace;color:var(--paper);max-width:100%}
+.setup-cmd:hover{border-color:#686c70;background:#1f2022}
+.setup-cmd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.setup-cmd svg{width:14px;height:14px;color:var(--ash);flex:none}
 .setup-btns{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
 .agent-btn{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 12px;border-radius:8px;background:var(--lift);color:var(--paper);font-size:13px;font-weight:550;border:1px solid #44474a;transition:background .15s,border-color .15s}
 .agent-btn:hover{background:#43464a;border-color:#5b5f63}
@@ -137,12 +143,16 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 .card.sel .shot{box-shadow:0 0 0 2px var(--room),0 0 0 4px var(--paper)}
 .sw{display:inline-flex;gap:3px}.sw i{width:13px;height:13px;border-radius:3px}
 
-/* shortlist ring */
+/* shortlist ring & card tap-to-play */
 .pick{position:absolute;right:7px;top:7px;z-index:3;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(24,25,26,.82);color:var(--paper);opacity:0}
 .pick svg{width:17px;height:17px}
 .card:hover .pick,.card:focus-within .pick,.picked .pick{opacity:1}
 .pick:hover{background:var(--paper);color:#1c1d1e}
 .picked .pick{background:var(--wax);color:var(--wax-ink)}
+.play-card{position:absolute;left:7px;bottom:7px;z-index:3;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(24,25,26,.82);color:var(--paper);opacity:0;backdrop-filter:blur(6px);transition:opacity .15s,background .15s}
+.play-card svg{width:14px;height:14px}
+.card:hover .play-card,.card:focus-within .play-card,.card.playing .play-card{opacity:1}
+.play-card:hover,.card.playing .play-card{background:var(--paper);color:#1c1d1e}
 .ring{position:absolute;inset:-7px -8px -6px -7px;width:calc(100% + 15px);height:calc(100% + 13px);z-index:2;pointer-events:none;overflow:visible;display:none}
 .ring path{fill:none;stroke:var(--wax);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .picked .ring{display:block}
@@ -212,7 +222,23 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 .pbody>*{flex-shrink:0}
 .live{position:relative;height:min(50vh,520px);background:#000;border-radius:8px;overflow:hidden}
 .live iframe,.live img{width:100%;height:100%;border:0;object-fit:contain;display:block}
-.under{display:flex;gap:16px;font-size:13px;margin-top:-8px}
+.safe-ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none;z-index:4}
+.live.safe-on .safe-ov{display:block}
+.ctrl{display:flex;align-items:center;gap:8px;background:var(--pit);border:1px solid var(--edge);border-radius:8px;padding:5px 8px;margin-top:-10px}
+.ctrl .ic{width:28px;height:28px}
+.ctrl .ic svg{width:14px;height:14px}
+.ctrl input[type=range]{flex:1;min-width:60px;accent-color:var(--wax);cursor:pointer}
+.ctrl .tm{font:500 11.5px/1 ui-monospace,Consolas,monospace;color:var(--ash);white-space:nowrap}
+.ctrl .sz-btn{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 8px;border-radius:6px;font-size:12px;color:var(--ash);background:var(--desk);white-space:nowrap}
+.ctrl .sz-btn:hover{color:var(--paper);background:var(--lift)}
+.ctrl .sz-btn[aria-pressed=true]{background:var(--wax);color:var(--wax-ink);font-weight:600}
+.ctrl .sz-btn svg{width:13px;height:13px}
+.code-tabs{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.code-tab{padding:4px 10px;border-radius:6px;font-size:12.5px;color:var(--ash);background:var(--pit);border:1px solid var(--edge)}
+.code-tab:hover{color:var(--paper)}
+.code-tab[aria-pressed=true]{background:var(--paper);color:#1c1d1e;border-color:var(--paper);font-weight:600}
+.code-pre{background:var(--pit);border:1px solid #35383b;border-radius:8px;padding:10px 12px;margin:0;overflow:auto;max-height:260px;font:12px/1.48 ui-monospace,Consolas,monospace;color:#d6d8da;white-space:pre;tab-size:2}
+.under{display:flex;gap:14px;font-size:13px;margin-top:-8px;flex-wrap:wrap;align-items:center}
 .ptitle{font-size:21px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
 .pbody .lead{color:var(--ash);font-size:14.5px;line-height:1.5}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -239,6 +265,8 @@ details[open] summary{margin-bottom:10px;color:var(--paper)}
 .pk b:hover{text-decoration:underline;text-underline-offset:3px}
 .pk small{display:block;color:var(--smoke);font-size:12px;margin-top:2px}
 
+.scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:19;backdrop-filter:blur(2px)}
+.sheet-handle{display:none}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--paper);color:#1c1d1e;font-weight:550;padding:10px 16px;border-radius:9px;opacity:0;pointer-events:none;transition:.18s;z-index:60;max-width:min(560px,90vw)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .box{position:fixed;inset:0;background:rgba(10,10,11,.92);display:none;place-items:center;z-index:50;cursor:zoom-out}
@@ -246,6 +274,7 @@ details[open] summary{margin-bottom:10px;color:var(--paper)}
 
 @media (max-width:1240px){
   .app.with-panel{grid-template-columns:220px minmax(0,1fr)}
+  .app.with-panel .scrim{display:block}
   .panel{position:fixed;right:0;top:0;bottom:0;width:min(440px,100%);z-index:20;box-shadow:-24px 0 60px rgba(0,0,0,.45)}
 }
 @media (max-width:820px){
@@ -258,8 +287,18 @@ details[open] summary{margin-bottom:10px;color:var(--paper)}
   .bar .btn span,.ai-btn .lbl{display:none}
   .row{grid-template-columns:36px minmax(0,1fr) 44px auto}.row .wave,.row .cat{display:none}
   .size{display:none}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+  .grid.wide{grid-template-columns:minmax(0,1fr)}
+  .play-card,.pick{opacity:1}
+  .panel{left:0;right:0;bottom:0;top:auto;width:100%;max-height:88dvh;border-radius:18px 18px 0 0;border-top:1px solid #45484c;box-shadow:0 -18px 50px rgba(0,0,0,.6);animation:sheetUp .22s cubic-bezier(.22,1,.36,1)}
+  .sheet-handle{display:flex;justify-content:center;padding:10px 0 4px;cursor:grab;touch-action:none;flex:none}
+  .sheet-handle::before{content:"";width:42px;height:4px;border-radius:99px;background:#5a5d60}
+  .ptop{padding:4px 10px 8px 16px;touch-action:none}
+  .pbody{padding:0 16px calc(26px + env(safe-area-inset-bottom))}
+  .panel .live{height:min(42dvh,380px)}
 }
-@media (hover:none){.pick{opacity:1}}
+@keyframes sheetUp{from{transform:translateY(36px);opacity:.6}to{transform:translateY(0);opacity:1}}
+@media (hover:none){.pick,.play-card{opacity:1}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -290,6 +329,7 @@ details[open] summary{margin-bottom:10px;color:var(--paper)}
     </div>
     <div class="content" id="content" tabindex="-1"></div>
   </main>
+  <div class="scrim" data-act="close" aria-hidden="true"></div>
   <aside class="panel" id="panel" aria-label="Details"></aside>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -313,6 +353,7 @@ const I = {
   skills: svg('<path d="M12 3.5 14 10l6.5 2-6.5 2-2 6.5L10 14l-6.5-2L10 10z"/>'),
   play: svg('<path d="M7 4.5v15l13-7.5z"/>', 1),
   pause: svg('<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>', 1),
+  stop: svg('<rect x="6" y="6" width="12" height="12" rx="1.5"/>', 1),
   info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h0"/>'),
   plus: svg('<path d="M12 5v14M5 12h14" stroke-width="2.2"/>'),
   check: svg('<path d="m5 12.5 4.5 4.5L19 7.5" stroke-width="2.6"/>'),
@@ -320,6 +361,10 @@ const I = {
   left: svg('<path d="m14.5 6-6 6 6 6" stroke-width="2"/>'),
   right: svg('<path d="m9.5 6 6 6-6 6" stroke-width="2"/>'),
   copy: svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>'),
+  link: svg('<path d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07L10.7 5.2"/><path d="M14 11a5 5 0 0 0-7.07 0l-2.12 2.12a5 5 0 0 0 7.07 7.07l1.4-1.4"/>'),
+  safe: svg('<rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M5 6h14M5 16h14M15.5 11v5"/>'),
+  code: svg('<path d="m8 9-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/>'),
+  term: svg('<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7.5 10 3 2.5-3 2.5M12.5 15h4"/>'),
   ext: svg('<path d="M14 5h5v5M10 14 19 5M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>'),
   list: svg('<path d="M4 6h2M4 12h2M4 18h2M10 6h10M10 12h10M10 18h10"/>'),
   bin: svg('<path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7"/>'),
@@ -329,15 +374,29 @@ const I = {
   antigravity: '<img src="assets/icons/antigravity.svg" alt="Antigravity">',
 };
 const REPO_URL = "https://github.com/Aaryan6/ai-video-library";
+const SKILLS_CMD = "npx skills add Aaryan6/ai-video-library";
+const SAFE_SVG = `<svg class="safe-ov" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <rect x="0" y="0" width="1080" height="250" fill="rgba(255,75,75,.22)"/>
+  <rect x="0" y="1560" width="1080" height="360" fill="rgba(255,75,75,.22)"/>
+  <rect x="920" y="880" width="160" height="680" fill="rgba(255,75,75,.22)"/>
+  <rect x="24" y="250" width="896" height="1310" fill="none" stroke="#ffd03d" stroke-width="5" stroke-dasharray="18 12" opacity=".9"/>
+  <rect x="24" y="250" width="1032" height="630" fill="none" stroke="#ffd03d" stroke-width="3" stroke-dasharray="12 12" opacity=".45"/>
+  <text x="540" y="140" fill="#fff" font-size="34" font-weight="700" text-anchor="middle" opacity=".88" font-family="system-ui,sans-serif">TOP UI / STATUS BAR</text>
+  <text x="470" y="305" fill="#ffd03d" font-size="32" font-weight="700" text-anchor="middle" opacity=".95" font-family="system-ui,sans-serif">SAFE ZONE (Reels / TikTok / Shorts)</text>
+  <text x="540" y="1750" fill="#fff" font-size="34" font-weight="700" text-anchor="middle" opacity=".88" font-family="system-ui,sans-serif">CAPTIONS / APP CONTROLS</text>
+</svg>`;
 function setupPrompt(agent){
-  const target = agent === "claude"
-    ? "Copy `skill/` into `~/.claude/skills/ai-video-library/`"
+  const total = all.length;
+  const folder = agent === "claude"
+    ? "`~/.claude/skills/ai-video-library/`"
     : agent === "chatgpt"
-    ? "Copy `skill/` into `~/.codex/skills/ai-video-library/` (or your local skills folder)"
+    ? "`~/.codex/skills/ai-video-library/`"
     : agent === "antigravity"
-    ? "Copy `skill/` into `~/.gemini/config/skills/ai-video-library/`"
-    : "Copy `skill/` into your agent's skills folder (`~/.claude/skills/ai-video-library/` for Claude Code, `~/.codex/skills/ai-video-library/` for Codex/ChatGPT, or `~/.gemini/config/skills/ai-video-library/` for Antigravity)";
-  return `Set up AI Video Library so you can use its 490 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos:\n\n1. Clone ${REPO_URL} to ~/ai-video-library (or pull if it already exists).\n2. ${target}.\n3. Write the cloned repo's absolute path into \`library-path.txt\` inside the installed skill folder so \`scripts/lib.py\` always finds it.\n4. Run \`python <installed-skill>/scripts/lib.py check\` to verify everything works, then read \`SKILL.md\` and tell me when you're ready.`;
+    ? "`~/.gemini/config/skills/ai-video-library/`"
+    : agent === "cursor"
+    ? "`~/.cursor/skills/ai-video-library/` (or `~/.codeium/windsurf/skills/ai-video-library/`, `~/.config/opencode/skills/ai-video-library/`)"
+    : "`~/.claude/skills/ai-video-library/` (Claude Code), `~/.codex/skills/ai-video-library/` (Codex), `~/.cursor/skills/ai-video-library/` (Cursor), `~/.codeium/windsurf/skills/ai-video-library/` (Windsurf), `~/.config/opencode/skills/ai-video-library/` (OpenCode), or `~/.gemini/config/skills/ai-video-library/` (Antigravity)";
+  return `Set up AI Video Library so you can use its ${total} captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos (zero-clone mode — no 180 MB git clone required):\n\n1. Fastest: run \`${SKILLS_CMD}\` (auto-installs the skill for Claude Code, Codex, Cursor, Windsurf, OpenCode, and Antigravity).\n2. Or manually copy \`skill/\` from ${REPO_URL} into ${folder}.\n3. Verify it works in remote mode with \`python <installed-skill>/scripts/lib.py find pill --in captions\` (downloads only the items you use on demand).\n4. Read \`SKILL.md\` and \`DESIGN-TIPS.md\`, then tell me when you're ready.`;
 }
 const RING = `<svg class="ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M58 1.6C38 .4 14 .6 4.8 3.4 1 7 2.4 30 2 52c-.3 20-.6 39 2.6 43.4C10 99.4 34 98 55 98.4c20 .3 37 .8 41.6-2.6C100.4 90 98 66 98.4 45 98.7 25 99.6 9 96 4.4 90 .6 66 2.2 40 3.6"/></svg>`;
 const SECS = [["captions","Captions"],["animations","Animations"],["themes","Themes"],["backgrounds","Backgrounds"],["assets","Assets"],["sfx","Sound effects"],["music","Music"],["skills","Skills"]];
@@ -352,16 +411,20 @@ const all = Object.values(L.sections).flat(), SKILLS = L.skills || [], byId = Ob
 const store = { get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 let shortlist = store.get("avl-shortlist", []).filter(id => byId[id]);
 let hideSetup = !!store.get("avl-hide-setup", false);
+let safeZone = !!store.get("avl-safe-zone", false);
 const inList = id => shortlist.includes(id);
 
 /* ---------- state ---------- */
-const NAV = {sec:"home", type:"", where:"", theme:"", kind:"", cat:"", q:""};
+const NAV = {sec:"home", type:"", where:"", theme:"", kind:"", cat:"", q:"", item:"", list:""};
 const S = {...NAV}, P = Object.assign({group:"job", sort:"name", size:176}, store.get("avl-view", {}));
 let panel = null, shown = [], cur = -1;
+const tlState = {playing:true, dur:0, a:0, b:0, t:0, dragging:false};
+const codeCache = {};
 const readHash = () => Object.assign(S, NAV, Object.fromEntries(new URLSearchParams(location.hash.slice(1))));
-const hash = () => "#" + new URLSearchParams(Object.entries(S).filter(([k, x]) => x !== NAV[k]));
+const hash = () => "#" + new URLSearchParams(Object.entries(S).filter(([k, x]) => k !== "list" && x !== NAV[k]));
+function syncUrl(replace){ const h = hash(), clean = h === "#" ? "" : h; if ((location.hash || "") === clean) return; if (replace) history.replaceState(null, "", clean || location.pathname + location.search); else location.hash = clean; }
 function go(patch){ Object.assign(S, patch); const h = hash(); if (location.hash !== h && !(h === "#" && !location.hash)) location.hash = h; else render(); }
-function visit(sec, patch){ if (panel?.mode === "item"){ panel = null; drawPanel(); } go({...NAV, q:S.q, sec, ...patch}); $("#content").scrollTop = 0; }
+function visit(sec, patch){ if (panel?.mode === "item"){ panel = null; S.item = ""; drawPanel(); } go({...NAV, q:S.q, sec, ...patch}); $("#content").scrollTop = 0; }
 const pref = (k, x) => { P[k] = x; store.set("avl-view", P); };
 
 /* ---------- finding ---------- */
@@ -430,12 +493,13 @@ function skillCard(it){
 }
 function card(it){
   if (it.section === "skills") return skillCard(it);
-  const p = thumb(it), th = it.section === "themes";
+  const p = thumb(it), th = it.section === "themes", hasLive = !!(it.live && !th);
   const n = th ? movesOf(it).length : 0, nc = th ? capsOf(it).length : 0;
   const meta = [it.section === "animations" || it.section === "captions" || it.section === "assets" ? `<span>${esc(it.from || it.pack)}</span>` : "", swatch(th || it.section === "backgrounds" || it.section === "captions" ? it.palette : null), nc ? `<span>${plural(nc, "caption")}</span>` : "", n ? `<span>${plural(n, "animation")}</span>` : ""].join("");
   const d = it.section === "animations" ? it.desc : it.section === "captions" ? (it.motion || it.desc) : it.bestFor || it.desc;
-  return `<article class="card ${it.section === "assets" ? "asset" : ""} ${inList(it.id) ? "picked" : ""} ${panel?.id === it.id ? "sel" : ""}" data-card="${it.id}" ${it.live && !th ? `data-live="${esc(liveSrc(it))}"` : ""}>
-    <div class="frame"><div class="shot">${p ? `<img loading="lazy" src="${esc(p)}" alt="">` : it.palette?.length ? `<div class="pal">${it.palette.map(h => `<i style="background:${esc(h)}"></i>`).join("")}</div>` : `<div class="none">No preview</div>`}</div>${RING}${pickBtn(it)}</div>
+  const playCard = hasLive ? `<button class="play-card" data-act="togglecard" data-id="${it.id}" aria-label="Play preview: ${esc(it.title)}" title="Play / stop live preview">${I.play}</button>` : "";
+  return `<article class="card ${it.section === "assets" ? "asset" : ""} ${inList(it.id) ? "picked" : ""} ${panel?.id === it.id ? "sel" : ""}" data-card="${it.id}" ${hasLive ? `data-live="${esc(liveSrc(it))}"` : ""}>
+    <div class="frame"><div class="shot">${p ? `<img loading="lazy" src="${esc(p)}" alt="">` : it.palette?.length ? `<div class="pal">${it.palette.map(h => `<i style="background:${esc(h)}"></i>`).join("")}</div>` : `<div class="none">No preview</div>`}</div>${RING}${playCard}${pickBtn(it)}</div>
     <button class="t" data-act="open" data-id="${it.id}">${esc(it.title)}</button>${d ? `<p class="d">${esc(d)}</p>` : ""}${meta ? `<div class="m">${meta}</div>` : ""}</article>`;
 }
 const group = (name, hint, right = "") => `<div class="group"><h2>${esc(name)}</h2>${hint ? `<p>${esc(hint)}</p>` : ""}${right}</div>`;
@@ -464,7 +528,7 @@ function side(){
   $("#listbtn").innerHTML = `${I.list}<span>Shortlist</span> ${shortlist.length}`;
   const gh = $("#ghbtn"); if (gh && !gh.innerHTML) gh.innerHTML = `${I.github}<span>GitHub</span>`;
   const tl = $("#top-logos"); if (tl && !tl.innerHTML) tl.innerHTML = I.claude + I.chatgpt + I.antigravity;
-  $("#foot").innerHTML = `${num(all.length)} reusable pieces.<br>Hover any card to play live.<br><a class="quiet" href="${REPO_URL}" target="_blank" rel="noopener">GitHub repo</a> · <a class="quiet" href="skill/SKILL.md" target="_blank" rel="noopener">AI skill</a>`;
+  $("#foot").innerHTML = `${num(all.length)} reusable pieces.<br>Hover or tap play to preview.<br><a class="quiet" href="${REPO_URL}" target="_blank" rel="noopener">GitHub</a> · <a class="quiet" href="${REPO_URL}/blob/main/starters/README.md" target="_blank" rel="noopener">MP4 guide</a> · <a class="quiet" href="skill/SKILL.md" target="_blank" rel="noopener">AI skill</a>`;
 }
 
 /* ---------- filters & sections ---------- */
@@ -550,19 +614,24 @@ function home(){
   return `<div class="head"><h1>AI Video Library</h1><p>${num(all.length)} reusable pieces</p></div>
     <p class="hero-sub">Open collection of animated captions, motion primitives, full visual themes, code backgrounds, synthesized SFX, and AI-generated instrumental music built for AI video workflows. Hover any card to play live.</p>
     ${hideSetup ? "" : `<div class="setup-bar">
-      <div class="sb-txt"><b>Use this library with your AI agent</b><small>Click once to copy a setup prompt — paste it into your agent and it will clone the repo and install the skill automatically.</small></div>
-      <div class="setup-btns">
-        <button class="agent-btn" data-act="setupai" data-agent="claude">${I.claude}<span>Claude</span></button>
-        <button class="agent-btn" data-act="setupai" data-agent="chatgpt">${I.chatgpt}<span>ChatGPT / Codex</span></button>
-        <button class="agent-btn" data-act="setupai" data-agent="antigravity">${I.antigravity}<span>Antigravity</span></button>
-        <button class="ic" data-act="hidesetup" aria-label="Dismiss setup card" title="Dismiss">${I.x}</button>
+      <div class="sb-txt">
+        <b>Use this library with your AI agent (no full clone needed)</b>
+        <small>Install once with <code>skills.sh</code>, or copy an agent prompt. Components download on demand. <a class="quiet" href="${REPO_URL}/blob/main/starters/README.md" target="_blank" rel="noopener">2-min MP4 render guide</a></small>
+        <div class="setup-row">
+          <button class="setup-cmd" data-act="copy" data-text="${esc(SKILLS_CMD)}" title="Copy one-command zero-clone install">${I.term}<span>${esc(SKILLS_CMD)}</span>${I.copy}</button>
+          <button class="agent-btn" data-act="setupai" data-agent="claude">${I.claude}<span>Claude</span></button>
+          <button class="agent-btn" data-act="setupai" data-agent="chatgpt">${I.chatgpt}<span>Codex</span></button>
+          <button class="agent-btn" data-act="setupai" data-agent="cursor">${I.code}<span>Cursor / Windsurf</span></button>
+          <button class="agent-btn" data-act="setupai" data-agent="antigravity">${I.antigravity}<span>Antigravity</span></button>
+        </div>
       </div>
+      <button class="ic" data-act="hidesetup" aria-label="Dismiss setup card" title="Dismiss" style="align-self:flex-start">${I.x}</button>
     </div>`}
     <div class="jobs">${jobs}</div>` +
     group("Caption styles", "Drop-in word-synced and kinetic caption animations", see("captions", `See all ${caps.length}`)) + `<div class="strip tall">${caps.slice(0, 12).map(card).join("")}</div>` +
     group("Themes", "Complete looks: palettes, typography, motion rules, and matching components", see("themes", `See all ${th.length}`)) + `<div class="strip">${th.filter(thumb).map(card).join("")}</div>` +
     (SKILLS.length ? group("Skills", "Teach your AI agent to make a whole video, or a clip, image or voiceover for one", see("skills", `See all ${SKILLS.length}`)) + `<div class="strip">${SKILLS.map(card).join("")}</div>` : "") +
-    (Object.keys(cats).length ? group("Sound effects", "40 original code-synthesized sounds (zero external samples)", see("sfx", `See all ${base("sfx").length}`)) + `<div class="line">${Object.entries(cats).sort((a,b) => b[1]-a[1]).map(([k, n]) => `<button class="chip" data-act="cat" data-cat="${k}">${words(k)}<i>${n}</i></button>`).join("")}</div>` : "") +
+    (Object.keys(cats).length ? group("Sound effects", `${num(base("sfx").length)} original code-synthesized sounds (zero external samples)`, see("sfx", `See all ${base("sfx").length}`)) + `<div class="line">${Object.entries(cats).sort((a,b) => b[1]-a[1]).map(([k, n]) => `<button class="chip" data-act="cat" data-cat="${k}">${words(k)}<i>${n}</i></button>`).join("")}</div>` : "") +
     (Object.keys(moods).length ? group("Music", "AI-generated instrumental beds across moods and tempos", see("music", `See all ${base("music").length}`)) + `<div class="line">${Object.entries(moods).sort((a,b) => b[1]-a[1]).map(([k, n]) => `<button class="chip" data-act="mood" data-cat="${k}">${words(k)}<i>${n}</i></button>`).join("")}</div>` : "");
 }
 
@@ -597,15 +666,124 @@ function marks(){
   if (air) prog();
 }
 
-/* live hover playback */
-let hov = null, hovT;
-const calm = matchMedia("(prefers-reduced-motion:reduce)");
+/* live hover & mobile tap-to-play */
+let hov = null, hovT, pinnedCard = null;
+const calm = matchMedia("(prefers-reduced-motion:reduce)"), isTouch = () => matchMedia("(hover:none)").matches;
+function stopCard(c){
+  if (!c) return;
+  c.querySelector(".shot iframe")?.remove();
+  c.classList.remove("playing");
+  const b = c.querySelector(".play-card");
+  if (b){ b.innerHTML = I.play; b.setAttribute("aria-label", "Play preview"); }
+  if (pinnedCard === c) pinnedCard = null;
+  if (hov === c) hov = null;
+}
+function mountCard(c){
+  const f = document.createElement("iframe");
+  f.src = c.dataset.live; f.tabIndex = -1; f.title = "";
+  if (/backgrounds\//.test(f.src)) f.onload = () => f.classList.add("ready");
+  c.querySelector(".shot").append(f);
+}
+function toggleCard(id){
+  const c = $(`#content .card[data-card="${id}"]`);
+  if (!c || !c.dataset.live) return;
+  if (c.classList.contains("playing")){ stopCard(c); return; }
+  if (pinnedCard && pinnedCard !== c) stopCard(pinnedCard);
+  if (hov && hov !== c) stopCard(hov);
+  clearTimeout(hovT);
+  pinnedCard = c;
+  c.classList.add("playing");
+  const b = c.querySelector(".play-card");
+  if (b){ b.innerHTML = I.stop; b.setAttribute("aria-label", "Stop preview"); }
+  if (!c.querySelector(".shot iframe")) mountCard(c);
+}
 document.addEventListener("mouseover", e => {
-  const c = e.target.closest?.("[data-live]"); if (c === hov) return;
-  clearTimeout(hovT); hov?.querySelector("iframe")?.remove(); hov = c || null; if (!c || calm.matches) return;
-  hovT = setTimeout(() => { const f = document.createElement("iframe"); f.src = c.dataset.live; f.tabIndex = -1; f.title = ""; if (/backgrounds\//.test(f.src)) f.onload = () => f.classList.add("ready"); c.querySelector(".shot").append(f); }, 140);
+  if (isTouch()) return;
+  const c = e.target.closest?.("[data-live]");
+  if (c === hov) return;
+  clearTimeout(hovT);
+  if (hov && hov !== pinnedCard) hov.querySelector(".shot iframe")?.remove();
+  hov = c || null;
+  if (!c || c === pinnedCard || calm.matches) return;
+  hovT = setTimeout(() => { if (!c.querySelector(".shot iframe")) mountCard(c); }, 140);
 });
-addEventListener("message", e => { if (e.data?.hfp === "ready") $$("iframe").forEach(f => { if (f.contentWindow === e.source) f.classList.add("ready"); }); });
+function syncScrubUi(){
+  const sc = $("#scrub"), tm = $("#tl-time"), pb = $("#tl-play");
+  const span = Math.max(0.01, (tlState.b || tlState.dur) - tlState.a);
+  const rel = Math.max(0, Math.min(span, tlState.t - tlState.a));
+  if (sc && !tlState.dragging) sc.value = Math.round((rel / span) * 1000);
+  if (tm) tm.textContent = `${rel.toFixed(1)}s / ${span.toFixed(1)}s`;
+  if (pb){ pb.innerHTML = tlState.playing ? I.pause : I.play; pb.setAttribute("aria-label", tlState.playing ? "Pause preview" : "Play preview"); }
+}
+addEventListener("message", e => {
+  const d = e.data; if (!d?.hfp) return;
+  if (d.hfp === "ready") $$("iframe").forEach(f => { if (f.contentWindow === e.source) f.classList.add("ready"); });
+  const liveFrame = $("#live");
+  if (!liveFrame || e.source !== liveFrame.contentWindow) return;
+  if (d.hfp === "ready"){
+    tlState.dur = +d.duration || 0; tlState.a = +d.a || 0; tlState.b = +d.b || tlState.dur; tlState.t = tlState.a; tlState.playing = true;
+    syncScrubUi();
+  } else if (d.hfp === "time"){
+    tlState.t = +d.t || 0; syncScrubUi();
+  } else if (d.hfp === "state"){
+    tlState.playing = !!d.playing; if (d.t != null) tlState.t = +d.t; syncScrubUi();
+  }
+});
+
+/* ---------- code & CONFIG extractor ---------- */
+function extractConfig(src){
+  const m = /\b(?:const|let|var)\s+CONFIG\s*=\s*([{\[])/.exec(src);
+  if (!m) return "";
+  const openCh = m[1], closeCh = openCh === "{" ? "}" : "]";
+  let i = m.index + m[0].length - 1, depth = 0, str = null, escCh = false, lineC = false, blkC = false;
+  for (; i < src.length; i++){
+    const ch = src[i], nx = src[i + 1];
+    if (lineC){ if (ch === "\n") lineC = false; continue; }
+    if (blkC){ if (ch === "*" && nx === "/"){ blkC = false; i++; } continue; }
+    if (str){ if (escCh){ escCh = false; continue; } if (ch === "\\"){ escCh = true; continue; } if (ch === str) str = null; continue; }
+    if (ch === "/" && nx === "/"){ lineC = true; i++; continue; }
+    if (ch === "/" && nx === "*"){ blkC = true; i++; continue; }
+    if (ch === "'" || ch === '"' || ch === "`"){ str = ch; continue; }
+    if (ch === openCh) depth++;
+    else if (ch === closeCh && --depth === 0){
+      const end = src[i + 1] === ";" ? i + 2 : i + 1;
+      return src.slice(m.index, end).trim();
+    }
+  }
+  return "";
+}
+function renderCodeBox(id, tab){
+  const box = $("#code-viewer"), entry = codeCache[id];
+  if (!box || !entry) return;
+  const mode = tab || (entry.config ? "config" : "full");
+  box.dataset.tab = mode;
+  const shownCode = mode === "config" && entry.config ? entry.config : entry.full;
+  const tabs = (entry.config ? `<button class="code-tab" data-act="codetab" data-id="${id}" data-tab="config" aria-pressed="${mode === "config"}">CONFIG</button>` : "") +
+    `<button class="code-tab" data-act="codetab" data-id="${id}" data-tab="full" aria-pressed="${mode === "full"}">${esc(entry.label)}</button>` +
+    `<button class="btn" style="margin-left:auto;min-height:28px;padding:0 10px;font-size:12.5px" data-act="copycode" data-id="${id}">${I.copy}<span>Copy</span></button>`;
+  box.innerHTML = `<div class="code-tabs">${tabs}</div><pre class="code-pre">${esc(shownCode)}</pre>`;
+}
+async function loadCode(it){
+  const box = $("#code-viewer"); if (!box) return;
+  const targetPath = it.section === "themes" ? it.css : it.path;
+  if (!targetPath) return;
+  if (codeCache[it.id]){ renderCodeBox(it.id); return; }
+  if (location.protocol === "file:"){
+    box.innerHTML = `<div class="words">Inline code preview needs HTTPS or a local server (blocked on <code>file://</code>). <a class="quiet" href="${REPO_URL}/blob/main/${esc(targetPath)}" target="_blank" rel="noopener">View on GitHub</a> or run <code>npx github:Aaryan6/ai-video-library add ${esc(it.id)}</code>.</div>`;
+    return;
+  }
+  box.innerHTML = `<div class="words">Loading source...</div>`;
+  try {
+    const res = await fetch(targetPath);
+    if (!res.ok) throw new Error(res.status);
+    const text = await res.text();
+    const cfg = targetPath.endsWith(".html") ? extractConfig(text) : "";
+    codeCache[it.id] = { config: cfg, full: text, label: targetPath.endsWith(".css") ? "theme.css" : "Full HTML" };
+    if (panel?.id === it.id) renderCodeBox(it.id);
+  } catch {
+    box.innerHTML = `<div class="words">Could not load inline source. <a class="quiet" href="${REPO_URL}/blob/main/${esc(targetPath)}" target="_blank" rel="noopener">Open on GitHub</a></div>`;
+  }
+}
 
 /* ---------- right panel ---------- */
 function skillPrompt(it){
@@ -614,17 +792,26 @@ function skillPrompt(it){
 }
 function itemPrompt(it){
   if (it.section === "skills") return skillPrompt(it);
-  if (it.section === "themes") return `Use the "${it.title}" theme (${it.id}) from ai-video-library for this video. Read ${it.spec || it.path} first, copy it in via \`python skill/scripts/lib.py use ${it.id} <project>\`, and build with its palette, typography, and matching components.`;
-  if (it.section === "captions") return `Use the "${it.title}" caption style (${it.id}) from ai-video-library in this video. Copy it in via \`python skill/scripts/lib.py use ${it.id} <project>\` and adapt the words and timestamps in CONFIG.`;
-  if (it.section === "animations") return `Use the "${it.title}" animation (${it.id}) from ai-video-library in this video. Copy it in via \`python skill/scripts/lib.py use ${it.id} <project>\` and adapt the copy and numbers in CONFIG.`;
-  return `Use the "${it.title}" ${ONE[it.section]} (${it.id}) from ai-video-library in this video (\`python skill/scripts/lib.py use ${it.id} <project>\`).`;
+  const addCmd = `python skill/scripts/lib.py use ${it.id} <project> (or npx github:Aaryan6/ai-video-library add ${it.id} <project>)`;
+  if (it.section === "themes") return `Use the "${it.title}" theme (${it.id}) from ai-video-library for this video. Read ${it.spec || it.path} first, install it via ${addCmd}, and build with its palette, typography, and matching components.`;
+  if (it.section === "captions") return `Use the "${it.title}" caption style (${it.id}) from ai-video-library in this video. Install it via ${addCmd} and adapt the words and timestamps in CONFIG.`;
+  if (it.section === "animations") return `Use the "${it.title}" animation (${it.id}) from ai-video-library in this video. Install it via ${addCmd} and adapt the copy and numbers in CONFIG.`;
+  return `Use the "${it.title}" ${ONE[it.section]} (${it.id}) from ai-video-library in this video (${addCmd}).`;
 }
 
 function itemPanel(it){
   const s = it.section, snd = s === "sfx" || s === "music", on = inList(it.id), th = themeOf(it), at = shown.findIndex(x => x.id === it.id);
+  const hasTimeline = !!(it.live && it.live.via !== "background");
+  const hasCode = (s === "captions" || s === "animations" || s === "backgrounds") || (s === "themes" && !!it.css);
+  const cliCmd = `npx github:Aaryan6/ai-video-library add ${it.id}`;
   let media = "";
   if (snd) media = `<div style="display:flex;gap:14px;align-items:center"><button class="play" style="width:46px;height:46px" data-act="play" data-id="${it.id}" aria-label="Play">${I.play}</button>${wave(it, 1)}</div>`;
-  else if (it.live) media = `<div class="live"><iframe id="live" src="${esc(liveSrc(it))}" title="Live preview"></iframe></div><div class="under"><a class="quiet" href="${esc(it.live.page)}" target="_blank" rel="noopener">Open standalone</a>${it.css ? `<a class="quiet" href="${esc(it.css)}" target="_blank" rel="noopener">Open theme.css</a>` : ""}</div>`;
+  else if (it.live){
+    const durLabel = it.dur ? `0.0s / ${(+it.dur).toFixed(1)}s` : "0.0s";
+    media = `<div class="live ${safeZone ? "safe-on" : ""}"><iframe id="live" src="${esc(liveSrc(it))}" title="Live preview"></iframe>${SAFE_SVG}</div>` +
+      `<div class="ctrl">${hasTimeline ? `<button class="ic" id="tl-play" data-act="tlplay" aria-label="Pause preview" title="Play / pause">${I.pause}</button><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Scrub timeline"><span class="tm" id="tl-time">${durLabel}</span>` : `<span class="tm" style="flex:1">Live preview</span>`}<button class="sz-btn" data-act="safezone" aria-pressed="${safeZone}" title="Toggle Reels / TikTok / Shorts safe zones">${I.safe}<span>Safe zone</span></button></div>` +
+      `<div class="under"><a class="quiet" href="${esc(it.live.page)}" target="_blank" rel="noopener">Open standalone</a>${it.css ? `<a class="quiet" href="${esc(it.css)}" target="_blank" rel="noopener">Open theme.css</a>` : ""}</div>`;
+  }
   else if (thumb(it)) media = `<div class="live ${s === "assets" ? "asset" : s === "skills" ? "auto" : ""}"><img src="${esc(thumb(it))}" alt=""></div>`;
 
   const kv = [];
@@ -647,17 +834,19 @@ function itemPanel(it){
     ? `<a class="btn" href="${esc(it.url)}" download>${I.ext}<span>Download ${snd ? "MP3" : "image"}</span></a>`
     : `<button class="btn" data-act="copyprompt" data-id="${it.id}">${I.copy}<span>Copy prompt</span></button>`;
 
-  return `<div class="ptop"><span>${at >= 0 ? `${at + 1} of ${num(shown.length)}` : ONE[s]}</span><button class="ic" data-act="step" data-by="-1" aria-label="Previous" title="Previous (left arrow)" ${at > 0 ? "" : "disabled"}>${I.left}</button><button class="ic" data-act="step" data-by="1" aria-label="Next" title="Next (right arrow)" ${at >= 0 && at < shown.length - 1 ? "" : "disabled"}>${I.right}</button><button class="ic" data-act="close" aria-label="Close" title="Close (Esc)">${I.x}</button></div>
+  return `<div class="sheet-handle" aria-hidden="true"></div><div class="ptop"><span>${at >= 0 ? `${at + 1} of ${num(shown.length)}` : ONE[s]}</span><button class="ic" data-act="copylink" data-id="${it.id}" aria-label="Copy link to item" title="Copy direct link">${I.link}</button><button class="ic" data-act="step" data-by="-1" aria-label="Previous" title="Previous (left arrow)" ${at > 0 ? "" : "disabled"}>${I.left}</button><button class="ic" data-act="step" data-by="1" aria-label="Next" title="Next (right arrow)" ${at >= 0 && at < shown.length - 1 ? "" : "disabled"}>${I.right}</button><button class="ic" data-act="close" aria-label="Close" title="Close (Esc)">${I.x}</button></div>
   <div class="pbody">${media}
     <div><h2 class="ptitle">${esc(it.title)}</h2></div>
     ${it.desc || it.bestFor ? `<p class="lead">${esc(it.desc || it.bestFor)}</p>` : ""}
     ${it.palette?.length ? `<div class="sw">${it.palette.map(h => `<button data-act="copy" data-text="${esc(h)}" title="Copy ${esc(h)}" aria-label="Copy ${esc(h)}" style="width:34px;height:34px;border-radius:6px;background:${esc(h)}"></button>`).join("")}</div>` : ""}
     ${s === "skills" ? `<div class="two"><button class="btn go" data-act="copyprompt" data-id="${it.id}">${I.copy}<span>Copy install prompt</span></button><a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">${I.github}<span>View on GitHub</span></a></div>
     <div><span class="lab">Then ask your agent</span><div class="path"><span>${esc(it.try)}</span><button class="ic" data-act="copy" data-text="${esc(it.try)}" aria-label="Copy example request">${I.copy}</button></div></div>` : `<div class="two"><button class="btn ${on ? "wax" : "go"}" data-act="pick" data-id="${it.id}">${on ? I.check : I.plus}<span>${on ? "In shortlist" : "Add to shortlist"}</span></button>${primaryAct}</div>`}
+    ${hasCode ? `<details class="sect" id="code-details" data-code-id="${it.id}"><summary>View code &amp; CONFIG</summary><div id="code-viewer"></div></details>` : ""}
     ${stills.length ? `<div class="sect"><h3>Stills</h3><div class="mini w">${stills.map(p => `<button data-act="zoom" data-src="${esc(p)}" aria-label="Enlarge"><img loading="lazy" src="${esc(p)}" alt=""></button>`).join("")}</div></div>` : ""}
     ${mates.length ? `<div class="sect"><h3>${s === "themes" ? `${plural(mates.length, "component")} in this theme` : s === "captions" ? `More ${(CAPSTYLE[it.style]?.label || "").toLowerCase()}` : `More from ${esc(it.from || it.pack)}`}</h3><div class="mini ${s === "assets" ? "sq" : ""}">${mates.slice(0, s === "themes" ? 30 : 10).map(x => `<button data-act="open" data-id="${x.id}" title="${esc(x.title)}" aria-label="${esc(x.title)}"><img loading="lazy" src="${esc(x.poster)}" alt=""></button>`).join("")}</div>${th ? `<button class="quiet" style="align-self:flex-start" data-act="open" data-id="${th.id}">Open the ${esc(th.title)} theme</button>` : ""}</div>` : th ? `<div class="sect"><button class="quiet" style="align-self:flex-start" data-act="open" data-id="${th.id}">Open the ${esc(th.title)} theme</button></div>` : ""}
     <div class="sect"><h3>Details</h3><dl>${kv.filter(x => x[1]).map(([k, x]) => `<dt>${k}</dt><dd>${esc(x)}</dd>`).join("")}</dl>
       ${it.prompt ? `<div><span class="lab">Generation prompt &amp; notes</span><div class="words">${esc(it.prompt)}</div></div>` : ""}
+      ${s !== "skills" ? `<div><span class="lab">Zero-clone CLI</span><div class="path"><span>${esc(cliCmd)}</span><button class="ic" data-act="copy" data-text="${esc(cliCmd)}" aria-label="Copy CLI command">${I.copy}</button></div></div>` : ""}
       ${it.path ? `<div><span class="lab">File in repo</span><div class="path"><span><a class="quiet" href="${REPO_URL}/blob/main/${esc(it.path)}" target="_blank" rel="noopener">${esc(it.path)}</a></span><button class="ic" data-act="copy" data-text="${esc(it.path)}" aria-label="Copy path">${I.copy}</button></div></div>` : ""}
     </div>
     ${it.specText ? `<details class="sect"><summary>Read theme spec (THEME.md)</summary>${md(it.specText)}</details>` : ""}
@@ -667,9 +856,9 @@ function itemPanel(it){
 function listPanel(){
   const items = shortlist.map(id => byId[id]).filter(Boolean);
   const g = SECS.map(([s, n]) => [s, n, items.filter(it => it.section === s)]).filter(x => x[2].length);
-  return `<div class="ptop"><span>Your shortlist</span>${items.length ? `<button class="ic" data-act="clearlist" aria-label="Clear shortlist" title="Clear shortlist">${I.bin}</button>` : ""}<button class="ic" data-act="close" aria-label="Close" title="Close (Esc)">${I.x}</button></div>
+  return `<div class="sheet-handle" aria-hidden="true"></div><div class="ptop"><span>Your shortlist</span>${items.length ? `<button class="ic" data-act="clearlist" aria-label="Clear shortlist" title="Clear shortlist">${I.bin}</button>` : ""}<button class="ic" data-act="close" aria-label="Close" title="Close (Esc)">${I.x}</button></div>
   <div class="pbody">
-    ${items.length ? `<button class="btn go" data-act="copylist">${I.copy}Copy AI prompt</button>` : `<div class="empty" style="padding:10px 0"><b>Shortlist is empty</b>Click + on any caption, animation, theme, background, SFX, or music track to collect it here, then copy a ready-to-paste prompt for your AI agent.</div>`}
+    ${items.length ? `<div class="two"><button class="btn go" data-act="copylist">${I.copy}<span>Copy AI prompt</span></button><button class="btn" data-act="sharelist">${I.link}<span>Copy share link</span></button></div>` : `<div class="empty" style="padding:10px 0"><b>Shortlist is empty</b>Click + on any caption, animation, theme, background, SFX, or music track to collect it here, then copy an AI prompt or shareable link.</div>`}
     ${g.map(([s, n, a]) => `<div class="sect"><h3>${n}</h3>${a.map(it => `<div class="pk">${s === "sfx" || s === "music" ? `<div><button class="play" data-act="play" data-id="${it.id}" aria-label="Play ${esc(it.title)}">${I.play}</button></div>` : `<div class="th ${s === "assets" ? "ast" : ""}">${thumb(it) ? `<img src="${esc(thumb(it))}" alt="">` : I[s]}</div>`}<div style="min-width:0"><button data-act="open" data-id="${it.id}"><b>${esc(it.title)}</b></button><small>${esc(it.path || "")}</small></div><button class="ic" data-act="pick" data-id="${it.id}" aria-label="Remove">${I.x}</button></div>`).join("")}</div>`).join("")}
   </div>`;
 }
@@ -677,22 +866,34 @@ function listPanel(){
 function drawPanel(keep){
   const p = $("#panel"), y = keep ? p.querySelector(".pbody")?.scrollTop : 0;
   $("#app").classList.toggle("with-panel", !!panel);
+  p.style.transform = "";
   if (!panel) p.innerHTML = "";
   else if (panel.mode === "list") p.innerHTML = listPanel();
   else {
     const live = keep && p.querySelector(".live"), html = itemPanel(byId[panel.id]);
     if (live && live.querySelector("iframe")){
       const d = document.createElement("div"); d.innerHTML = html; const a = p.querySelector(".pbody"), b = d.querySelector(".pbody");
-      p.querySelector(".ptop").replaceWith(d.querySelector(".ptop")); [...a.children].slice(2).forEach(x => x.remove()); [...b.children].slice(2).forEach(x => a.append(x));
+      p.querySelector(".ptop").replaceWith(d.querySelector(".ptop")); [...a.children].slice(3).forEach(x => x.remove()); [...b.children].slice(3).forEach(x => a.append(x));
     } else p.innerHTML = html;
   }
   if (y) p.querySelector(".pbody").scrollTop = y;
   $$(".card.sel").forEach(c => c.classList.remove("sel"));
   if (panel?.id) $$(`.card[data-card="${panel.id}"]`).forEach(c => c.classList.add("sel"));
+  const det = $("#code-details");
+  if (det) det.addEventListener("toggle", () => { if (det.open) loadCode(byId[det.dataset.codeId]); });
   marks();
 }
-const open = id => { panel = {mode:"item", id}; drawPanel(); side(); };
-const close = () => { panel = null; drawPanel(); side(); };
+function open(id, skipUrl){
+  if (!byId[id]) return;
+  if (pinnedCard) stopCard(pinnedCard);
+  panel = {mode:"item", id};
+  S.item = id;
+  if (!skipUrl) syncUrl(true);
+  drawPanel(); side();
+}
+function close(){
+  panel = null; S.item = ""; syncUrl(true); drawPanel(); side();
+}
 
 function pick(id){
   const i = shortlist.indexOf(id), adding = i < 0;
@@ -706,20 +907,37 @@ function pick(id){
 /* ---------- events ---------- */
 const ACT = {
   sec: d => visit(d.sec, {}), job: d => visit("animations", {type:d.type}), cat: d => visit("sfx", {cat:d.cat}), mood: d => visit("music", {cat:d.cat}),
-  setupai: d => { const label = {claude:"Claude", chatgpt:"ChatGPT / Codex", antigravity:"Antigravity"}[d.agent] || "your AI agent"; copy(setupPrompt(d.agent), `Setup prompt copied — paste it into ${label}`); },
+  setupai: d => { const label = {claude:"Claude Code", chatgpt:"Codex / ChatGPT", cursor:"Cursor / Windsurf / OpenCode", antigravity:"Antigravity"}[d.agent] || "your AI agent"; copy(setupPrompt(d.agent), `Setup prompt copied — paste it into ${label}`); },
   hidesetup: () => { hideSetup = true; store.set("avl-hide-setup", true); main(); },
   set: d => go({[d.k]: d.v}), clear: () => { $("#q").value = ""; go({...NAV, sec:S.sec}); },
   open: d => open(d.id), close, pick: d => pick(d.id), step: d => step(+d.by),
+  togglecard: d => toggleCard(d.id),
+  tlplay: () => { const f = $("#live"); if (f?.contentWindow) f.contentWindow.postMessage({hfp: tlState.playing ? "pause" : "play"}, "*"); },
+  safezone: () => {
+    safeZone = !safeZone; store.set("avl-safe-zone", safeZone);
+    const l = $("#panel .live"), b = $("[data-act=safezone]");
+    if (l) l.classList.toggle("safe-on", safeZone);
+    if (b) b.setAttribute("aria-pressed", safeZone);
+  },
+  codetab: d => renderCodeBox(d.id, d.tab),
+  copycode: d => {
+    const entry = codeCache[d.id], box = $("#code-viewer");
+    if (!entry) return;
+    const mode = box?.dataset.tab || "full";
+    copy(mode === "config" && entry.config ? entry.config : entry.full, mode === "config" ? "CONFIG copied" : "Code copied");
+  },
+  copylink: d => copy(`${location.href.split("#")[0]}#item=${encodeURIComponent(d.id)}`, "Direct link copied"),
+  sharelist: () => copy(`${location.href.split("#")[0]}#list=${shortlist.map(encodeURIComponent).join(",")}`, `Share link copied (${plural(shortlist.length, "pick")})`),
   play: d => play(byId[d.id]),
   seek: (d, e, t) => { const r = t.getBoundingClientRect(); play(byId[d.id], (e.clientX - r.left) / r.width); },
   copy: d => copy(d.text), copyprompt: d => copy(itemPrompt(byId[d.id]), "Prompt copied — paste it into your AI agent"),
   zoom: d => { $("#box img").src = d.src; $("#box").classList.add("show"); },
-  showlist: () => { panel = {mode:"list"}; drawPanel(); side(); },
+  showlist: () => { S.item = ""; syncUrl(true); panel = {mode:"list"}; drawPanel(); side(); },
   clearlist: () => { shortlist = []; store.set("avl-shortlist", shortlist); main(); drawPanel(); side(); toast("Shortlist cleared"); },
   copylist: () => {
     const items = shortlist.map(id => byId[id]).filter(Boolean);
     const body = SECS.map(([s, n]) => { const a = items.filter(x => x.section === s); return a.length ? `## ${n}\n` + a.map(x => `- ${x.title} (${x.id}) — \`${x.path}\``).join("\n") : ""; }).filter(Boolean).join("\n\n");
-    copy(`Use these picks from ai-video-library (via skill/scripts/lib.py use <id> <project>):\n\n${body}\n`, "Copied prompt for AI");
+    copy(`Use these picks from ai-video-library (via \`python skill/scripts/lib.py use <id> <project>\` or \`npx github:Aaryan6/ai-video-library add <id> <project>\`):\n\n${body}\n`, "Copied prompt for AI");
   },
 };
 function step(by){ const i = shown.findIndex(x => x.id === panel?.id), n = shown[i + by]; if (i < 0 || !n) return; open(n.id); $(`#content [data-card="${n.id}"]`)?.scrollIntoView({block:"nearest"}); }
@@ -727,11 +945,42 @@ document.addEventListener("click", e => {
   const t = e.target.closest("[data-act]"); if (t){ if (!t.disabled) ACT[t.dataset.act](t.dataset, e, t); return; }
   const r = e.target.closest(".row"); if (r){ cur = +r.dataset.i; $$(".row.cur").forEach(x => x.classList.remove("cur")); r.classList.add("cur"); play(byId[r.dataset.card]); }
 });
-document.addEventListener("change", e => { const t = e.target, d = t.dataset; if (d.menu){ if (["sort","group"].includes(d.menu)){ pref(d.menu, t.value); main(); } else go({[d.menu]: t.value}); } });
+document.addEventListener("change", e => {
+  const t = e.target, d = t.dataset;
+  if (t.id === "scrub"){ tlState.dragging = false; return; }
+  if (d.menu){ if (["sort","group"].includes(d.menu)){ pref(d.menu, t.value); main(); } else go({[d.menu]: t.value}); }
+});
 document.addEventListener("input", e => {
   const t = e.target;
-  if (t.id === "q"){ if (panel?.mode === "item"){ panel = null; drawPanel(); } S.q = t.value.trim(); history.replaceState(null, "", hash()); main(); side(); }
+  if (t.id === "scrub"){
+    tlState.dragging = true;
+    const span = Math.max(0.01, (tlState.b || tlState.dur) - tlState.a);
+    const targetT = tlState.a + (+t.value / 1000) * span;
+    tlState.t = targetT;
+    const f = $("#live");
+    if (f?.contentWindow) f.contentWindow.postMessage({hfp:"seek", t:targetT}, "*");
+    const tm = $("#tl-time"); if (tm) tm.textContent = `${(targetT - tlState.a).toFixed(1)}s / ${span.toFixed(1)}s`;
+    return;
+  }
+  if (t.id === "q"){ if (panel?.mode === "item"){ panel = null; S.item = ""; drawPanel(); } S.q = t.value.trim(); syncUrl(true); main(); side(); }
   if (t.id === "size"){ pref("size", +t.value); document.body.style.setProperty("--card", t.value + "px"); $("#content").classList.toggle("small", t.value < 150); }
+});
+/* mobile bottom-sheet swipe-down to close */
+let dragY = null;
+$("#panel").addEventListener("touchstart", e => {
+  if (innerWidth > 820 || !e.target.closest(".sheet-handle,.ptop")) return;
+  dragY = e.touches[0].clientY; $("#panel").style.transition = "none";
+}, {passive:true});
+$("#panel").addEventListener("touchmove", e => {
+  if (dragY == null) return;
+  const dy = Math.max(0, e.touches[0].clientY - dragY);
+  $("#panel").style.transform = `translateY(${dy}px)`;
+}, {passive:true});
+$("#panel").addEventListener("touchend", e => {
+  if (dragY == null) return;
+  const dy = e.changedTouches[0].clientY - dragY; dragY = null;
+  const p = $("#panel"); p.style.transition = "";
+  if (dy > 80) close(); else p.style.transform = "";
 });
 $("#box").onclick = () => $("#box").classList.remove("show");
 document.addEventListener("keydown", e => {
@@ -743,9 +992,28 @@ document.addEventListener("keydown", e => {
   else if (snd.length && (k === "ArrowDown" || k === "ArrowUp")){ e.preventDefault(); const at = snd.findIndex(r => +r.dataset.i === cur), r = snd[Math.max(0, Math.min(snd.length - 1, at + (k === "ArrowDown" ? 1 : -1)))]; snd.forEach(x => x.classList.toggle("cur", x === r)); cur = +r.dataset.i; r.scrollIntoView({block:"nearest"}); if (air !== r.dataset.card || au.paused) play(byId[r.dataset.card]); }
   else if (k === " " && cur >= 0 && snd.length && !e.target.matches("button,summary,a")){ e.preventDefault(); play(shown[cur]); }
 });
-addEventListener("hashchange", () => { readHash(); $("#q").value = S.q; render(); });
+function applyHashState(){
+  readHash(); $("#q").value = S.q;
+  if (S.list){
+    const incoming = S.list.split(",").map(x => x.trim()).filter(id => byId[id]);
+    if (incoming.length){
+      incoming.forEach(id => { if (!shortlist.includes(id)) shortlist.push(id); });
+      store.set("avl-shortlist", shortlist);
+      S.list = ""; S.item = ""; syncUrl(true);
+      render();
+      panel = {mode:"list"}; drawPanel(); side();
+      toast(`Loaded ${plural(incoming.length, "shared pick")} into shortlist`);
+      return;
+    }
+    S.list = "";
+  }
+  render();
+  if (S.item && byId[S.item]) open(S.item, true);
+  else if (panel?.mode === "item"){ panel = null; drawPanel(); side(); }
+}
+addEventListener("hashchange", applyHashState);
 function render(){ main(); side(); }
-readHash(); $("#q").value = S.q; render();
+applyHashState();
 </script>
 </body>
 </html>

@@ -77,13 +77,13 @@
     if (playing) {
       t += (now - last) / 1000;
       if (t >= B) { t = A; for (const m of timed) if (m.media && !m.el.paused) m.el.pause(); }
-      if (now - lastPost > 200) { post({ hfp: "time", t }); lastPost = now; }
+      if (now - lastPost > 50) { post({ hfp: "time", t }); lastPost = now; }
     }
     last = now; draw(); requestAnimationFrame(loop);
   };
-  const play = () => { if (!tl) return; playing = true; last = performance.now(); };
-  const pause = () => { playing = false; for (const m of timed) if (m.media && !m.el.paused) m.el.pause(); };
-  const seek = (s) => { t = Math.max(0, Math.min(dur, s)); if (playing) for (const m of timed) if (m.media) m.el.pause(); draw(); };
+  const play = () => { if (!tl) return; playing = true; last = performance.now(); post({ hfp: "state", playing: true, t }); };
+  const pause = () => { playing = false; for (const m of timed) if (m.media && !m.el.paused) m.el.pause(); post({ hfp: "state", playing: false, t }); };
+  const seek = (s) => { t = Math.max(0, Math.min(dur, s)); if (playing) for (const m of timed) if (m.media) m.el.pause(); draw(); post({ hfp: "time", t }); };
   const setMuted = (v) => { muted = v; draw(); };
   stage.onclick = () => (playing ? pause() : play());
   addEventListener("message", (e) => {

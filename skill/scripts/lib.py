@@ -1,12 +1,12 @@
-"""AI Video Library CLI helper.
+"""AI Video Library CLI helper (works locally or zero-clone over HTTP).
 
   find  <words...> [--in captions|animations|themes|backgrounds|assets|sfx|music] [--type <type>] [--where speaker|full] [--max 20]
   show  <id>                                 show all metadata and paths for one item
-  use   <id> <project folder>                copy item + required fonts, styles, and images into a project
-  update [--preview | --refresh-skill]       pull library updates; --preview shows incoming diff, --refresh-skill updates installed skill
-  check                                      check for videos, absolute paths, missing files/posters, stale index
+  use   <id> [project folder]                copy/download item + required fonts, styles, and images into a project (alias: add)
+  update [--preview | --refresh-skill]       pull library updates or refresh remote cache; --preview shows diff, --refresh-skill updates installed skill
+  check                                      check local repo for videos, absolute paths, missing files/posters, stale index
   poster <captions/<slug> | animations/components/<pack> | backgrounds/<slug>> [--force]
-  build                                      rebuild catalog.json and data.js
+  build                                      rebuild catalog.json and data.js (local repo only)
 """
 from __future__ import annotations
 
@@ -16,16 +16,39 @@ import io
 import json
 import os
 import pathlib
+import posixpath
 import re
 import shutil
 import subprocess
 import sys
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
+REMOTE_BASES = [
+    b.rstrip("/") + "/"
+    for b in (
+        os.environ.get("AI_VIDEO_LIBRARY_URL"),
+        "https://aaryan6.github.io/ai-video-library",
+        "https://raw.githubusercontent.com/Aaryan6/ai-video-library/main",
+    )
+    if b
+]
+CACHE_DIR = pathlib.Path(os.environ.get("XDG_CACHE_HOME") or (pathlib.Path.home() / ".cache")) / "ai-video-library"
+CACHE_CATALOG = CACHE_DIR / "catalog.json"
+CACHE_TTL_S = 86400
+MEDIA = {".mp4", ".mov", ".webm", ".mkv"}
 
-def root() -> pathlib.Path:
+REF = re.compile(
+    r'''(?<=["'(])((?:\.\.?/)*[\w@%. +-]+(?:/[\w@%. +-]+)*\.(?:css|js|woff2|ttf|otf|png|jpe?g|webp|svg|gif|mp3|wav))(?=["')?#])''',
+    re.I,
+)
+
+
+def find_local_root() -> pathlib.Path | None:
     here = pathlib.Path(__file__).resolve()
     saved = here.parents[1] / "library-path.txt"
     saved_path = saved.read_text(encoding="utf-8").strip() if saved.is_file() else None
@@ -40,15 +63,44 @@ def root() -> pathlib.Path:
     for c in candidates:
         if c and (pathlib.Path(c) / "catalog.json").exists() and (pathlib.Path(c) / "build.py").exists():
             return pathlib.Path(c).resolve()
-    sys.exit("ai-video-library not found; clone to ~/ai-video-library, write its path to skill/library-path.txt, or set AI_VIDEO_LIBRARY")
+    return None
 
 
-L = root()
-MEDIA = {".mp4", ".mov", ".webm", ".mkv"}
+L: pathlib.Path | None = find_local_root()
 
 
-def load() -> dict:
-    return json.loads((L / "catalog.json").read_text(encoding="utf-8"))
+def _encode_rel(rel: str) -> str:
+    return "/".join(urllib.parse.quote(seg, safe="") for seg in rel.lstrip("/").split("/"))
+
+
+def _fetch_bytes(rel: str, timeout: int = 30) -> bytes:
+    last_err: Exception | None = None
+    enc = _encode_rel(rel)
+    for base in REMOTE_BASES:
+        url = base + enc
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "ai-video-library-cli"})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read()
+        except Exception as e:
+            last_err = e
+    raise RuntimeError(f"Could not fetch {rel}: {last_err}")
+
+
+def load(refresh: bool = False) -> dict:
+    if L is not None:
+        return json.loads((L / "catalog.json").read_text(encoding="utf-8"))
+    if not refresh and CACHE_CATALOG.is_file():
+        age = time.time() - CACHE_CATALOG.stat().st_mtime
+        if age < CACHE_TTL_S:
+            try:
+                return json.loads(CACHE_CATALOG.read_text(encoding="utf-8"))
+            except Exception:
+                pass
+    raw = _fetch_bytes("catalog.json")
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    CACHE_CATALOG.write_bytes(raw)
+    return json.loads(raw.decode("utf-8"))
 
 
 def all_items(c: dict) -> list[dict]:
@@ -59,8 +111,8 @@ def item_path(i: dict) -> str:
     return i.get("path") or i.get("spec") or ""
 
 
-def resolve_one(q: str) -> dict:
-    items = all_items(load())
+def resolve_one(q: str, refresh: bool = False) -> dict:
+    items = all_items(load(refresh=refresh))
     matches = [i for i in items if i["id"] == q] or [
         i for i in items if q.lower() in (i["id"].lower(), str(i.get("slug", "")).lower(), i["title"].lower())
     ]
@@ -71,7 +123,7 @@ def resolve_one(q: str) -> dict:
 
 
 def cmd_find(a: argparse.Namespace) -> None:
-    c = load()
+    c = load(refresh=a.refresh)
     jobs = {t["id"]: f"{t['label']} {t['search']}" for t in c.get("types", [])}
     caps = {t["id"]: f"{t['label']} {t['search']}" for t in c.get("captionStyles", [])}
     known = caps if a.section == "captions" else jobs if a.section == "animations" else {**caps, **jobs}
@@ -90,7 +142,7 @@ def cmd_find(a: argparse.Namespace) -> None:
             continue
         title = i["title"].lower()
         hay = (
-            " ".join(str(v) for k, v in i.items() if k not in ("wave", "url", "live", "specText"))
+            " ".join(str(v) for k, v in i.items() if k not in ("wave", "url", "live", "specText", "files"))
             + " "
             + (caps if i["section"] == "captions" else jobs).get(tval, "")
         ).lower()
@@ -109,11 +161,15 @@ def cmd_find(a: argparse.Namespace) -> None:
         print(f'{i["id"]}\n    {i["section"]} | {dur}{i["title"]} | {meta_s}{item_path(i)}')
         if note:
             print(f"    {note[:150]}")
-    print(f"\n{len(out)} found" + (f", showing {a.max}" if len(out) > a.max else ""))
-    maybe_check_update()
+    mode = " (remote registry)" if L is None else ""
+    print(f"\n{len(out)} found" + (f", showing {a.max}" if len(out) > a.max else "") + mode)
+    if L is not None:
+        maybe_check_update()
 
 
 def _git(*args: str, timeout: int = 8) -> subprocess.CompletedProcess | None:
+    if L is None:
+        return None
     try:
         return subprocess.run(["git", "-C", str(L), *args], capture_output=True, text=True, timeout=timeout)
     except Exception:
@@ -122,6 +178,8 @@ def _git(*args: str, timeout: int = 8) -> subprocess.CompletedProcess | None:
 
 def maybe_check_update() -> None:
     """Silently check GitHub at most once every 24h without touching the working tree."""
+    if L is None:
+        return
     git_dir = L / ".git"
     if not git_dir.is_dir():
         return
@@ -192,10 +250,79 @@ def _skill_diffs_against_installed(repo_skill: pathlib.Path, inst_skill: pathlib
     return diffs
 
 
+def _remote_skill_diffs(inst_skill: pathlib.Path) -> list[tuple[str, str, str]]:
+    diffs = []
+    for rel in ("SKILL.md", "scripts/lib.py"):
+        try:
+            new_text = _fetch_bytes(f"skill/{rel}").decode("utf-8", errors="replace")
+        except Exception:
+            continue
+        dst = inst_skill / rel
+        old_text = dst.read_text(encoding="utf-8", errors="replace") if dst.is_file() else ""
+        if old_text != new_text:
+            diffs.append((rel, old_text, new_text))
+    return diffs
+
+
+def _cmd_update_remote(preview: bool, refresh_skill: bool) -> None:
+    here = pathlib.Path(__file__).resolve()
+    inst_skill = here.parents[1]
+    before_total = 0
+    if CACHE_CATALOG.is_file():
+        try:
+            before_total = len(all_items(json.loads(CACHE_CATALOG.read_text(encoding="utf-8"))))
+        except Exception:
+            pass
+
+    if preview:
+        remote_cat = json.loads(_fetch_bytes("catalog.json").decode("utf-8"))
+        after_total = len(all_items(remote_cat))
+        print(f"Remote catalog: {after_total} items (cached: {before_total}, built {remote_cat.get('built', '?')})")
+        diffs = _remote_skill_diffs(inst_skill)
+        if not diffs:
+            print("No changes to SKILL.md or scripts/lib.py.")
+        else:
+            print("\n=== Skill instruction / CLI changes (review before applying) ===")
+            for rel, old_text, new_text in diffs:
+                _print_unified_diff(old_text, new_text, f"installed/{rel}", f"remote/skill/{rel}")
+                print()
+            me = here.as_posix()
+            print("No files were modified. Ask the user to approve before running:")
+            print(f'  python "{me}" update                   # refresh cached catalog only')
+            print(f'  python "{me}" update --refresh-skill   # also apply the SKILL.md / lib.py changes above')
+        return
+
+    cat = load(refresh=True)
+    after_total = len(all_items(cat))
+    print(f"Refreshed remote catalog cache: {before_total} -> {after_total} items (built {cat.get('built', '?')}).")
+
+    diffs = _remote_skill_diffs(inst_skill)
+    if not diffs:
+        if refresh_skill:
+            print(f"Installed skill in {inst_skill.as_posix()} is already up to date.")
+    elif refresh_skill:
+        for rel, _, new_text in diffs:
+            dst = inst_skill / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_text(new_text, encoding="utf-8")
+        print(f"Refreshed installed skill ({', '.join(r for r, _, _ in diffs)}) in {inst_skill.as_posix()}")
+    else:
+        print("\n=== Pending skill update (NOT applied automatically) ===")
+        for rel, old_text, new_text in diffs:
+            _print_unified_diff(old_text, new_text, f"installed/{rel}", f"remote/skill/{rel}")
+            print()
+        me = here.as_posix()
+        print("Installed SKILL.md / scripts/lib.py were NOT overwritten.")
+        print(f'Review the diff above and run `python "{me}" update --refresh-skill` only if you approve.')
+
+
 def cmd_update_preview() -> None:
     """Fetch origin without modifying working tree or installed skill, and show incoming changes + any skill diff."""
+    if L is None:
+        _cmd_update_remote(preview=True, refresh_skill=False)
+        return
     if not (L / ".git").is_dir():
-        sys.exit(f"{L} is not a git clone; clone https://github.com/Aaryan6/ai-video-library to enable updates.")
+        sys.exit(f"{L} is not a git clone; clone https://github.com/Aaryan6/ai-video-library to enable git updates, or pass --remote.")
     r = _git("fetch", "origin", timeout=30)
     if not r or r.returncode != 0:
         sys.exit(f"Could not fetch origin in {L}:\n{(r.stderr if r else 'git not available').strip()}")
@@ -242,11 +369,14 @@ def cmd_update_preview() -> None:
 
 
 def cmd_update(preview: bool = False, refresh_skill: bool = False) -> None:
+    if L is None:
+        _cmd_update_remote(preview=preview, refresh_skill=refresh_skill)
+        return
     if preview:
         cmd_update_preview()
         return
     if not (L / ".git").is_dir():
-        sys.exit(f"{L} is not a git clone; clone https://github.com/Aaryan6/ai-video-library to enable updates.")
+        sys.exit(f"{L} is not a git clone; clone https://github.com/Aaryan6/ai-video-library to enable git updates, or pass --remote.")
     before = {k: len(v) for k, v in load().get("sections", {}).items()}
     before_total = sum(before.values())
     head_before = (_git("rev-parse", "HEAD") or subprocess.CompletedProcess([], 1, "")).stdout.strip()
@@ -258,11 +388,9 @@ def cmd_update(preview: bool = False, refresh_skill: bool = False) -> None:
     has_local_untracked = any(l.startswith("?? ") for l in status_lines)
     need_rebuild = bool(changed_gen) or has_local_untracked
 
-    # 1. Reset generated index files so local rebuilds never block git pull
     if changed_gen:
         _git("checkout", "--", *changed_gen)
 
-    # 2. Auto-stash any remaining tracked edits so local customizations are never lost
     stashed = False
     dirty_r = _git("status", "--porcelain", "-uno")
     if dirty_r and dirty_r.returncode == 0 and dirty_r.stdout.strip():
@@ -272,7 +400,6 @@ def cmd_update(preview: bool = False, refresh_skill: bool = False) -> None:
         stashed = True
         print("Backed up your local edits to git stash before pulling.")
 
-    # 3. Pull latest commits (fast-forward first, rebase if local commits exist)
     r = _git("pull", "--ff-only", timeout=120)
     if not r or r.returncode != 0:
         r = _git("pull", "--rebase", timeout=120)
@@ -282,7 +409,6 @@ def cmd_update(preview: bool = False, refresh_skill: bool = False) -> None:
             _git("stash", "pop")
         sys.exit(f"Could not pull latest changes in {L}:\n{err}")
 
-    # 4. Re-apply any stashed local edits safely
     stash_conflict = False
     if stashed:
         pop = _git("stash", "pop")
@@ -299,7 +425,6 @@ def cmd_update(preview: bool = False, refresh_skill: bool = False) -> None:
     except Exception:
         pass
 
-    # 5. Rebuild catalog.json + data.js if user has local custom items or edits
     if (need_rebuild or stashed) and not stash_conflict:
         b = subprocess.run([sys.executable, str(L / "build.py")], capture_output=True, text=True)
         if b.returncode == 0:
@@ -314,7 +439,6 @@ def cmd_update(preview: bool = False, refresh_skill: bool = False) -> None:
         delta = f" ({', '.join(diffs)})" if diffs else ""
         print(f"Updated ai-video-library: {before_total} -> {after_total} items{delta}.")
 
-    # 6. Never silently overwrite an installed skill copy; show the diff unless --refresh-skill was explicitly passed
     here = pathlib.Path(__file__).resolve()
     repo_skill = (L / "skill").resolve()
     inst_skill = here.parents[1]
@@ -347,23 +471,21 @@ def cmd_update(preview: bool = False, refresh_skill: bool = False) -> None:
 
 def cmd_show(i: dict) -> None:
     for k, v in i.items():
-        if k not in ("wave", "url", "live", "specText") and v not in (None, "", []):
+        if k not in ("wave", "url", "live", "specText", "files") and v not in (None, "", []):
             val = ", ".join(map(str, v)) if isinstance(v, list) else v
             print(f"{k}: {val}")
     if item_path(i):
-        print("full path:", (L / item_path(i)).as_posix())
+        if L is not None:
+            print("full path:", (L / item_path(i)).as_posix())
+        else:
+            print("remote url:", REMOTE_BASES[0] + _encode_rel(item_path(i)))
     if i.get("specText"):
         print("\n" + i["specText"])
 
 
-REF = re.compile(
-    r'''(?<=["'(])((?:\.\.?/)*[\w@%. +-]+(?:/[\w@%. +-]+)*\.(?:css|js|woff2|ttf|otf|png|jpe?g|webp|svg|gif|mp3|wav))(?=["')?#])''',
-    re.I,
-)
-
-
-def bundle(src: pathlib.Path, dst: pathlib.Path, done: dict) -> None:
-    """Copy an HTML page and everything it references; shared files land in <dst>/lib-assets/."""
+def bundle_local(src: pathlib.Path, dst: pathlib.Path, done: dict) -> None:
+    """Copy a local HTML page and everything it references; shared files land in <dst>/lib-assets/."""
+    assert L is not None
     out = dst / "lib-assets"
 
     def copy(f: pathlib.Path, to: pathlib.Path) -> pathlib.Path:
@@ -392,11 +514,73 @@ def bundle(src: pathlib.Path, dst: pathlib.Path, done: dict) -> None:
     copy(src, dst / src.name)
 
 
+def bundle_remote(src_rel: str, dst: pathlib.Path) -> tuple[pathlib.Path, int]:
+    """Download an HTML page and everything it references over HTTP; shared files land in <dst>/lib-assets/."""
+    out = dst / "lib-assets"
+    done: dict[str, pathlib.Path] = {}
+    count = 0
+
+    def fetch_rel(rel_path: str, to: pathlib.Path) -> pathlib.Path:
+        nonlocal count
+        norm = posixpath.normpath(rel_path)
+        if norm in done:
+            return done[norm]
+        done[norm] = to
+        to.parent.mkdir(parents=True, exist_ok=True)
+
+        raw = _fetch_bytes(norm)
+        count += 1
+        ext = posixpath.splitext(norm)[1].lower()
+        if ext not in (".html", ".css", ".js") or len(raw) > 400_000 or "vendor" in norm.split("/"):
+            to.write_bytes(raw)
+            return to
+
+        s = raw.decode("utf-8")
+        if ext == ".html":
+            s = re.sub(r"[ \t]*<script[^>]*embed\.js[^>]*></script>\s*", "", s)
+
+        base_dir = posixpath.dirname(norm)
+        src_dir = posixpath.dirname(src_rel)
+
+        def sub(m: re.Match) -> str:
+            ref = m[1]
+            if re.match(r"^(?:https?:|data:|//)", ref, re.I):
+                return ref
+            target = posixpath.normpath(posixpath.join(base_dir, ref))
+            if target.startswith(".."):
+                return ref
+            dest = out.joinpath(*target.split("/"))
+            try:
+                copied = fetch_rel(target, dest)
+                return pathlib.PurePath(os.path.relpath(copied, to.parent)).as_posix()
+            except Exception:
+                if ext == ".js":
+                    alt = posixpath.normpath(posixpath.join(src_dir, ref))
+                    if not alt.startswith(".."):
+                        try:
+                            copied = fetch_rel(alt, out.joinpath(*alt.split("/")))
+                            return pathlib.PurePath(os.path.relpath(copied, to.parent)).as_posix()
+                        except Exception:
+                            return ref
+                return ref
+
+        to.write_text(REF.sub(sub, s), encoding="utf-8")
+        return to
+
+    entry = fetch_rel(src_rel, dst / posixpath.basename(src_rel))
+    return entry, count
+
+
 def cmd_use(i: dict, project: str) -> None:
     p = pathlib.Path(project).resolve()
     s = i["section"]
-    if L == p or L in p.parents:
+    if L is not None and (L == p or L in p.parents):
         sys.exit("Destination is inside the library; pass an external project folder.")
+
+    if L is None:
+        _cmd_use_remote(i, p)
+        return
+
     src = L / item_path(i)
     if s in ("sfx", "music", "assets"):
         d = p / s
@@ -407,7 +591,7 @@ def cmd_use(i: dict, project: str) -> None:
     elif s in ("captions", "animations", "backgrounds"):
         src = L / (i.get("path") or i["live"]["page"])
         d = p / s / (i.get("slug") or src.parent.name)
-        bundle(src, d, {})
+        bundle_local(src, d, {})
         to = d / src.name
     elif s == "themes":
         d = p / "theme"
@@ -438,14 +622,75 @@ def cmd_use(i: dict, project: str) -> None:
     print("copied to", to.as_posix())
 
 
+def _cmd_use_remote(i: dict, p: pathlib.Path) -> None:
+    s = i["section"]
+    rel = item_path(i)
+    if s in ("sfx", "music", "assets"):
+        d = p / s
+        d.mkdir(parents=True, exist_ok=True)
+        ext = posixpath.splitext(rel)[1].lower()
+        name = re.sub(r"[^a-z0-9]+", "-", (i.get("slug") or i["title"]).lower()).strip("-") + ext
+        to = d / name
+        to.write_bytes(_fetch_bytes(rel))
+        print("downloaded to", to.as_posix())
+    elif s in ("captions", "animations", "backgrounds"):
+        src_rel = i.get("path") or i["live"]["page"]
+        d = p / s / (i.get("slug") or posixpath.basename(posixpath.dirname(src_rel)))
+        to, n = bundle_remote(src_rel, d)
+        print(f"downloaded {n} files to", to.as_posix())
+    elif s == "themes":
+        d = p / "theme"
+        d.mkdir(parents=True, exist_ok=True)
+        theme_root = posixpath.dirname(i.get("spec") or rel)
+        files = i.get("files") or [x for x in (i.get("spec"), i.get("css")) if x]
+        n = 0
+        for f_rel in files:
+            sub = posixpath.relpath(f_rel, theme_root)
+            dest = d.joinpath(*sub.split("/"))
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            raw = _fetch_bytes(f_rel)
+            n += 1
+            if posixpath.basename(f_rel) == "theme.css":
+                css_text = raw.decode("utf-8")
+
+                def fetch_font(m: re.Match) -> str:
+                    nonlocal n
+                    font_rel = posixpath.normpath(posixpath.join(theme_root, m[1]))
+                    if font_rel.startswith(".."):
+                        return m[1]
+                    fname = posixpath.basename(font_rel)
+                    (d / "fonts").mkdir(exist_ok=True)
+                    try:
+                        (d / "fonts" / fname).write_bytes(_fetch_bytes(font_rel))
+                        n += 1
+                        return "fonts/" + fname
+                    except Exception:
+                        return m[1]
+
+                css_text = re.sub(r"((?:\.\./)+[\w./-]+\.(?:woff2|ttf|otf))", fetch_font, css_text)
+                dest.write_text(css_text, encoding="utf-8")
+            else:
+                dest.write_bytes(raw)
+        print(f"downloaded {n} theme files to", d.as_posix())
+    else:
+        sys.exit(f"Unsupported section: {s}")
+
+
+def _require_local(cmd: str) -> pathlib.Path:
+    if L is None:
+        sys.exit(f"`{cmd}` requires a local git clone of ai-video-library (find, show, use/add, and update work without cloning).")
+    return L
+
+
 def cmd_check() -> None:
+    repo = _require_local("check")
     c = load()
     bad = []
     items = all_items(c)
-    for f in L.rglob("*"):
+    for f in repo.rglob("*"):
         if not f.is_file() or "__pycache__" in f.parts or ".git" in f.parts:
             continue
-        r = f.relative_to(L).as_posix()
+        r = f.relative_to(repo).as_posix()
         if f.suffix.lower() in MEDIA:
             bad.append(f"video file: {r}")
         if f.suffix.lower() in (".html", ".css") and f.stat().st_size < 3_000_000:
@@ -455,7 +700,7 @@ def cmd_check() -> None:
             ):
                 bad.append(f"absolute path inside: {r}")
 
-    if "file:///" in (L / "catalog.json").read_text(encoding="utf-8"):
+    if "file:///" in (repo / "catalog.json").read_text(encoding="utf-8"):
         bad.append("catalog.json contains file:/// links")
 
     seen = set()
@@ -466,7 +711,7 @@ def cmd_check() -> None:
         if i["id"] in seen:
             bad.append(f'duplicate id: {i["id"]}')
         seen.add(i["id"])
-        if item_path(i) and not (L / item_path(i)).exists():
+        if item_path(i) and not (repo / item_path(i)).exists():
             bad.append(f"{n}: file missing {item_path(i)}")
         if i["section"] in ("captions", "animations", "backgrounds", "assets") and not i.get("poster"):
             bad.append(f"{n}: missing poster")
@@ -482,11 +727,12 @@ def cmd_check() -> None:
 
 
 def cmd_poster(folder: str, force: bool) -> None:
+    repo = _require_local("poster")
     from PIL import Image
     from playwright.sync_api import sync_playwright
 
     P = pathlib.Path(folder)
-    P = P if P.is_absolute() or P.exists() else L / folder
+    P = P if P.is_absolute() or P.exists() else repo / folder
     P = P.resolve()
     mf = P / "manifest.json"
     jobs = []
@@ -521,12 +767,13 @@ def cmd_poster(folder: str, force: bool) -> None:
             g.wait_for_timeout(300)
             o.parent.mkdir(exist_ok=True)
             im = Image.open(io.BytesIO(g.screenshot(type="png"))).convert("RGB")
-            im.save(o, quality=88)
-            print("poster", o.relative_to(L).as_posix() if L in o.parents else o)
+            im.save(o, quality=78, optimize=True, progressive=True)
+            print("poster", o.relative_to(repo).as_posix() if repo in o.parents else o)
         b.close()
 
 
 def main() -> None:
+    global L
     p = argparse.ArgumentParser(add_help=False)
     p.add_argument("cmd", nargs="?")
     p.add_argument("words", nargs="*")
@@ -537,14 +784,20 @@ def main() -> None:
     p.add_argument("--force", action="store_true")
     p.add_argument("--preview", action="store_true")
     p.add_argument("--refresh-skill", action="store_true")
+    p.add_argument("--remote", action="store_true")
+    p.add_argument("--refresh", action="store_true")
     a = p.parse_args()
+
+    if a.remote:
+        L = None
 
     if a.cmd == "find":
         cmd_find(a)
     elif a.cmd == "show" and a.words:
-        cmd_show(resolve_one(a.words[0]))
-    elif a.cmd == "use" and len(a.words) == 2:
-        cmd_use(resolve_one(a.words[0]), a.words[1])
+        cmd_show(resolve_one(a.words[0], refresh=a.refresh))
+    elif a.cmd in ("use", "add") and a.words:
+        dest = a.words[1] if len(a.words) >= 2 else "."
+        cmd_use(resolve_one(a.words[0], refresh=a.refresh), dest)
     elif a.cmd == "update":
         cmd_update(preview=a.preview, refresh_skill=a.refresh_skill)
     elif a.cmd == "check":
@@ -552,7 +805,8 @@ def main() -> None:
     elif a.cmd == "poster" and a.words:
         cmd_poster(a.words[0], a.force)
     elif a.cmd == "build":
-        sys.exit(subprocess.run([sys.executable, str(L / "build.py")], env=dict(os.environ, PYTHONIOENCODING="utf-8")).returncode)
+        repo = _require_local("build")
+        sys.exit(subprocess.run([sys.executable, str(repo / "build.py")], env=dict(os.environ, PYTHONIOENCODING="utf-8")).returncode)
     else:
         print(__doc__)
 
