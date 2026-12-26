@@ -1,0 +1,58 @@
+{
+  "own": [
+    {
+      "slug": "stickman",
+      "title": "Stickman",
+      "desc": "Stick-figure films on any topic: they walk, think, talk, climb and cheer, with music and synced sounds.",
+      "needs": "Python, Chrome, Node, ffmpeg",
+      "try": "/stickman why small daily habits beat one big push",
+      "preview": "themes/styles/stickman/previews/01-sheet.jpg",
+      "theme": "theme-style-stickman",
+      "tags": ["stick figure", "explainer", "animation", "film"]
+    },
+    {
+      "slug": "whiteboard",
+      "title": "Whiteboard",
+      "desc": "A hand with a marker writes and draws any topic on a whiteboard while a voice explains it.",
+      "needs": "Python, Chrome, ffmpeg. The generated voice needs a Gemini API key, or use your own recording.",
+      "try": "/whiteboard why your phone battery dies faster in winter",
+      "preview": "themes/styles/whiteboard/previews/01-sheet.jpg",
+      "theme": "theme-style-whiteboard",
+      "tags": ["hand drawn", "doodle", "explainer", "film"]
+    },
+    {
+      "slug": "stop-motion-explainer",
+      "title": "Stop-motion explainer",
+      "desc": "Vertical explainer reels in a paper stop-motion look, where every line of the voiceover gets its own scene.",
+      "needs": "Node 18+, Python, ffmpeg and a voiceover file",
+      "try": "/stop-motion-explainer how QR codes survive being scratched",
+      "preview": "skills/previews/stop-motion-explainer.jpg",
+      "tags": ["paper", "explainer", "reel", "hyperframes"]
+    },
+    {
+      "slug": "omni-flow",
+      "title": "Omni Flow",
+      "desc": "Makes AI video clips and images on Google Flow from the terminal, and shows the credit cost before it sends.",
+      "needs": "Node 18+, Chrome, Playwright and a Google account with Flow",
+      "try": "Use Flow to make a 9:16 clip of a paper boat in the rain",
+      "tags": ["ai video", "veo", "gemini omni", "nano banana", "clips"]
+    },
+    {
+      "slug": "codex-image",
+      "title": "Codex image",
+      "desc": "Makes images with your ChatGPT login: B-roll stills, the same character again, and see-through cut-outs.",
+      "needs": "Codex CLI signed in to a ChatGPT plan with image generation, Python",
+      "try": "Use Codex to make a transparent sticker of a rubber duck in sunglasses",
+      "tags": ["image", "cutout", "transparent", "broll", "chatgpt"]
+    },
+    {
+      "slug": "gemini-tts",
+      "title": "Gemini voiceover",
+      "desc": "Turns a script into a voiceover, with one speaker or several, and the tone described in plain words.",
+      "needs": "Python and a Gemini API key",
+      "try": "Read this script in a calm documentary voice",
+      "tags": ["voice", "tts", "speech", "narration", "audio"]
+    }
+  ],
+  "community": []
+}

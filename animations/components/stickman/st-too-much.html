@@ -21,7 +21,7 @@ canvas { position: absolute; inset: 0; width: 1080px; height: 1920px; }
 PROP.pill = (c, o, t, L) => { c.font = `700 22px ${L.font}, Inter, sans-serif`; const w = c.measureText(o.text).width + 40; box(c, -w / 2, -58, w, 58, 12); words(c, L, o.text, 0, -28, 22, L.on(o)); };
 const falls = (at, x, text, k, color) => ({ is: 'pill', text, x, color, pop: false, from: at, up: `${at}:900 ${at + .45}:${k}`, rot: `${at}:${x % 2 ? 14 : -14} ${at + .45}:0`, sound: 'thud', size: 1.35 });
 // CONFIG: the whole scene. Change look (studio, paper, chalk, flat, clean), words, people, actions and props.
-// Every field is explained in skills/stickman/references/scene.md. Units: 720 x 1280, seconds.
+// Every field is explained in https://github.com/Aaryan6/skills/blob/main/stickman/references/scene.md. Units: 720 x 1280, seconds.
 const CONFIG = {
   colors: {},                  // e.g. { accent: '#2563eb', bg: '#ffffff' } on top of the look
   fade: 0,

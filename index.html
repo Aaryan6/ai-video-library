@@ -151,6 +151,12 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 @keyframes draw{from{--a:0deg}}
 .frame{position:relative}
 
+/* ---- skills ---- */
+.shot .cmd{position:absolute;inset:0;display:grid;place-items:center;padding:16px;text-align:center;font:600 19px/1.3 ui-monospace,Consolas,monospace;color:var(--ash);overflow-wrap:anywhere}
+.live.auto{height:auto}.live.auto img{height:auto}
+.invite{background:var(--desk);border-radius:12px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--ash)}
+.invite p{max-width:62ch;flex:1;min-width:240px}
+
 /* ---- overview ---- */
 .jobs{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(236px,1fr))}
 .job{background:var(--desk);border-radius:12px;padding:14px 14px 15px;display:flex;flex-direction:column;width:100%}
@@ -304,6 +310,7 @@ const I = {
   assets: svg('<path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/><path d="m3 18 9 5 9-5"/>'),
   sfx: svg('<path d="M3 12h1M7 8v8M11 4v16M15 7v10M19 10v4"/>'),
   music: svg('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'),
+  skills: svg('<path d="M12 3.5 14 10l6.5 2-6.5 2-2 6.5L10 14l-6.5-2L10 10z"/>'),
   play: svg('<path d="M7 4.5v15l13-7.5z"/>', 1),
   pause: svg('<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>', 1),
   info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h0"/>'),
@@ -333,13 +340,13 @@ function setupPrompt(agent){
   return `Set up AI Video Library so you can use its 349 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos:\n\n1. Clone ${REPO_URL} to ~/ai-video-library (or pull if it already exists).\n2. ${target}.\n3. Write the cloned repo's absolute path into \`library-path.txt\` inside the installed skill folder so \`scripts/lib.py\` always finds it.\n4. Run \`python <installed-skill>/scripts/lib.py check\` to verify everything works, then read \`SKILL.md\` and tell me when you're ready.`;
 }
 const RING = `<svg class="ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M58 1.6C38 .4 14 .6 4.8 3.4 1 7 2.4 30 2 52c-.3 20-.6 39 2.6 43.4C10 99.4 34 98 55 98.4c20 .3 37 .8 41.6-2.6C100.4 90 98 66 98.4 45 98.7 25 99.6 9 96 4.4 90 .6 66 2.2 40 3.6"/></svg>`;
-const SECS = [["captions","Captions"],["animations","Animations"],["themes","Themes"],["backgrounds","Backgrounds"],["assets","Assets"],["sfx","Sound effects"],["music","Music"]];
-const ONE = {captions:"caption style", animations:"animation", themes:"theme", backgrounds:"background", assets:"asset", sfx:"sound effect", music:"music track"};
+const SECS = [["captions","Captions"],["animations","Animations"],["themes","Themes"],["backgrounds","Backgrounds"],["assets","Assets"],["sfx","Sound effects"],["music","Music"],["skills","Skills"]];
+const ONE = {captions:"caption style", animations:"animation", themes:"theme", backgrounds:"background", assets:"asset", sfx:"sound effect", music:"music track", skills:"skill"};
 const secName = s => SECS.find(x => x[0] === s)[1];
 const TYPES = L.types || [], TYPE = Object.fromEntries(TYPES.map(t => [t.id, t]));
 const CAPSTYLES = L.captionStyles || [], CAPSTYLE = Object.fromEntries(CAPSTYLES.map(t => [t.id, t]));
 const typeOf = it => it.section === "captions" ? CAPSTYLE[it.style] : TYPE[it.type];
-const all = Object.values(L.sections).flat(), byId = Object.fromEntries(all.map(i => [i.id, i]));
+const all = Object.values(L.sections).flat(), SKILLS = L.skills || [], byId = Object.fromEntries([...all, ...SKILLS].map(i => [i.id, i]));
 
 /* ---------- browser shortlist ---------- */
 const store = { get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -361,10 +368,10 @@ const pref = (k, x) => { P[k] = x; store.set("avl-view", P); };
 function hay(it){
   if (it._hay) return it._hay;
   const t = typeOf(it);
-  return it._hay = [it.title, it.slug, it.category, it.pack, it.from, it.bestFor, it.desc, it.motion, it.prompt, (it.fonts||[]).join(" "), (it.tags||[]).join(" "), t && t.label + " " + t.search].join(" ").toLowerCase();
+  return it._hay = [it.title, it.slug, it.category, it.pack, it.from, it.bestFor, it.desc, it.motion, it.prompt, it.author, it.section === "skills" ? "skill " + it.needs : "", (it.fonts||[]).join(" "), (it.tags||[]).join(" "), t && t.label + " " + t.search].join(" ").toLowerCase();
 }
 const qOk = it => !S.q || S.q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay(it).includes(w));
-const base = sec => (L.sections[sec] || []).filter(qOk);
+const base = sec => (sec === "skills" ? SKILLS : L.sections[sec] || []).filter(qOk);
 function sorted(a, how = P.sort){
   const by = {name:(a,b) => a.title.localeCompare(b.title), theme:(a,b) => (a.from||"").localeCompare(b.from||"") || a.title.localeCompare(b.title), new:(a,b) => (b.added||"").localeCompare(a.added||""), short:(a,b) => (a.dur||0)-(b.dur||0), long:(a,b) => (b.dur||0)-(a.dur||0)};
   return [...a].sort(by[how] || by.name);
@@ -416,7 +423,13 @@ function md(src){
   end(); return `<div class="md">${out.join("")}</div>`;
 }
 
+function skillCard(it){
+  return `<article class="card ${panel?.id === it.id ? "sel" : ""}" data-card="${it.id}">
+    <div class="frame"><div class="shot">${it.poster ? `<img loading="lazy" src="${esc(it.poster)}" alt="">` : `<div class="cmd">/${esc(it.slug)}</div>`}</div></div>
+    <button class="t" data-act="open" data-id="${it.id}">${esc(it.title)}</button><p class="d">${esc(it.desc)}</p><div class="m"><span>By ${esc(it.author)}</span><span>${esc(it.license)}</span></div></article>`;
+}
 function card(it){
+  if (it.section === "skills") return skillCard(it);
   const p = thumb(it), th = it.section === "themes";
   const n = th ? movesOf(it).length : 0, nc = th ? capsOf(it).length : 0;
   const meta = [it.section === "animations" || it.section === "captions" || it.section === "assets" ? `<span>${esc(it.from || it.pack)}</span>` : "", swatch(th || it.section === "backgrounds" || it.section === "captions" ? it.palette : null), nc ? `<span>${plural(nc, "caption")}</span>` : "", n ? `<span>${plural(n, "animation")}</span>` : ""].join("");
@@ -488,7 +501,17 @@ function filters(sec){
 }
 const nothing = () => `<div class="empty"><b>Nothing matches</b>${S.q ? `No results for "${esc(S.q)}" with these filters.` : "These filters leave nothing. Clear them to see everything again."}<br><button class="btn" data-act="clear">Clear filters</button></div>`;
 
+function skillsPage(){
+  const a = base("skills"), own = a.filter(it => it.group === "own"), com = a.filter(it => it.group === "community");
+  shown = [...own, ...com];
+  const h = `<div class="head"><h1>Skills</h1><p>${num(a.length)} shown</p></div><p class="hero-sub">Skills teach your AI agent to make or edit a whole video, or a part of one such as a clip, an image or a voiceover. Open one to copy its install prompt.</p>`;
+  if (S.q && !a.length) return h + nothing();
+  return h + (own.length ? group("By Aaryan", "") + grid(own, 1) : "") + (com.length ? group("Community", "Made by other people, tested before they are listed here") + grid(com, 1) : "") +
+    (S.q ? "" : (com.length ? "" : group("Community", "")) + `<div class="invite"${com.length ? ' style="margin-top:22px"' : ""}><p>${com.length ? "Know another good one?" : "No community skills listed yet."} Suggest a skill for making or editing video. It is tested first, then linked here with its author's name.</p><a class="btn" href="${REPO_URL}/issues/new?title=${encodeURIComponent("Skill suggestion: ")}&body=${encodeURIComponent("Link to the skill:\n\nWhat it makes:\n\nA sample video or image:\n")}" target="_blank" rel="noopener">${I.github}<span>Suggest a skill</span></a></div>`);
+}
+
 function section(sec){
+  if (sec === "skills") return skillsPage();
   const a = shown = sorted(pool(sec)), wide = sec === "themes";
   const sub = sec === "sfx" ? " · 100% code-synthesized, zero external samples" : sec === "music" ? " · AI-generated instrumentals" : "";
   let h = `<div class="head"><h1>${secName(sec)}</h1><p>${num(a.length)} shown${sub}</p></div>` + filters(sec);
@@ -523,7 +546,7 @@ function home(){
     (ast.length ? `<button class="job" data-act="sec" data-sec="assets"><span class="fan ast">${ast.slice(0, 3).map(it => `<span><img loading="lazy" src="${esc(it.poster)}" alt=""></span>`).join("")}</span><b>Assets<i>${ast.length}</i></b><small>Transparent cutouts &amp; graphic props</small></button>` : "");
   const see = (s, t) => `<button class="quiet" data-act="sec" data-sec="${s}">${t}</button>`;
   const cats = count(base("sfx"), it => it.category), moods = count(base("music"), it => it.category);
-  shown = [...caps.slice(0, 12), ...th];
+  shown = [...caps.slice(0, 12), ...th, ...SKILLS];
   return `<div class="head"><h1>AI Video Library</h1><p>${num(all.length)} reusable pieces</p></div>
     <p class="hero-sub">Open collection of animated captions, motion primitives, full visual themes, code backgrounds, synthesized SFX, and AI-generated instrumental music built for AI video workflows. Hover any card to play live.</p>
     ${hideSetup ? "" : `<div class="setup-bar">
@@ -538,6 +561,7 @@ function home(){
     <div class="jobs">${jobs}</div>` +
     group("Caption styles", "Drop-in word-synced and kinetic caption animations", see("captions", `See all ${caps.length}`)) + `<div class="strip tall">${caps.slice(0, 12).map(card).join("")}</div>` +
     group("Themes", "Complete looks: palettes, typography, motion rules, and matching components", see("themes", `See all ${th.length}`)) + `<div class="strip">${th.filter(thumb).map(card).join("")}</div>` +
+    (SKILLS.length ? group("Skills", "Teach your AI agent to make a whole video, or a clip, image or voiceover for one", see("skills", `See all ${SKILLS.length}`)) + `<div class="strip">${SKILLS.map(card).join("")}</div>` : "") +
     (Object.keys(cats).length ? group("Sound effects", "40 original code-synthesized sounds (zero external samples)", see("sfx", `See all ${base("sfx").length}`)) + `<div class="line">${Object.entries(cats).sort((a,b) => b[1]-a[1]).map(([k, n]) => `<button class="chip" data-act="cat" data-cat="${k}">${words(k)}<i>${n}</i></button>`).join("")}</div>` : "") +
     (Object.keys(moods).length ? group("Music", "AI-generated instrumental beds across moods and tempos", see("music", `See all ${base("music").length}`)) + `<div class="line">${Object.entries(moods).sort((a,b) => b[1]-a[1]).map(([k, n]) => `<button class="chip" data-act="mood" data-cat="${k}">${words(k)}<i>${n}</i></button>`).join("")}</div>` : "");
 }
@@ -547,7 +571,7 @@ function results(){
   for (const [s, l] of SECS){
     const a = sorted(base(s)); if (!a.length) continue; total += a.length;
     const n = s === "themes" ? 8 : s === "sfx" || s === "music" ? 8 : 14, part = a.slice(0, n), from = shown.length; shown.push(...part);
-    h += group(l, "", a.length > n ? `<button class="quiet" data-act="sec" data-sec="${s}">See all ${num(a.length)}</button>` : "") + (s === "sfx" || s === "music" ? `<div class="rows">${part.map((it, i) => row(it, from + i)).join("")}</div>` : grid(part, s === "themes"));
+    h += group(l, "", a.length > n ? `<button class="quiet" data-act="sec" data-sec="${s}">See all ${num(a.length)}</button>` : "") + (s === "sfx" || s === "music" ? `<div class="rows">${part.map((it, i) => row(it, from + i)).join("")}</div>` : grid(part, s === "themes" || s === "skills"));
   }
   return `<div class="head"><h1>${esc(S.q)}</h1><p>${plural(total, "result")}</p></div>` + (h || nothing());
 }
@@ -584,7 +608,12 @@ document.addEventListener("mouseover", e => {
 addEventListener("message", e => { if (e.data?.hfp === "ready") $$("iframe").forEach(f => { if (f.contentWindow === e.source) f.classList.add("ready"); }); });
 
 /* ---------- right panel ---------- */
+function skillPrompt(it){
+  const from = it.folder ? `copy only its \`${it.folder}/\` folder` : "copy it", dir = it.slug;
+  return `Install the "${it.slug}" skill from ${it.url}\n\n1. Clone ${it.repo} to a temporary folder and ${from} into your skills folder (\`~/.claude/skills/${dir}/\` for Claude Code, \`~/.codex/skills/${dir}/\` for Codex, or \`~/.gemini/config/skills/${dir}/\` for Antigravity). If it is already there, ask me before replacing it.\n2. Read its SKILL.md and scripts, and tell me in a few lines what they do on my computer before you run any of them.\n3. It needs: ${it.needs.replace(/\.$/, "")}. Check what I already have, and ask me before installing anything.\n4. Tell me when it is ready. My first request will be: ${it.try}`;
+}
 function itemPrompt(it){
+  if (it.section === "skills") return skillPrompt(it);
   if (it.section === "themes") return `Use the "${it.title}" theme (${it.id}) from ai-video-library for this video. Read ${it.spec || it.path} first, copy it in via \`python skill/scripts/lib.py use ${it.id} <project>\`, and build with its palette, typography, and matching components.`;
   if (it.section === "captions") return `Use the "${it.title}" caption style (${it.id}) from ai-video-library in this video. Copy it in via \`python skill/scripts/lib.py use ${it.id} <project>\` and adapt the words and timestamps in CONFIG.`;
   if (it.section === "animations") return `Use the "${it.title}" animation (${it.id}) from ai-video-library in this video. Copy it in via \`python skill/scripts/lib.py use ${it.id} <project>\` and adapt the copy and numbers in CONFIG.`;
@@ -596,7 +625,7 @@ function itemPanel(it){
   let media = "";
   if (snd) media = `<div style="display:flex;gap:14px;align-items:center"><button class="play" style="width:46px;height:46px" data-act="play" data-id="${it.id}" aria-label="Play">${I.play}</button>${wave(it, 1)}</div>`;
   else if (it.live) media = `<div class="live"><iframe id="live" src="${esc(liveSrc(it))}" title="Live preview"></iframe></div><div class="under"><a class="quiet" href="${esc(it.live.page)}" target="_blank" rel="noopener">Open standalone</a>${it.css ? `<a class="quiet" href="${esc(it.css)}" target="_blank" rel="noopener">Open theme.css</a>` : ""}</div>`;
-  else if (thumb(it)) media = `<div class="live ${s === "assets" ? "asset" : ""}"><img src="${esc(thumb(it))}" alt=""></div>`;
+  else if (thumb(it)) media = `<div class="live ${s === "assets" ? "asset" : s === "skills" ? "auto" : ""}"><img src="${esc(thumb(it))}" alt=""></div>`;
 
   const kv = [];
   if (s === "captions") kv.push(["Style", CAPSTYLE[it.style]?.label || it.style], ["Motion", it.motion], ["Layout", it.where === "full" ? "Full screen" : "With a speaker"], ["Theme", it.from], ["Fonts", (it.fonts || []).join(", ")], ["Length", len(it.dur || 0)]);
@@ -606,6 +635,7 @@ function itemPanel(it){
   if (s === "sfx") kv.push(["Category", words(it.category)], ["Length", len(it.dur)], ["Peak", it.peak != null ? it.peak + " dB" : ""], ["Source", "Synthesized with Python (sfx/synth/make_sfx.py)"]);
   if (s === "music") kv.push(["Mood", words(it.category)], ["Length", len(it.dur)], ["Peak", it.peak != null ? it.peak + " dB" : ""], ["Source", "AI-generated instrumental"]);
   if (s === "themes") kv.push(["Best for", it.bestFor], ["Usage", it.how]);
+  if (s === "skills") kv.push(["Made by", it.author], ["Needs", it.needs], ["Licence", it.license], ["Tested", it.tested]);
   kv.push(["Tags", (it.tags || []).join(", ")]);
 
   const mates = s === "captions" ? L.sections.captions.filter(x => x.style === it.style && x.id !== it.id && x.poster)
@@ -622,7 +652,8 @@ function itemPanel(it){
     <div><h2 class="ptitle">${esc(it.title)}</h2></div>
     ${it.desc || it.bestFor ? `<p class="lead">${esc(it.desc || it.bestFor)}</p>` : ""}
     ${it.palette?.length ? `<div class="sw">${it.palette.map(h => `<button data-act="copy" data-text="${esc(h)}" title="Copy ${esc(h)}" aria-label="Copy ${esc(h)}" style="width:34px;height:34px;border-radius:6px;background:${esc(h)}"></button>`).join("")}</div>` : ""}
-    <div class="two"><button class="btn ${on ? "wax" : "go"}" data-act="pick" data-id="${it.id}">${on ? I.check : I.plus}<span>${on ? "In shortlist" : "Add to shortlist"}</span></button>${primaryAct}</div>
+    ${s === "skills" ? `<div class="two"><button class="btn go" data-act="copyprompt" data-id="${it.id}">${I.copy}<span>Copy install prompt</span></button><a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">${I.github}<span>View on GitHub</span></a></div>
+    <div><span class="lab">Then ask your agent</span><div class="path"><span>${esc(it.try)}</span><button class="ic" data-act="copy" data-text="${esc(it.try)}" aria-label="Copy example request">${I.copy}</button></div></div>` : `<div class="two"><button class="btn ${on ? "wax" : "go"}" data-act="pick" data-id="${it.id}">${on ? I.check : I.plus}<span>${on ? "In shortlist" : "Add to shortlist"}</span></button>${primaryAct}</div>`}
     ${stills.length ? `<div class="sect"><h3>Stills</h3><div class="mini w">${stills.map(p => `<button data-act="zoom" data-src="${esc(p)}" aria-label="Enlarge"><img loading="lazy" src="${esc(p)}" alt=""></button>`).join("")}</div></div>` : ""}
     ${mates.length ? `<div class="sect"><h3>${s === "themes" ? `${plural(mates.length, "component")} in this theme` : s === "captions" ? `More ${(CAPSTYLE[it.style]?.label || "").toLowerCase()}` : `More from ${esc(it.from || it.pack)}`}</h3><div class="mini ${s === "assets" ? "sq" : ""}">${mates.slice(0, s === "themes" ? 30 : 10).map(x => `<button data-act="open" data-id="${x.id}" title="${esc(x.title)}" aria-label="${esc(x.title)}"><img loading="lazy" src="${esc(x.poster)}" alt=""></button>`).join("")}</div>${th ? `<button class="quiet" style="align-self:flex-start" data-act="open" data-id="${th.id}">Open the ${esc(th.title)} theme</button>` : ""}</div>` : th ? `<div class="sect"><button class="quiet" style="align-self:flex-start" data-act="open" data-id="${th.id}">Open the ${esc(th.title)} theme</button></div>` : ""}
     <div class="sect"><h3>Details</h3><dl>${kv.filter(x => x[1]).map(([k, x]) => `<dt>${k}</dt><dd>${esc(x)}</dd>`).join("")}</dl>

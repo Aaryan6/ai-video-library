@@ -19,7 +19,7 @@
     "#20302a",
     "#2563eb"
   ],
-  "how": "Edit the CONFIG scene in any component HTML, or install skills/stickman and ask your agent for /stickman <topic>.",
+  "how": "Edit the CONFIG scene in any component HTML, or install the stickman skill (github.com/Aaryan6/skills) and ask your agent for /stickman <topic>.",
   "spec": "themes/styles/stickman/THEME.md",
   "preview": "themes/styles/stickman/preview.html",
   "sample": null,

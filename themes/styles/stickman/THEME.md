@@ -2,7 +2,7 @@
 
 Stick figures act the topic out. One picture, one or two people, one prop that matters, a few words above them and a lot of empty space.
 
-**Two ways to use it.** Edit a ready-made move in `animations/components/stickman`, or install the skill in `skills/stickman` and ask your agent for `/stickman <any topic>`; it writes the scene and renders the film with music and sound.
+**Two ways to use it.** Edit a ready-made move in `animations/components/stickman`, or install the [stickman skill](https://github.com/Aaryan6/skills/tree/main/stickman) and ask your agent for `/stickman <any topic>`; it writes the scene and renders the film with music and sound.
 
 ## Pick one look
 | look | background | figure | accent | for |
