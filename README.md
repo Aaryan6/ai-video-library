@@ -8,7 +8,7 @@ Zero MP4 files. Every component runs live in the browser at 1080×1920 with a si
 
 Paste this into your AI coding agent and it will clone the repo and install the skill automatically:
 
-> Set up AI Video Library so you can use its 349 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos:
+> Set up AI Video Library so you can use its 350 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos:
 > 1. Clone https://github.com/Aaryan6/ai-video-library to `~/ai-video-library`.
 > 2. Copy `skill/` into your agent's skills folder (`~/.claude/skills/ai-video-library/`, `~/.codex/skills/ai-video-library/`, or `~/.gemini/config/skills/ai-video-library/`).
 > 3. Write the cloned repo's absolute path into `library-path.txt` inside the installed skill folder.
@@ -25,13 +25,13 @@ Paste this into your AI coding agent and it will clone the repo and install the 
 |---|---:|---|
 | **Captions** | 18 | `captions/<slug>/` |
 | **Animations** | 201 | `animations/components/<pack>/` |
-| **Themes** | 21 | `themes/styles/<slug>/` |
+| **Themes** | 22 | `themes/styles/<slug>/` |
 | **Backgrounds** | 10 | `backgrounds/<slug>/` |
 | **Assets** | 16 | `assets/<pack>/` (collage cutouts, cartoon people) |
 | **Sound effects** | 40 | `sfx/synth/` (+ `make_sfx.py` generator) |
 | **Music** | 43 | `music/` (AI-generated instrumentals + prompts) |
 | **AI Skill** | 1 | `skill/` (`SKILL.md` + `scripts/lib.py` CLI) |
-| **Skills that make videos** | 6 | listed in `skills/skills.json`, stored in [Aaryan6/skills](https://github.com/Aaryan6/skills) |
+| **Skills that make videos** | 7 | listed in `skills/skills.json`, stored in [Aaryan6/skills](https://github.com/Aaryan6/skills) |
 
 All presenters shown in previews are **generated fictional stand-ins** — replace their image paths with your own footage or cutout plates.
 
@@ -59,6 +59,7 @@ These are agent skills that make a whole video, or a part of one. They live in [
 |---|---|
 | [stickman](https://github.com/Aaryan6/skills/tree/main/stickman) | Stick-figure films on any topic, with music and sound |
 | [whiteboard](https://github.com/Aaryan6/skills/tree/main/whiteboard) | A hand draws any topic on a whiteboard while a voice explains |
+| [mannequin-3d](https://github.com/Aaryan6/skills/tree/main/mannequin-3d) | 3D exercise and body videos where the working muscles glow |
 | [stop-motion-explainer](https://github.com/Aaryan6/skills/tree/main/stop-motion-explainer) | Vertical explainer reels in a paper stop-motion look |
 | [omni-flow](https://github.com/Aaryan6/skills/tree/main/omni-flow) | AI video clips and images on Google Flow |
 | [codex-image](https://github.com/Aaryan6/skills/tree/main/codex-image) | Images and transparent cut-outs with your ChatGPT login |
