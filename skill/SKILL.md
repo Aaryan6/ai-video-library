@@ -9,7 +9,7 @@ Reusable building blocks for vertical (9:16) HTML/GSAP videos: animated captions
 
 `LIB` below means `python <path-to-skill>/scripts/lib.py`.
 
-**Zero-clone mode works out of the box.** If you installed this skill via `npx skills add Aaryan6/ai-video-library` (without cloning the full repository), `lib.py` automatically fetches `catalog.json` over HTTP (cached 24h in `~/.cache/ai-video-library/`) and downloads only the specific component and its referenced fonts/CSS/assets when you run `LIB use <id> <project>`. If a local clone exists (`~/ai-video-library`, `library-path.txt`, current directory, or `AI_VIDEO_LIBRARY`), `lib.py` reads from disk automatically.
+**Zero-clone mode works out of the box.** If you installed this skill via `npx skills add Aaryan6/skills --skill ai-video-library` (without cloning the full repository), `lib.py` automatically fetches `catalog.json` over HTTP (cached 24h in `~/.cache/ai-video-library/`) and downloads only the specific component and its referenced fonts/CSS/assets when you run `LIB use <id> <project>`. If a local clone exists (`~/ai-video-library`, `library-path.txt`, current directory, or `AI_VIDEO_LIBRARY`), `lib.py` reads from disk automatically.
 
 ## Quick commands
 

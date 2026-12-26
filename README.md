@@ -9,7 +9,7 @@ Zero MP4 files. Every component runs live in the browser at 1080×1920 with a si
 Install the agent skill directly via [`skills.sh`](https://skills.sh) — works with Claude Code, Codex, Cursor, Windsurf, OpenCode, Antigravity, and 30+ agents without cloning the full repo:
 
 ```bash
-npx skills add Aaryan6/ai-video-library
+npx skills add Aaryan6/skills --skill ai-video-library
 ```
 
 Or pull a single component (plus only the fonts, CSS, and assets it needs) straight into your project with the zero-clone CLI:
@@ -22,7 +22,7 @@ npx github:Aaryan6/ai-video-library add cap-amber-skewed-glow ./my-video
 ### Or paste a setup prompt into your AI coding agent
 
 > Set up AI Video Library so you can use its 490 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos (zero-clone mode):
-> 1. Fastest: run `npx skills add Aaryan6/ai-video-library` (auto-installs the skill).
+> 1. Fastest: run `npx skills add Aaryan6/skills --skill ai-video-library` (auto-installs the skill in ~2 seconds without cloning the media repo).
 > 2. Or copy `skill/` from https://github.com/Aaryan6/ai-video-library into your agent's skills folder:
 >    - Claude Code: `~/.claude/skills/ai-video-library/`
 >    - Codex / ChatGPT CLI: `~/.codex/skills/ai-video-library/`
