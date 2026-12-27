@@ -39,7 +39,7 @@ npx github:Aaryan6/ai-video-library add cap-amber-skewed-glow ./my-video
 
 - **Live showcase:** https://video.byap.dev/
 - **Setup & usage guide:** https://video.byap.dev/#sec=guide
-- **Locally:** double-click [`index.html`](index.html) in any browser — no build step or server required. Hover any card to preview its live animation, or click to inspect its palette, fonts, motion details, and file path.
+- **Locally:** double-click [`index.html`](index.html) in any browser — no build step or server required. Hover any card to preview its live animation, or click to open it in the visualizer: scrub its timeline, slow it down, swap the backdrop, check safe zones, and copy its palette, fonts, code, or CLI command.
 
 ## What's inside
 

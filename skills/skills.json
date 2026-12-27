@@ -1,4 +1,12 @@
 {
+  "types": [
+    { "id": "styles", "label": "Video styles" },
+    { "id": "engines", "label": "Video engines" },
+    { "id": "editing", "label": "Editing" },
+    { "id": "audio", "label": "Audio & voice" },
+    { "id": "3d", "label": "3D & math" },
+    { "id": "media", "label": "Media gen" }
+  ],
   "own": [
     {
       "slug": "stickman",
@@ -8,6 +16,7 @@
       "try": "/stickman why small daily habits beat one big push",
       "preview": "themes/styles/stickman/previews/01-sheet.jpg",
       "theme": "theme-style-stickman",
+      "types": ["styles"],
       "tags": ["stick figure", "explainer", "animation", "film"]
     },
     {
@@ -18,6 +27,7 @@
       "try": "/whiteboard why your phone battery dies faster in winter",
       "preview": "themes/styles/whiteboard/previews/01-sheet.jpg",
       "theme": "theme-style-whiteboard",
+      "types": ["styles"],
       "tags": ["hand drawn", "doodle", "explainer", "film"]
     },
     {
@@ -28,6 +38,7 @@
       "try": "/mannequin-3d 5 moves for back pain from sitting",
       "preview": "skills/previews/mannequin-3d.jpg",
       "theme": "theme-style-mannequin-3d",
+      "types": ["styles", "3d"],
       "tags": ["3d", "blender", "exercise", "gym", "anatomy", "film"]
     },
     {
@@ -37,6 +48,7 @@
       "needs": "Node 18+, Python, ffmpeg and a voiceover file",
       "try": "/stop-motion-explainer how QR codes survive being scratched",
       "preview": "skills/previews/stop-motion-explainer.jpg",
+      "types": ["styles"],
       "tags": ["paper", "explainer", "reel", "hyperframes"]
     },
     {
@@ -45,6 +57,7 @@
       "desc": "Makes AI video clips and images on Google Flow from the terminal, and shows the credit cost before it sends.",
       "needs": "Node 18+, Chrome, Playwright and a Google account with Flow",
       "try": "Use Flow to make a 9:16 clip of a paper boat in the rain",
+      "types": ["media"],
       "tags": ["ai video", "veo", "gemini omni", "nano banana", "clips"]
     },
     {
@@ -53,6 +66,7 @@
       "desc": "Makes images with your ChatGPT login: B-roll stills, the same character again, and see-through cut-outs.",
       "needs": "Codex CLI signed in to a ChatGPT plan with image generation, Python",
       "try": "Use Codex to make a transparent sticker of a rubber duck in sunglasses",
+      "types": ["media"],
       "tags": ["image", "cutout", "transparent", "broll", "chatgpt"]
     },
     {
@@ -61,6 +75,7 @@
       "desc": "Turns a script into a voiceover, with one speaker or several, and the tone described in plain words.",
       "needs": "Python and a Gemini API key",
       "try": "Read this script in a calm documentary voice",
+      "types": ["audio"],
       "tags": ["voice", "tts", "speech", "narration", "audio"]
     }
   ],
@@ -76,6 +91,7 @@
       "license": "Apache-2.0",
       "try": "Render a 20-second vertical motion-graphics explainer in HyperFrames",
       "tested": "2026-12-27",
+      "types": ["engines"],
       "tags": ["hyperframes", "html", "gsap", "render", "mp4", "motion graphics", "explainer"]
     },
     {
@@ -89,6 +105,7 @@
       "license": "Apache-2.0",
       "try": "Rebuild reference.mp4 as an editable HyperFrames composition",
       "tested": "2026-12-27",
+      "types": ["engines"],
       "tags": ["hyperframes", "remake", "clone", "reference", "motion graphics"]
     },
     {
@@ -102,6 +119,7 @@
       "license": "Apache-2.0",
       "try": "Transcribe this talking clip, cut out the speaker and grade it warm",
       "tested": "2026-12-27",
+      "types": ["media", "audio"],
       "tags": ["media", "audio", "cutout", "transcript", "color grade", "hyperframes"]
     },
     {
@@ -114,6 +132,7 @@
       "license": "MIT",
       "try": "Cut the dead air from raw.mp4, add smooth audio crossfades and burn clean subtitles",
       "tested": "2026-12-27",
+      "types": ["editing"],
       "tags": ["editing", "footage", "talking head", "subtitles", "silence removal", "ffmpeg"]
     },
     {
@@ -127,6 +146,7 @@
       "license": "MIT",
       "try": "Make a 45-second Manim explainer showing how attention weights work in transformers",
       "tested": "2026-12-27",
+      "types": ["3d"],
       "tags": ["manim", "math", "3b1b", "explainer", "diagram", "python"]
     },
     {
@@ -140,6 +160,7 @@
       "license": "MIT",
       "try": "Crop talk.mp4 to 9:16 tracking the speaker, normalize loudness and burn subtitles",
       "tested": "2026-12-27",
+      "types": ["editing"],
       "tags": ["ffmpeg", "editing", "crop", "subtitles", "audio", "compress", "shorts"]
     },
     {
@@ -153,6 +174,7 @@
       "license": "Remotion License",
       "try": "Create a 1080x1920 Remotion composition for a 30-second product launch video",
       "tested": "2026-12-27",
+      "types": ["engines"],
       "tags": ["remotion", "react", "typescript", "programmatic", "render", "mp4"]
     },
     {
@@ -166,6 +188,7 @@
       "license": "Remotion License",
       "try": "Add word-highlighted vertical captions from transcript.json to my Remotion video",
       "tested": "2026-12-27",
+      "types": ["engines", "editing"],
       "tags": ["remotion", "captions", "subtitles", "react", "tiktok"]
     },
     {
@@ -179,6 +202,7 @@
       "license": "MIT",
       "try": "Build a 15-second kinetic title reveal in fframes and export to MP4",
       "tested": "2026-12-27",
+      "types": ["engines"],
       "tags": ["fframes", "rust", "svg", "programmatic", "fast", "render"]
     },
     {
@@ -192,6 +216,7 @@
       "license": "Apache-2.0",
       "try": "Generate a 15-second lo-fi synth music bed and transcribe my voiceover clip",
       "tested": "2026-12-27",
+      "types": ["media", "audio"],
       "tags": ["gemini", "veo", "nano banana", "lyria", "tts", "music", "image", "video"]
     },
     {
@@ -205,6 +230,7 @@
       "license": "MIT",
       "try": "Voice this 45-second script in a clear, energetic narrator voice",
       "tested": "2026-12-27",
+      "types": ["audio"],
       "tags": ["elevenlabs", "voiceover", "tts", "narration", "audio"]
     },
     {
@@ -218,6 +244,7 @@
       "license": "MIT",
       "try": "Generate a crisp mechanical camera shutter click and a deep sub-bass drop",
       "tested": "2026-12-27",
+      "types": ["audio"],
       "tags": ["elevenlabs", "sfx", "sound effects", "audio", "foley"]
     },
     {
@@ -231,6 +258,7 @@
       "license": "MIT",
       "try": "Generate a 45-second minimalist tense tech instrumental bed at 110 BPM",
       "tested": "2026-12-27",
+      "types": ["audio"],
       "tags": ["elevenlabs", "music", "instrumental", "bgm", "audio"]
     },
     {
@@ -244,6 +272,7 @@
       "license": "MIT",
       "try": "Transcribe voiceover.mp3 with word-level timestamps for my caption CONFIG",
       "tested": "2026-12-27",
+      "types": ["audio", "editing"],
       "tags": ["elevenlabs", "transcription", "stt", "timestamps", "captions", "subtitles"]
     },
     {
@@ -257,6 +286,7 @@
       "license": "MIT",
       "try": "Animate a smooth 3D product turntable and camera push-in in Blender",
       "tested": "2026-12-27",
+      "types": ["3d"],
       "tags": ["blender", "3d", "animation", "camera", "rigging", "keyframes"]
     },
     {
@@ -270,6 +300,7 @@
       "license": "MIT",
       "try": "Plan and animate a 30-second 3Blue1Brown-style visual explaining Fourier transforms",
       "tested": "2026-12-27",
+      "types": ["3d"],
       "tags": ["manim", "3b1b", "math", "science", "explainer", "animation"]
     },
     {
@@ -282,6 +313,7 @@
       "license": "MIT",
       "try": "Make a 30-second beat-synced style showcase reel for my open-source project",
       "tested": "2026-12-27",
+      "types": ["engines", "styles"],
       "tags": ["showcase", "beat-synced", "canvas", "threejs", "html", "promo"]
     },
     {
@@ -295,6 +327,7 @@
       "license": "MIT",
       "try": "Edit my raw talking-head take into a 9:16 vertical short with captions and motion graphics",
       "tested": "2026-12-27",
+      "types": ["editing"],
       "tags": ["shorts", "reels", "tiktok", "talking head", "editing", "captions", "whisper"]
     }
   ]

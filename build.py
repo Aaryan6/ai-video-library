@@ -33,7 +33,7 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 AUDIO_EXT = {".mp3", ".wav", ".m4a", ".ogg", ".flac"}
-BARS = 48
+BARS = 96
 OWN_SKILLS_REPO = "https://github.com/Aaryan6/skills"
 
 SFX_CATEGORIES = [
@@ -62,7 +62,7 @@ def categorize_sfx(stem: str) -> str:
 
 
 def analyse_audio(p: Path, long: bool = False) -> dict:
-    rate = 400 if long else 4000
+    rate = 2000 if long else 16000
     cmd = ["ffmpeg", "-nostdin", "-v", "error", "-i", str(p), "-ac", "1", "-ar", str(rate), "-f", "s16le", "-"]
     try:
         raw = subprocess.run(cmd, capture_output=True, timeout=60).stdout
@@ -388,22 +388,31 @@ def build_music() -> list[dict]:
     return items
 
 
+def skill_types() -> list[dict]:
+    p = ROOT / "skills" / "skills.json"
+    return json.loads(p.read_text(encoding="utf-8")).get("types", []) if p.exists() else []
+
+
 def build_skills() -> list[dict]:
     """Agent skills shown on the site. They live in other repos, so they are links, not library pieces."""
     p = ROOT / "skills" / "skills.json"
     if not p.is_file():
         return []
     listed = json.loads(p.read_text(encoding="utf-8"))
+    known = {t["id"] for t in skill_types()}
     items: list[dict] = []
     for group in ("own", "community"):
         for s in listed.get(group, []):
             if group == "own":
                 s = {"author": "Aaryan", "repo": OWN_SKILLS_REPO, "folder": s["slug"], "license": "MIT", **s}
-            missing = [k for k in ("slug", "title", "author", "repo", "desc", "needs", "license", "try") if not s.get(k)]
+            missing = [k for k in ("slug", "title", "author", "repo", "desc", "needs", "license", "try", "types") if not s.get(k)]
             if group == "community" and not s.get("tested"):
                 missing.append("tested")
             if missing:
                 raise SystemExit(f"skills/skills.json: {s.get('slug', '?')} is missing {', '.join(missing)}")
+            unknown = [t for t in s["types"] if t not in known]
+            if unknown:
+                raise SystemExit(f"skills/skills.json: {s['slug']} has unknown types: {', '.join(unknown)}")
             if not s["repo"].startswith("https://"):
                 raise SystemExit(f"skills/skills.json: {s['slug']} needs an https:// repo link")
             preview = s.get("preview")
@@ -427,6 +436,7 @@ def build_skills() -> list[dict]:
                 "try": s["try"],
                 "tested": s.get("tested"),
                 "theme": s.get("theme"),
+                "types": s["types"],
                 "tags": s.get("tags", []),
             })
     return items
@@ -448,6 +458,7 @@ def main() -> None:
         "built": time.strftime("%Y-%m-%d %H:%M"),
         "types": [{k: t.get(k, "") for k in ("id", "label", "hint", "search")} for t in anim_types().get("types", [])],
         "captionStyles": [{k: t.get(k, "") for k in ("id", "label", "hint", "search")} for t in caption_types().get("types", [])],
+        "skillTypes": skill_types(),
         "sections": sections,
         "skills": build_skills(),
     }
