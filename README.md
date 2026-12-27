@@ -2,7 +2,7 @@
 
 Open collection of **live HTML, CSS, and GSAP building blocks**, **original code-synthesized sound effects**, and **AI-generated instrumental music** built for AI video workflows — animated captions, reusable motion primitives, full visual themes, pure-code backgrounds, transparent collage assets, synth SFX, and music beds.
 
-Zero MP4 files. Every component runs live in the browser at 1080×1920 with a single paused GSAP timeline (`window.__timelines[id]`) and an editable `CONFIG` object at the top of the file.
+Zero MP4 files. Every component runs live in the browser at 1080×1920 (or 1920×1080 for the 16:9 pieces) with a single paused GSAP timeline (`window.__timelines[id]`) and an editable `CONFIG` object at the top of the file.
 
 [![A quick tour: browse captions and animations, then open one, scrub its timeline and copy it](assets/readme-demo.webp)](https://video.byap.dev/)
 
@@ -23,7 +23,7 @@ npx github:Aaryan6/ai-video-library add cap-amber-skewed-glow ./my-video
 
 ### Or paste a setup prompt into your AI coding agent
 
-> Set up AI Video Library so you can use its 490 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos (zero-clone mode):
+> Set up AI Video Library so you can use its 505 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos (zero-clone mode):
 > 1. Fastest: run `npx skills add Aaryan6/skills --skill ai-video-library` (auto-installs the skill in ~2 seconds without cloning the media repo).
 > 2. Or copy `skill/` from https://github.com/Aaryan6/ai-video-library into your agent's skills folder:
 >    - Claude Code: `~/.claude/skills/ai-video-library/`
@@ -48,12 +48,13 @@ npx github:Aaryan6/ai-video-library add cap-amber-skewed-glow ./my-video
 | Section | Count | Folder |
 |---|---:|---|
 | **Captions** | 31 | `captions/<slug>/` |
-| **Animations** | 235 | `animations/components/<pack>/` |
-| **Themes** | 26 | `themes/styles/<slug>/` |
+| **Animations** | 248 | `animations/components/<pack>/` (235 upright 9:16, 13 wide 16:9) |
+| **Themes** | 27 | `themes/styles/<slug>/` |
 | **Backgrounds** | 10 | `backgrounds/<slug>/` |
 | **Assets** | 100 | `assets/<pack>/` (collage cutouts, cartoon people, 84 round photos for match cuts) |
 | **Sound effects** | 43 | `sfx/synth/` (+ `make_sfx.py` generator) |
 | **Music** | 45 | `music/` (AI-generated instrumentals + prompts) |
+| **Starters** | 1 | `starters/<slug>/` (whole films with music and sound: a 30-second 16:9 SaaS launch video) |
 | **AI Skill** | 1 | `skill/` (`SKILL.md`, `DESIGN-TIPS.md` + `scripts/lib.py` CLI) |
 | **Skills that make videos** | 25 | 7 by Aaryan in [Aaryan6/skills](https://github.com/Aaryan6/skills) + 18 community skills linked in `skills/skills.json` |
 
@@ -67,6 +68,7 @@ This repo includes a portable agent skill in [`skill/`](skill/SKILL.md) with a z
 # Search and install on demand (Python skill CLI — works locally or zero-clone)
 python skill/scripts/lib.py find --in captions
 python skill/scripts/lib.py find --in animations --type transition --where full
+python skill/scripts/lib.py find --in animations --aspect 16:9
 python skill/scripts/lib.py find whoosh --in sfx
 python skill/scripts/lib.py use cap-amber-skewed-glow ./my-video-project
 python skill/scripts/lib.py update --preview
@@ -87,6 +89,17 @@ Every component exposes a single paused GSAP timeline on `window.__timelines[id]
 - **HyperFrames** — native single-command render (`npx hyperframes render caption.html -o out.mp4`)
 - **Remotion** — drop-in [`starters/remotion/LibraryComponent.tsx`](starters/remotion/LibraryComponent.tsx) wrapper that seeks `window.__timelines[id]` per frame
 - **Playwright + FFmpeg** — standalone [`starters/playwright-ffmpeg/render.py`](starters/playwright-ffmpeg/render.py) script (supports `--audio` and `--transparent` overlays for CapCut, Premiere, and DaVinci)
+
+## Start from a whole video
+
+[`starters/saas-launch-16x9`](starters/saas-launch-16x9/index.html) is a finished 30-second product launch film at 1920x1080: eleven scenes, cuts on the beat, music and synced sound effects, all driven by one `CONFIG` block. Put in your product name, colours, copy, screens and numbers, then render it:
+
+```bash
+python skill/scripts/lib.py use starter-saas-launch-16x9 ./my-launch
+python starters/playwright-ffmpeg/render.py ./my-launch/starters/saas-launch-16x9/index.html launch.mp4
+```
+
+The same scenes are also 13 separate pieces (`find --in animations --aspect 16:9`), and the look is the [SaaS Launch theme](themes/styles/saas-launch/THEME.md). The brand, people, quotes and numbers in it are made up, so replace all of them before you publish.
 
 ## Skills that make videos
 
