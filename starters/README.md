@@ -1,8 +1,10 @@
 # Render your first MP4 in 2 minutes
 
-Every caption, animation, and background in AI Video Library is a plain 1080x1920 HTML file with one paused GSAP timeline exposed on `window.__timelines[id]` and a `CONFIG` object at the top.
+Every caption, animation, and background in AI Video Library is a plain HTML file (1080x1920, or 1920x1080 for the 16:9 packs) with one paused GSAP timeline exposed on `window.__timelines[id]` and a `CONFIG` object at the top.
 
 That means any tool that can open a browser page and call `window.__timelines[id].seek(t)` can render it frame-by-frame into a crisp MP4. Pick whichever stack you already use.
+
+**Making a long YouTube explainer?** Start from [`vox-explainer-16x9/`](#starter-vox-explainer-169-long-form) at the end of this page.
 
 ---
 
@@ -81,3 +83,35 @@ python starters/playwright-ffmpeg/render.py \
 ```
 
 Pass `--transparent` to render a transparent `.mov` (ProRes 4444) or `.webm` (VP9 with alpha) overlay you can drop straight onto footage in CapCut, Premiere Pro, or DaVinci Resolve.
+
+---
+
+## Starter: Vox explainer (16:9, long-form)
+
+[`vox-explainer-16x9/index.html`](vox-explainer-16x9/index.html) is a finished 38-second sample at 1920x1080: seven scenes, three chapters, torn-paper chapter changes, a chapter rail, music and synced sound effects. It uses the [Vox Collage theme](../themes/styles/vox-collage/THEME.md), so keep it inside a clone of this repo, or copy `starters/vox-explainer-16x9/`, `themes/styles/vox-collage/`, `assets/`, `sfx/synth/`, `music/` and `animations/embed.js` with their folders.
+
+Open the file in a browser to watch it. Add `#sound=1` for sound or `#vo=1` to read the script on screen while you record.
+
+**Make it yours.** Everything is in `CONFIG.scenes`. Each scene names a `beat`, its `config` (words, numbers, pictures) and its `vo` line:
+
+```js
+{ beat: "chart", chapter: "The money", wipe: { number: "03", title: "THE MONEY", sub: "Who paid for it" },
+  vo: "By 1890 the bill had tripled.", sfx: [["../../sfx/synth/count-ticks.mp3", 0.6, 0.35]], config: { ... } }
+```
+
+**Scale it to 8 to 15 minutes**
+
+1. Write the script first, one `vo` line per scene, 8 to 20 words each. Leave out `dur` and each scene lasts as long as its line takes at `CONFIG.wpm`.
+2. Set `chapter` and a numbered `wipe` on the first scene of each chapter. The rail works out the rest.
+3. Record the voice. Use one file (`CONFIG.voiceover`) or one per scene (`voice: "take-07.mp3"`), then set `dur` and the times inside `config` from the word timestamps. `window.__voCues` lists every line with its start, end and expected length.
+4. Turn your own pictures into halftone with `python themes/styles/vox-collage/halftone.py cutout.png assets/name.webp`.
+5. For a long video, render each chapter from its own copy of the file and join the parts with FFmpeg. It is faster, and one fix does not mean rendering everything again.
+
+**Render with sound**
+
+```bash
+python starters/vox-explainer-16x9/mix_audio.py starters/vox-explainer-16x9/index.html mix.wav
+python starters/playwright-ffmpeg/render.py starters/vox-explainer-16x9/index.html explainer.mp4 --audio mix.wav --jpeg
+```
+
+The page sets the size, so the MP4 comes out at 1920x1080. The sample portrait, stills and clipping are generated. Replace them, or keep their labels.

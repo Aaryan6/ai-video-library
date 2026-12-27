@@ -6,16 +6,16 @@
 <meta name="theme-color" content="#1a1a1a">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Video Library — HTML, GSAP &amp; Audio Building Blocks for AI Video</title>
-<meta name="description" content="Open collection of 490+ live HTML/CSS/GSAP captions, reusable animations, visual themes, code backgrounds, transparent cutouts, synthesized SFX, and AI instrumental music.">
+<meta name="description" content="Open collection of 500+ live HTML/CSS/GSAP captions, reusable animations, visual themes, code backgrounds, transparent cutouts, synthesized SFX, and AI instrumental music.">
 <link rel="canonical" href="https://video.byap.dev/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://video.byap.dev/">
 <meta property="og:title" content="AI Video Library — Open HTML, GSAP &amp; Audio Building Blocks">
-<meta property="og:description" content="490+ live animated captions, motion primitives, full visual themes, code backgrounds, synthesized SFX, and AI instrumental music. Zero MP4s, zero full clone needed.">
+<meta property="og:description" content="500+ live animated captions, motion primitives, full visual themes, code backgrounds, synthesized SFX, and AI instrumental music. Zero MP4s, zero full clone needed.">
 <meta property="og:image" content="https://video.byap.dev/assets/og-preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AI Video Library — Open HTML, GSAP &amp; Audio Building Blocks">
-<meta name="twitter:description" content="490+ live animated captions, motion primitives, visual themes, synth SFX, and AI music built for AI video workflows.">
+<meta name="twitter:description" content="500+ live animated captions, motion primitives, visual themes, synth SFX, and AI music built for AI video workflows.">
 <meta name="twitter:image" content="https://video.byap.dev/assets/og-preview.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23212223'/><path d='M12 9.5v13l11-6.5z' fill='%23ffd03d'/></svg>">
 <style>
@@ -120,6 +120,8 @@ select option{background:#1a1a1a}
 .shot{position:relative;aspect-ratio:9/16;border-radius:4px;overflow:hidden;background:var(--well)}
 .shot::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);pointer-events:none}
 .card.th .shot{aspect-ratio:1.69}
+.card.wide{grid-column:span 2}.card.wide .shot,.mini button.wide{aspect-ratio:16/9}.mini button.wide{grid-column:span 2}
+.live.wide{aspect-ratio:16/9;height:auto;width:min(100%,calc((100vh - 260px)*16/9))}.peek.wide{height:34%;aspect-ratio:16/9}
 .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .shot iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none}
 .shot iframe.ready{opacity:1}
@@ -738,10 +740,11 @@ function card(it){
   const p = thumb(it), th = it.section === "themes", hasLive = !!(it.live && !th);
   const n = th ? movesOf(it).length + capsOf(it).length : 0;
   const meta = [it.section === "animations" || it.section === "captions" || it.section === "assets" ? `<span>${esc(it.from || it.pack)}</span>` : "", swatch(th || it.section === "backgrounds" ? it.palette : null), n ? `<span>${plural(n, "matching piece")}</span>` : ""].join("");
-  return `<article class="card ${it.section === "assets" ? (isPhoto(it) ? "photo" : "asset") : th ? "th" : ""}" data-card="${it.id}" ${hasLive ? `data-live="${esc(liveSrc(it))}"` : ""}>
+  return `<article class="card ${it.section === "assets" ? (isPhoto(it) ? "photo" : "asset") : th ? "th" : isWide(it) ? "wide" : ""}" data-card="${it.id}" ${hasLive ? `data-live="${esc(liveSrc(it))}"` : ""}>
     <div class="frame"><div class="shot">${p ? `<img loading="lazy" src="${esc(p)}" alt="">` : it.palette?.length ? `<div class="pal">${it.palette.map(h => `<i style="background:${esc(h)}"></i>`).join("")}</div>` : `<div class="none">No preview</div>`}<span class="run"></span></div>${hasLive ? `<button class="fbtn play-card" data-act="togglecard" data-id="${it.id}" aria-label="Play preview: ${esc(it.title)}" title="Play / stop live preview">${I.play}</button>` : ""}</div>
     <button class="t" data-act="open" data-id="${it.id}">${esc(it.title)}</button>${meta ? `<div class="m">${meta}</div>` : ""}</article>`;
 }
+const isWide = it => it.aspect === "16:9";
 const group = (name, hint, right = "") => `<div class="group"><h2>${esc(name)}</h2>${hint ? `<p>${esc(hint)}</p>` : ""}${right}</div>`;
 const grid = (a, wide) => a[0]?.section === "skills" ? skillGrid(a) : `<div class="grid ${a[0]?.section === "assets" ? "square" : wide ? "wide" : ""}">${a.map(card).join("")}</div>`;
 const words = s => { if (s === "ui") return "Interface"; s = String(s || "").replace(/[-_]/g, " "); return s.charAt(0).toUpperCase() + s.slice(1); };
@@ -1265,13 +1268,13 @@ function bdSeg(it){
 }
 function stageHtml(it){
   const s = it.section, at = shown.indexOf(it);
-  const peek = (x, by) => x && x.section === s && x.poster ? `<button class="peek" data-act="step" data-by="${by}" aria-label="${by < 0 ? "Previous" : "Next"}: ${esc(x.title)}" title="${esc(x.title)}"><img src="${esc(x.poster)}" alt=""></button>` : `<span class="peek none"></span>`;
+  const peek = (x, by) => x && x.section === s && x.poster ? `<button class="peek${isWide(x) ? " wide" : ""}" data-act="step" data-by="${by}" aria-label="${by < 0 ? "Previous" : "Next"}: ${esc(x.title)}" title="${esc(x.title)}"><img src="${esc(x.poster)}" alt=""></button>` : `<span class="peek none"></span>`;
   if (isSound(it)) return `<div class="viz" id="viz"><canvas></canvas><input type="range" id="ascrub" min="0" max="1000" value="0" aria-label="Seek in ${esc(it.title)}"></div>
     <div class="deck"><div class="ctrl"><div class="set"><button class="ic" data-act="arestart" aria-label="Restart" title="Restart">${I.restart}</button>${playBtn(it)}<button class="ic" data-act="aloop" aria-pressed="${V.aloop}" aria-label="Loop" title="Loop">${I.loop}</button></div><span class="tm" id="au-time">0.0s / ${len(it.dur)}</span>${rateSeg()}<label class="vol push">${I.vol}<span class="sr">Volume</span><input type="range" id="vol" min="0" max="1" step=".02" value="${V.vol}"></label></div></div>`;
-  if (it.live) return `<div class="stage">${peek(shown[at - 1], -1)}<div class="live ${safeZone ? "safe-on" : ""}" data-bd="${bdNow(it)}"><iframe id="live" src="${esc(it.live.page)}${hasTl(it) && calm.matches ? "#play=0" : ""}" title="Live preview of ${esc(it.title)}"></iframe>${SAFE_SVG}</div>${peek(at < 0 ? null : shown[at + 1], 1)}</div>
+  if (it.live) return `<div class="stage">${peek(shown[at - 1], -1)}<div class="live${isWide(it) ? " wide" : safeZone ? " safe-on" : ""}" data-bd="${bdNow(it)}"><iframe id="live" src="${esc(it.live.page)}${hasTl(it) && calm.matches ? "#play=0" : ""}" title="Live preview of ${esc(it.title)}"></iframe>${SAFE_SVG}</div>${peek(at < 0 ? null : shown[at + 1], 1)}</div>
     <div class="deck">${hasTl(it) ? `<div class="lanes" id="lanes" title="Each bar is one move in the timeline"><canvas></canvas><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Scrub the timeline"></div>` : ""}
     <div class="ctrl">${hasTl(it) ? `<div class="set"><button class="ic" data-act="restart" aria-label="Restart" title="Restart">${I.restart}</button><button class="ic" data-act="nudge" data-by="-1" aria-label="Back one frame" title="Back one frame ( , )">${I.prevf}</button><button class="play" id="tl-play" data-act="tlplay" aria-label="Pause">${I.pause}</button><button class="ic" data-act="nudge" data-by="1" aria-label="Forward one frame" title="Forward one frame ( . )">${I.nextf}</button><button class="ic" data-act="loop" aria-pressed="${V.loop}" aria-label="Loop" title="Loop ( L )">${I.loop}</button></div><span class="tm" id="tl-time"></span>${rateSeg()}` : ""}
-      <div class="set push" style="gap:14px;flex-wrap:wrap">${canCut(it) ? bdSeg(it) : ""}<button class="szb" data-act="safezone" aria-pressed="${safeZone}" title="Show where Reels, TikTok and Shorts put their buttons">${I.safe}<span>Safe zone</span></button></div></div></div>`;
+      <div class="set push" style="gap:14px;flex-wrap:wrap">${canCut(it) ? bdSeg(it) : ""}${isWide(it) ? "" : `<button class="szb" data-act="safezone" aria-pressed="${safeZone}" title="Show where Reels, TikTok and Shorts put their buttons">${I.safe}<span>Safe zone</span></button>`}</div></div></div>`;
   if (isPhoto(it)) return `<div class="stage">${peek(shown[at - 1], -1)}<div class="live"><img src="${esc(it.url)}" alt="${esc(it.title)}"></div>${peek(at < 0 ? null : shown[at + 1], 1)}</div>`;
   if (s === "assets") return `<div class="stage"><div class="live asset" data-bd="${bdNow(it)}"><img src="${esc(it.url)}" alt="${esc(it.title)}"></div></div><div class="deck"><div class="ctrl">${bdSeg(it)}</div></div>`;
   return `<div class="stage">${thumb(it) ? `<div class="live auto"><img src="${esc(thumb(it))}" alt=""></div>` : `<div class="tryit">${SKICON[it.slug] || SKICON[it.types?.[0]] || I.skills}<p>${esc(it.try)}</p><span>What you ask your agent once it is installed</span></div>`}</div>`;
@@ -1313,7 +1316,7 @@ function itemPanel(it){
     ${it.fonts?.length ? `<div><span class="lab">Fonts</span><div class="fonts">${it.fonts.map(f => `<button class="font" data-act="copy" data-text="${esc(f)}" data-said="${esc(f)} copied" title="Copy font name"><b${FONTFILES[f] ? ` style="font-family:'Spec ${esc(f)}'"` : ""}>Ag</b>${esc(f)}</button>`).join("")}</div></div>` : ""}
     ${hasCode ? `<details class="sect" id="code-details"><summary>${s === "themes" ? "View theme.css" : "View code and CONFIG"}</summary><div id="code-viewer"></div></details>` : ""}
     ${it.previews?.length ? `<div class="sect"><h3>Stills</h3><div class="mini w">${it.previews.map(p => `<button data-act="zoom" data-src="${esc(p)}" aria-label="Enlarge still"><img loading="lazy" src="${esc(p)}" alt=""></button>`).join("")}</div></div>` : ""}
-    ${mates.length ? `<div class="sect"><h3>${s === "themes" ? `${plural(mates.length, "matching piece")}` : s === "captions" ? `More ${esc((CAPSTYLE[it.style]?.label || "").toLowerCase())}` : `More from ${esc(it.from || it.pack)}`}</h3><div class="mini ${s === "assets" ? (isPhoto(it) ? "sq ph" : "sq") : ""}">${mates.slice(0, s === "themes" ? 30 : 10).map(x => `<button data-act="open" data-id="${x.id}" title="${esc(x.title)}" aria-label="${esc(x.title)}"><img loading="lazy" src="${esc(x.poster)}" alt=""></button>`).join("")}</div></div>` : ""}
+    ${mates.length ? `<div class="sect"><h3>${s === "themes" ? `${plural(mates.length, "matching piece")}` : s === "captions" ? `More ${esc((CAPSTYLE[it.style]?.label || "").toLowerCase())}` : `More from ${esc(it.from || it.pack)}`}</h3><div class="mini ${s === "assets" ? (isPhoto(it) ? "sq ph" : "sq") : ""}">${mates.slice(0, s === "themes" ? 30 : 10).map(x => `<button${isWide(x) ? ' class="wide"' : ""} data-act="open" data-id="${x.id}" title="${esc(x.title)}" aria-label="${esc(x.title)}"><img loading="lazy" src="${esc(x.poster)}" alt=""></button>`).join("")}</div></div>` : ""}
     ${th ? `<div><button class="quiet" data-act="open" data-id="${th.id}">Open the ${esc(th.title)} theme</button></div>` : ""}
     <div class="sect"><h3>Details</h3><dl>${kv.filter(x => x[1]).map(([k, x]) => `<dt>${k}</dt><dd>${esc(x)}</dd>`).join("")}</dl>
       ${it.prompt ? `<div><span class="lab">Prompt and notes</span><div class="words">${esc(it.prompt)}</div></div>` : ""}
@@ -1450,7 +1453,7 @@ const ACT = {
   rate: d => setRate(+d.v),
   loop: () => { V.loop = !V.loop; keepV(); toLive("loop", {v:V.loop}); $("[data-act=loop]")?.setAttribute("aria-pressed", V.loop); },
   backdrop: d => { const it = byId[panel.id]; V[it.section === "assets" ? "abd" : "bd"] = d.v; keepV(); $("#panel .live").dataset.bd = d.v; toLive("cutout", {v:d.v !== "own"}); $$(".bd").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === d.v)); },
-  safezone: () => { safeZone = !safeZone; store.set("avl-safe-zone", safeZone); $("#panel .live")?.classList.toggle("safe-on", safeZone); $("[data-act=safezone]")?.setAttribute("aria-pressed", safeZone); },
+  safezone: () => { safeZone = !safeZone; store.set("avl-safe-zone", safeZone); $("#panel .live:not(.wide)")?.classList.toggle("safe-on", safeZone); $("[data-act=safezone]")?.setAttribute("aria-pressed", safeZone); },
   arestart: () => play(byId[panel.id], 0),
   aloop: () => { V.aloop = !V.aloop; keepV(); if (air === panel.id) au.loop = V.aloop; $("[data-act=aloop]").setAttribute("aria-pressed", V.aloop); },
   stopsound: () => { au.pause(); air = null; $("#dock").dataset.id = ""; $$(".wave").forEach(w => w.style.setProperty("--p", "0%")); marks(); },

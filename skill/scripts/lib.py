@@ -812,9 +812,11 @@ def cmd_poster(folder: str, force: bool) -> None:
     P = P if P.is_absolute() or P.exists() else repo / folder
     P = P.resolve()
     mf = P / "manifest.json"
-    jobs = []
+    jobs, size = [], (540, 960)
     if mf.exists():
-        for c in json.loads(mf.read_text(encoding="utf-8"))["components"]:
+        pack = json.loads(mf.read_text(encoding="utf-8"))
+        size = (1920, 1080) if pack.get("aspect") == "16:9" else size
+        for c in pack["components"]:
             jobs.append((P / c["file"], P / "posters" / f'{c["slug"]}.jpg', c.get("posterAt", c.get("duration", 3) / 2)))
     elif (P / "caption.html").exists() and (P / "meta.json").exists():
         m = json.loads((P / "meta.json").read_text(encoding="utf-8"))
@@ -830,7 +832,7 @@ def cmd_poster(folder: str, force: bool) -> None:
 
     with sync_playwright() as pw:
         b = pw.chromium.launch(channel="chrome", args=["--allow-file-access-from-files"])
-        g = b.new_page(viewport={"width": 540, "height": 960})
+        g = b.new_page(viewport={"width": size[0], "height": size[1]})
         g.on("pageerror", lambda e: print("  page error:", e))
         g.on("requestfailed", lambda r: print("  missing:", r.url))
         for h, o, t in jobs:

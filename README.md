@@ -2,7 +2,7 @@
 
 Open collection of **live HTML, CSS, and GSAP building blocks**, **original code-synthesized sound effects**, and **AI-generated instrumental music** built for AI video workflows — animated captions, reusable motion primitives, full visual themes, pure-code backgrounds, transparent collage assets, synth SFX, and music beds.
 
-Zero MP4 files. Every component runs live in the browser at 1080×1920 with a single paused GSAP timeline (`window.__timelines[id]`) and an editable `CONFIG` object at the top of the file.
+Zero MP4 files. Every component runs live in the browser at 1080×1920 (or 1920×1080 for the 16:9 packs) with a single paused GSAP timeline (`window.__timelines[id]`) and an editable `CONFIG` object at the top of the file.
 
 ## One-command install (no full git clone needed)
 
@@ -21,7 +21,7 @@ npx github:Aaryan6/ai-video-library add cap-amber-skewed-glow ./my-video
 
 ### Or paste a setup prompt into your AI coding agent
 
-> Set up AI Video Library so you can use its 490 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos (zero-clone mode):
+> Set up AI Video Library so you can use its 502 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos (zero-clone mode):
 > 1. Fastest: run `npx skills add Aaryan6/skills --skill ai-video-library` (auto-installs the skill in ~2 seconds without cloning the media repo).
 > 2. Or copy `skill/` from https://github.com/Aaryan6/ai-video-library into your agent's skills folder:
 >    - Claude Code: `~/.claude/skills/ai-video-library/`
@@ -46,8 +46,8 @@ npx github:Aaryan6/ai-video-library add cap-amber-skewed-glow ./my-video
 | Section | Count | Folder |
 |---|---:|---|
 | **Captions** | 31 | `captions/<slug>/` |
-| **Animations** | 235 | `animations/components/<pack>/` |
-| **Themes** | 26 | `themes/styles/<slug>/` |
+| **Animations** | 246 | `animations/components/<pack>/` |
+| **Themes** | 27 | `themes/styles/<slug>/` |
 | **Backgrounds** | 10 | `backgrounds/<slug>/` |
 | **Assets** | 100 | `assets/<pack>/` (collage cutouts, cartoon people, 84 round photos for match cuts) |
 | **Sound effects** | 43 | `sfx/synth/` (+ `make_sfx.py` generator) |
@@ -85,6 +85,7 @@ Every component exposes a single paused GSAP timeline on `window.__timelines[id]
 - **HyperFrames** — native single-command render (`npx hyperframes render caption.html -o out.mp4`)
 - **Remotion** — drop-in [`starters/remotion/LibraryComponent.tsx`](starters/remotion/LibraryComponent.tsx) wrapper that seeks `window.__timelines[id]` per frame
 - **Playwright + FFmpeg** — standalone [`starters/playwright-ffmpeg/render.py`](starters/playwright-ffmpeg/render.py) script (supports `--audio` and `--transparent` overlays for CapCut, Premiere, and DaVinci)
+- **16:9 long-form starter** — [`starters/vox-explainer-16x9/`](starters/vox-explainer-16x9/index.html), a 38-second sample explainer driven by one `CONFIG` that you extend to 8 to 15 minutes
 
 ## Skills that make videos
 
