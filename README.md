@@ -4,6 +4,8 @@ Open collection of **live HTML, CSS, and GSAP building blocks**, **original code
 
 Zero MP4 files. Every component runs live in the browser at 1080×1920 (or 1920×1080 for the 16:9 packs) with a single paused GSAP timeline (`window.__timelines[id]`) and an editable `CONFIG` object at the top of the file.
 
+[![A quick tour: browse captions and animations, then open one, scrub its timeline and copy it](assets/readme-demo.webp)](https://video.byap.dev/)
+
 ## One-command install (no full git clone needed)
 
 Install the agent skill directly via [`skills.sh`](https://skills.sh) — works with Claude Code, Codex, Cursor, Windsurf, OpenCode, Antigravity, and 30+ agents without cloning the full repo:
