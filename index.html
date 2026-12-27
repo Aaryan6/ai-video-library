@@ -980,9 +980,16 @@ async function loadCode(it){
 }
 
 /* ---------- right panel ---------- */
+function skillInstallCmd(it){
+  const m = String(it.repo || "").match(/github\.com\/([^/]+\/[^/]+?)(?:\.git|\/|$)/i);
+  if (!m) return "";
+  const skillName = it.folder ? it.folder.split("/").pop() : "";
+  return skillName ? `npx skills add ${m[1]} --skill ${skillName}` : `npx skills add ${m[1]}`;
+}
 function skillPrompt(it){
+  const cmd = skillInstallCmd(it);
   const from = it.folder ? `copy only its \`${it.folder}/\` folder` : "copy it", dir = it.slug;
-  return `Install the "${it.slug}" skill from ${it.url}\n\n1. Clone ${it.repo} to a temporary folder and ${from} into your skills folder (\`~/.claude/skills/${dir}/\` for Claude Code, \`~/.codex/skills/${dir}/\` for Codex, or \`~/.gemini/config/skills/${dir}/\` for Antigravity). If it is already there, ask me before replacing it.\n2. Read its SKILL.md and scripts, and tell me in a few lines what they do on my computer before you run any of them.\n3. It needs: ${it.needs.replace(/\.$/, "")}. Check what I already have, and ask me before installing anything.\n4. Tell me when it is ready. My first request will be: ${it.try}`;
+  return `Install the "${it.slug}" skill from ${it.url}\n\n1. Fastest: run \`${cmd}\` (or clone ${it.repo} to a temporary folder and ${from} into your skills folder: \`~/.claude/skills/${dir}/\` for Claude Code, \`~/.codex/skills/${dir}/\` for Codex, or \`~/.gemini/config/skills/${dir}/\` for Antigravity). If it is already there, ask me before replacing it.\n2. Read its SKILL.md and scripts, and tell me in a few lines what they do on my computer before you run any of them.\n3. It needs: ${it.needs.replace(/\.$/, "")}. Check what I already have, and ask me before installing anything.\n4. Tell me when it is ready. My first request will be: ${it.try}`;
 }
 function itemPrompt(it){
   if (it.section === "skills") return skillPrompt(it);
@@ -998,6 +1005,7 @@ function itemPanel(it){
   const hasTimeline = !!(it.live && it.live.via !== "background");
   const hasCode = (s === "captions" || s === "animations" || s === "backgrounds") || (s === "themes" && !!it.css);
   const cliCmd = `npx github:Aaryan6/ai-video-library add ${it.id}`;
+  const skCmd = s === "skills" ? skillInstallCmd(it) : "";
   let media = "";
   if (snd) media = `<div style="display:flex;gap:14px;align-items:center"><button class="play" style="width:46px;height:46px" data-act="play" data-id="${it.id}" aria-label="Play">${I.play}</button>${wave(it, 1)}</div>`;
   else if (it.live){
@@ -1034,6 +1042,7 @@ function itemPanel(it){
     ${it.desc || it.bestFor ? `<p class="lead">${esc(it.desc || it.bestFor)}</p>` : ""}
     ${it.palette?.length ? `<div class="sw">${it.palette.map(h => `<button data-act="copy" data-text="${esc(h)}" title="Copy ${esc(h)}" aria-label="Copy ${esc(h)}" style="width:34px;height:34px;border-radius:6px;background:${esc(h)}"></button>`).join("")}</div>` : ""}
     ${s === "skills" ? `<div class="two"><button class="btn go" data-act="copyprompt" data-id="${it.id}">${I.copy}<span>Copy install prompt</span></button><a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">${I.github}<span>View on GitHub</span></a></div>
+    ${skCmd ? `<div><span class="lab">One-command install (skills.sh)</span><div class="path"><span>${esc(skCmd)}</span><button class="ic" data-act="copy" data-text="${esc(skCmd)}" aria-label="Copy install command">${I.copy}</button></div></div>` : ""}
     <div><span class="lab">Then ask your agent</span><div class="path"><span>${esc(it.try)}</span><button class="ic" data-act="copy" data-text="${esc(it.try)}" aria-label="Copy example request">${I.copy}</button></div></div>` : `<div class="two"><button class="btn ${on ? "wax" : "go"}" data-act="pick" data-id="${it.id}">${on ? I.check : I.plus}<span>${on ? "In shortlist" : "Add to shortlist"}</span></button>${primaryAct}</div>`}
     ${hasCode ? `<details class="sect" id="code-details" data-code-id="${it.id}"><summary>View code &amp; CONFIG</summary><div id="code-viewer"></div></details>` : ""}
     ${stills.length ? `<div class="sect"><h3>Stills</h3><div class="mini w">${stills.map(p => `<button data-act="zoom" data-src="${esc(p)}" aria-label="Enlarge"><img loading="lazy" src="${esc(p)}" alt=""></button>`).join("")}</div></div>` : ""}

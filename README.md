@@ -53,7 +53,7 @@ npx github:Aaryan6/ai-video-library add cap-amber-skewed-glow ./my-video
 | **Sound effects** | 43 | `sfx/synth/` (+ `make_sfx.py` generator) |
 | **Music** | 45 | `music/` (AI-generated instrumentals + prompts) |
 | **AI Skill** | 1 | `skill/` (`SKILL.md`, `DESIGN-TIPS.md` + `scripts/lib.py` CLI) |
-| **Skills that make videos** | 7 | listed in `skills/skills.json`, stored in [Aaryan6/skills](https://github.com/Aaryan6/skills) |
+| **Skills that make videos** | 25 | 7 by Aaryan in [Aaryan6/skills](https://github.com/Aaryan6/skills) + 18 community skills linked in `skills/skills.json` |
 
 All presenters shown in previews are **generated fictional stand-ins** — replace their image paths with your own footage or cutout plates.
 
@@ -99,6 +99,24 @@ These are agent skills that make a whole video, or a part of one. They live in [
 | [omni-flow](https://github.com/Aaryan6/skills/tree/main/omni-flow) | AI video clips and images on Google Flow |
 | [codex-image](https://github.com/Aaryan6/skills/tree/main/codex-image) | Images and transparent cut-outs with your ChatGPT login |
 | [gemini-tts](https://github.com/Aaryan6/skills/tree/main/gemini-tts) | Voiceovers from a script |
+
+### Community video skills
+
+Curated open-source skills for video engines, editing, 3D, math animation, and audio (linked in [`skills/skills.json`](skills/skills.json), never copied here):
+
+| Skill | Author | What it does |
+|---|---|---|
+| [hyperframes](https://github.com/heygen-com/hyperframes/tree/main/skills/hyperframes), [reverse-any-video](https://github.com/heygen-com/hyperframes/tree/main/skills/reverse-any-video), [media-use](https://github.com/heygen-com/hyperframes/tree/main/skills/media-use) | HeyGen | Render HTML/CSS/GSAP videos to MP4, remake reference videos frame-by-frame, and source/grade media |
+| [video-use](https://github.com/browser-use/video-use), [manim-video](https://github.com/browser-use/video-use/tree/main/skills/manim-video) | Browser Use | Edit real footage by conversation (silence removal, captions, overlays) + Manim explainers |
+| [ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill/tree/main/skills/ffmpeg-skill) | kajisho5 | Natural-language local FFmpeg editing (cut, face-track 9:16 crop, subtitles, loudness, compress) |
+| [remotion-best-practices](https://github.com/remotion-dev/skills/tree/main/skills/remotion-best-practices), [remotion-captions](https://github.com/remotion-dev/skills/tree/main/skills/remotion-captions) | Remotion | Official React programmatic video and word-timed caption skills |
+| [fframes-video](https://github.com/dmtrKovalenko/fframes/tree/main/skills/fframes-video) | Dmitriy Kovalenko | Fast Rust/SVG programmatic video rendering |
+| [gemini-api-cli](https://github.com/google-gemini/gemini-skills/tree/main/skills/gemini-api-cli) | Google Gemini | Images (Nano Banana), video (Veo/Omni), TTS, music (Lyria) and video analysis from the shell |
+| [text-to-speech](https://github.com/elevenlabs/skills/tree/main/text-to-speech), [sound-effects](https://github.com/elevenlabs/skills/tree/main/sound-effects), [music](https://github.com/elevenlabs/skills/tree/main/music), [speech-to-text](https://github.com/elevenlabs/skills/tree/main/speech-to-text) | ElevenLabs | Voiceovers, custom SFX, instrumental music and word-level transcription |
+| [blender-animation](https://github.com/EL4CTEO/blender-skills/tree/main/skills/blender-animation) | EL4CTEO | 3D animation, camera moves and rigging in Blender |
+| [manim-composer](https://github.com/adithya-s-k/manim_skill/tree/main/skills/manim-composer) | Adithya S Kolavi | 3Blue1Brown-style math and science explainer planning and animation |
+| [code-video-showcase](https://github.com/Moessif/code-video-showcase) | Moessif | Beat-synced multi-style showcase reels in HTML/Canvas/SVG/Three.js |
+| [short-editing](https://github.com/Melvynx/video-agent-skills/tree/main/skills/short-editing) | Melvyn Malherbe | End-to-end vertical talking-head editing for Shorts, Reels and TikTok |
 
 **Suggest a skill:** know a good one for making or editing video, yours or someone else's? [Open an issue](https://github.com/Aaryan6/ai-video-library/issues/new) or add it to the `community` list in [`skills/skills.json`](skills/skills.json) and send a PR. Community skills are linked, never copied here, and are tested before they are listed. An entry looks like this:
 
