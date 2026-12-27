@@ -15,16 +15,24 @@ import os from "node:os";
 import path from "node:path";
 import posix from "node:path/posix";
 
+const GITHUB_REPO = "Aaryan6/ai-video-library";
+const GITHUB_BRANCH = "main";
+const CUSTOM_REMOTE_BASE = process.env.AI_VIDEO_LIBRARY_URL?.trim()
+  ? process.env.AI_VIDEO_LIBRARY_URL.trim().replace(/\/?$/, "/")
+  : null;
 const BASE_URLS = [
-  process.env.AI_VIDEO_LIBRARY_URL?.replace(/\/?$/, "/") || null,
+  CUSTOM_REMOTE_BASE,
   "https://video.byap.dev/",
   "https://aaryan6.github.io/ai-video-library/",
-  "https://raw.githubusercontent.com/Aaryan6/ai-video-library/main/",
+  `https://raw.githubusercontent.com/${GITHUB_REPO}/${GITHUB_BRANCH}/`,
 ].filter(Boolean);
 
 const CACHE_DIR = path.join(os.homedir(), ".cache", "ai-video-library");
 const CACHE_FILE = path.join(CACHE_DIR, "catalog.json");
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const CACHE_META = path.join(CACHE_DIR, "catalog.meta.json");
+const CACHE_TTL_MS = 60 * 60 * 1000;
+const SHA_RE = /^[0-9a-f]{40}$/;
+let pinnedSha = null;
 
 const REF_RE =
   /(?<=["'(])((?:\.\.?\/)*[\w@%. +-]+(?:\/[\w@%. +-]+)*\.(?:css|js|woff2|ttf|otf|png|jpe?g|webp|svg|gif|mp3|wav))(?=["')?#])/gi;
@@ -39,7 +47,7 @@ Usage:
   ai-video-library list [section]
 
 Options:
-  --refresh    Bypass 24h local catalog cache
+  --refresh    Bypass 1h local catalog cache
   --help, -h   Show this help
 
 Examples:
@@ -55,12 +63,46 @@ function encodeRel(rel) {
     .join("/");
 }
 
-async function fetchBytes(relPath) {
+function pinnedBase(sha) {
+  return `https://raw.githubusercontent.com/${GITHUB_REPO}/${sha}/`;
+}
+
+async function resolveRemoteSha() {
+  if (CUSTOM_REMOTE_BASE) return null;
+  // 1. Git smart HTTP ref advertisement (no GitHub API rate limit)
+  try {
+    const res = await fetch(
+      `https://github.com/${GITHUB_REPO}.git/info/refs?service=git-upload-pack`,
+      { headers: { "User-Agent": "ai-video-library-cli" } }
+    );
+    if (res.ok) {
+      const body = await res.text();
+      const m = body.match(new RegExp(`([0-9a-f]{40}) refs/heads/${GITHUB_BRANCH}(?:\\0|\\s|$)`));
+      if (m) return m[1];
+    }
+  } catch {}
+  // 2. Fallback to GitHub REST API
+  try {
+    const res = await fetch(
+      `https://api.github.com/repos/${GITHUB_REPO}/commits/${GITHUB_BRANCH}`,
+      { headers: { "User-Agent": "ai-video-library-cli", Accept: "application/vnd.github.sha" } }
+    );
+    if (res.ok) {
+      const sha = (await res.text()).trim();
+      if (SHA_RE.test(sha)) return sha;
+    }
+  } catch {}
+  return null;
+}
+
+async function fetchBytes(relPath, sha) {
   let lastErr;
-  for (const base of BASE_URLS) {
+  const useSha = sha !== undefined ? sha : pinnedSha;
+  const bases = useSha && !CUSTOM_REMOTE_BASE ? [pinnedBase(useSha)] : BASE_URLS;
+  for (const base of bases) {
     const url = base + encodeRel(relPath);
     try {
-      const res = await fetch(url);
+      const res = await fetch(url, { headers: { "User-Agent": "ai-video-library-cli" } });
       if (res.ok) return Buffer.from(await res.arrayBuffer());
       lastErr = new Error(`${res.status} ${res.statusText} for ${url}`);
     } catch (err) {
@@ -71,19 +113,29 @@ async function fetchBytes(relPath) {
 }
 
 async function loadCatalog(refresh = false) {
-  if (!refresh && fs.existsSync(CACHE_FILE)) {
-    const st = fs.statSync(CACHE_FILE);
-    if (Date.now() - st.mtimeMs < CACHE_TTL_MS) {
-      try {
-        return JSON.parse(fs.readFileSync(CACHE_FILE, "utf8"));
-      } catch {
-        // fall through and re-fetch
+  if (!refresh && fs.existsSync(CACHE_FILE) && fs.existsSync(CACHE_META)) {
+    try {
+      const meta = JSON.parse(fs.readFileSync(CACHE_META, "utf8"));
+      const ageMs = Date.now() - Number(meta.fetched_at || 0) * 1000;
+      const shaOk = Boolean(CUSTOM_REMOTE_BASE) || (typeof meta.sha === "string" && SHA_RE.test(meta.sha));
+      if (meta.custom_base === CUSTOM_REMOTE_BASE && ageMs < CACHE_TTL_MS && shaOk) {
+        const data = JSON.parse(fs.readFileSync(CACHE_FILE, "utf8"));
+        pinnedSha = CUSTOM_REMOTE_BASE ? null : meta.sha;
+        return data;
       }
+    } catch {
+      // fall through and re-fetch
     }
   }
-  const buf = await fetchBytes("catalog.json");
+  const sha = await resolveRemoteSha();
+  const buf = await fetchBytes("catalog.json", sha);
+  pinnedSha = CUSTOM_REMOTE_BASE ? null : sha;
   fs.mkdirSync(CACHE_DIR, { recursive: true });
   fs.writeFileSync(CACHE_FILE, buf);
+  fs.writeFileSync(
+    CACHE_META,
+    JSON.stringify({ sha: pinnedSha, fetched_at: Date.now() / 1000, custom_base: CUSTOM_REMOTE_BASE })
+  );
   return JSON.parse(buf.toString("utf8"));
 }
 
@@ -184,7 +236,11 @@ function cmdShow(it) {
     console.log(`${k}: ${Array.isArray(v) ? v.join(", ") : v}`);
   }
   if (itemPath(it)) {
-    console.log(`remote url: ${BASE_URLS[0]}${encodeRel(itemPath(it))}`);
+    const base = pinnedSha && !CUSTOM_REMOTE_BASE ? pinnedBase(pinnedSha) : BASE_URLS[0];
+    console.log(`remote url: ${base}${encodeRel(itemPath(it))}`);
+    if (pinnedSha && !CUSTOM_REMOTE_BASE) {
+      console.log(`pinned commit: ${pinnedSha.slice(0, 7)}`);
+    }
   }
   if (it.specText) console.log("\n" + it.specText);
 }

@@ -39,7 +39,7 @@ npx github:Aaryan6/ai-video-library add cap-amber-skewed-glow ./my-video
 
 - **Live showcase:** https://video.byap.dev/
 - **Setup & usage guide:** https://video.byap.dev/#sec=guide
-- **Locally:** double-click [`index.html`](index.html) in any browser — no build step or server required. Hover any card to preview its live animation, or click to inspect its palette, fonts, motion details, and file path.
+- **Locally:** double-click [`index.html`](index.html) in any browser — no build step or server required. Hover any card to preview its live animation, or click to open it in the visualizer: scrub its timeline, slow it down, swap the backdrop, check safe zones, and copy its palette, fonts, code, or CLI command.
 
 ## What's inside
 
@@ -76,7 +76,7 @@ npx github:Aaryan6/ai-video-library add cap-amber-skewed-glow ./my-video-project
 ```
 
 1. `lib.py use` (and `cli.mjs add`) automatically copies or downloads only the component HTML plus every font, stylesheet, script, and image it references into your project (and strips the preview-only `embed.js` player).
-2. **Staying up to date:** In local clone mode, `lib.py find` checks GitHub at most once every 24 hours without changing anything automatically. In remote mode, `catalog.json` caches for 24 hours. Run `python skill/scripts/lib.py update --preview` to inspect incoming updates and any diff to `SKILL.md` or `lib.py`, then `update` to refresh assets/cache (it leaves your installed skill untouched unless you explicitly pass `--refresh-skill`).
+2. **Staying up to date:** In local clone mode, `lib.py find` checks GitHub at most once every 24 hours without changing anything automatically. In remote mode, `catalog.json` caches for 1 hour and pins both the catalog and component downloads to the same commit SHA (so a renamed file on `main` can't break a download). Run `python skill/scripts/lib.py update --preview` to inspect incoming updates and any diff to `SKILL.md` or `lib.py`, then `update` to refresh assets/cache (it leaves your installed skill untouched unless you explicitly pass `--refresh-skill`).
 
 ## Render your first MP4 in 2 minutes
 

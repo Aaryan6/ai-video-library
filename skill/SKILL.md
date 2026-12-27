@@ -9,7 +9,7 @@ Reusable building blocks for vertical (9:16) HTML/GSAP videos: animated captions
 
 `LIB` below means `python <path-to-skill>/scripts/lib.py`.
 
-**Zero-clone mode works out of the box.** If you installed this skill via `npx skills add Aaryan6/skills --skill ai-video-library` (without cloning the full repository), `lib.py` automatically fetches `catalog.json` over HTTP (cached 24h in `~/.cache/ai-video-library/`) and downloads only the specific component and its referenced fonts/CSS/assets when you run `LIB use <id> <project>`. If a local clone exists (`~/ai-video-library`, `library-path.txt`, current directory, or `AI_VIDEO_LIBRARY`), `lib.py` reads from disk automatically.
+**Zero-clone mode works out of the box.** If you installed this skill via `npx skills add Aaryan6/skills --skill ai-video-library` (without cloning the full repository), `lib.py` automatically resolves the latest `main` commit SHA, caches `catalog.json` for 1 hour in `~/.cache/ai-video-library/`, and downloads only the specific component and its referenced fonts/CSS/assets from that exact same pinned commit when you run `LIB use <id> <project>`. If a local clone exists (`~/ai-video-library`, `library-path.txt`, current directory, or `AI_VIDEO_LIBRARY`), `lib.py` reads from disk automatically.
 
 ## Quick commands
 
@@ -29,7 +29,7 @@ LIB check                                      # verify local repo files, poster
 LIB build                                      # rebuild catalog.json and data.js (local repo only)
 ```
 
-Pass `--remote` to force fetching from GitHub Pages even when a local clone exists, or `--refresh` to bypass the 24h remote catalog cache.
+Pass `--remote` to force fetching from the remote registry even when a local clone exists, or `--refresh` to bypass the 1h remote catalog cache.
 
 ## Using the library when building a video
 
@@ -44,7 +44,7 @@ Pass `--remote` to force fetching from GitHub Pages even when a local clone exis
 
 ## Staying in sync
 
-In local clone mode, `LIB find` quietly checks GitHub at most once every 24 hours without modifying any files. In remote mode, `catalog.json` caches for 24 hours.
+In local clone mode, `LIB find` quietly checks GitHub at most once every 24 hours without modifying any files. In remote mode, `catalog.json` caches for 1 hour pinned to the commit SHA it came from (so component downloads always match the cached index).
 
 1. **Ask the user first.** Never run `LIB update` automatically without user approval.
 2. **Preview changes first:** Run `LIB update --preview` (read-only) and show the user the incoming changes and the exact diff of `SKILL.md` and `scripts/lib.py` if either changed.
