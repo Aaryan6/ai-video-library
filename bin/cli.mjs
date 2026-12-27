@@ -17,6 +17,7 @@ import posix from "node:path/posix";
 
 const BASE_URLS = [
   process.env.AI_VIDEO_LIBRARY_URL?.replace(/\/?$/, "/") || null,
+  "https://video.byap.dev/",
   "https://aaryan6.github.io/ai-video-library/",
   "https://raw.githubusercontent.com/Aaryan6/ai-video-library/main/",
 ].filter(Boolean);

@@ -37,7 +37,8 @@ npx github:Aaryan6/ai-video-library add cap-amber-skewed-glow ./my-video
 
 ## Browse online or locally
 
-- **Live showcase:** https://aaryan6.github.io/ai-video-library/
+- **Live showcase:** https://video.byap.dev/
+- **Setup & usage guide:** https://video.byap.dev/#sec=guide
 - **Locally:** double-click [`index.html`](index.html) in any browser — no build step or server required. Hover any card to preview its live animation, or click to inspect its palette, fonts, motion details, and file path.
 
 ## What's inside
@@ -87,7 +88,7 @@ Every component exposes a single paused GSAP timeline on `window.__timelines[id]
 
 ## Skills that make videos
 
-These are agent skills that make a whole video, or a part of one. They live in [Aaryan6/skills](https://github.com/Aaryan6/skills), so you can install one without cloning this library. The [Skills page](https://aaryan6.github.io/ai-video-library/#sec=skills) has a ready install prompt for each.
+These are agent skills that make a whole video, or a part of one. They live in [Aaryan6/skills](https://github.com/Aaryan6/skills), so you can install one without cloning this library. The [Skills page](https://video.byap.dev/#sec=skills) has a ready install prompt for each.
 
 | Skill | What it makes |
 |---|---|
