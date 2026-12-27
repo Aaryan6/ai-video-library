@@ -217,6 +217,14 @@ def build_themes() -> list[dict]:
         spec_p = tdir / "THEME.md"
         spec_rel = rel(spec_p) if spec_p.is_file() else None
         spec_text = spec_p.read_text(encoding="utf-8", errors="ignore").strip() if spec_p.is_file() else ""
+        theme_files = []
+        for f in sorted(tdir.iterdir()):
+            if f.is_file() and f.name not in ("preview.html", "meta.json"):
+                theme_files.append(rel(f))
+            elif f.is_dir() and f.name == "assets":
+                for af in sorted(f.rglob("*")):
+                    if af.is_file():
+                        theme_files.append(rel(af))
         items.append({
             "id": m["id"],
             "section": "themes",
@@ -229,6 +237,7 @@ def build_themes() -> list[dict]:
             "spec": spec_rel,
             "specText": spec_text,
             "css": css_rel,
+            "files": theme_files,
             "live": {"page": rel_url(preview_rel), "a": 0, "b": 0, "via": "theme"} if preview_rel else None,
             "previews": [rel_url(p) for p in prevs],
             "how": m.get("how", ""),

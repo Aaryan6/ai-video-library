@@ -4,19 +4,41 @@ Open collection of **live HTML, CSS, and GSAP building blocks**, **original code
 
 Zero MP4 files. Every component runs live in the browser at 1080×1920 with a single paused GSAP timeline (`window.__timelines[id]`) and an editable `CONFIG` object at the top of the file.
 
-## One-click AI agent setup (Claude Code, ChatGPT / Codex, Antigravity)
+## One-command install (no full git clone needed)
 
-Paste this into your AI coding agent and it will clone the repo and install the skill automatically:
+Install the agent skill directly via [`skills.sh`](https://skills.sh) — works with Claude Code, Codex, Cursor, Windsurf, OpenCode, Antigravity, and 30+ agents without cloning the full repo:
 
-> Set up AI Video Library so you can use its 490 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos:
-> 1. Clone https://github.com/Aaryan6/ai-video-library to `~/ai-video-library`.
-> 2. Copy `skill/` into your agent's skills folder (`~/.claude/skills/ai-video-library/`, `~/.codex/skills/ai-video-library/`, or `~/.gemini/config/skills/ai-video-library/`).
-> 3. Write the cloned repo's absolute path into `library-path.txt` inside the installed skill folder.
-> 4. Run `python <installed-skill>/scripts/lib.py check` to verify, then read `SKILL.md`.
+```bash
+npx skills add Aaryan6/skills --skill ai-video-library
+```
+
+Or pull a single component (plus only the fonts, CSS, and assets it needs) straight into your project with the zero-clone CLI:
+
+```bash
+npx github:Aaryan6/ai-video-library find pill --in captions
+npx github:Aaryan6/ai-video-library add cap-amber-skewed-glow ./my-video
+```
+
+### Or paste a setup prompt into your AI coding agent
+
+> Set up AI Video Library so you can use its 490 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos (zero-clone mode):
+> 1. Fastest: run `npx skills add Aaryan6/skills --skill ai-video-library` (auto-installs the skill in ~2 seconds without cloning the media repo).
+> 2. Or copy `skill/` from https://github.com/Aaryan6/ai-video-library into your agent's skills folder:
+>    - Claude Code: `~/.claude/skills/ai-video-library/`
+>    - Codex / ChatGPT CLI: `~/.codex/skills/ai-video-library/`
+>    - Cursor: `~/.cursor/skills/ai-video-library/`
+>    - Windsurf: `~/.codeium/windsurf/skills/ai-video-library/`
+>    - OpenCode: `~/.config/opencode/skills/ai-video-library/`
+>    - Antigravity: `~/.gemini/config/skills/ai-video-library/`
+>    - Claude Desktop: zip `skill/` and upload it in Settings -> Capabilities -> Skills
+> 3. Run `python <installed-skill>/scripts/lib.py find pill --in captions` to verify remote mode works, then read `SKILL.md` and `DESIGN-TIPS.md`.
+
+*(Cloning the full repo to `~/ai-video-library` is optional — only needed for offline browsing or contributing new items.)*
 
 ## Browse online or locally
 
-- **Live showcase:** https://aaryan6.github.io/ai-video-library/
+- **Live showcase:** https://video.byap.dev/
+- **Setup & usage guide:** https://video.byap.dev/#sec=guide
 - **Locally:** double-click [`index.html`](index.html) in any browser — no build step or server required. Hover any card to preview its live animation, or click to inspect its palette, fonts, motion details, and file path.
 
 ## What's inside
@@ -35,25 +57,38 @@ Paste this into your AI coding agent and it will clone the repo and install the 
 
 All presenters shown in previews are **generated fictional stand-ins** — replace their image paths with your own footage or cutout plates.
 
-## Use with AI agents (Claude Code, Codex, Cursor, Antigravity)
+## Use with AI agents (Claude Code, Codex, Cursor, Windsurf, OpenCode, Antigravity)
 
-This repo includes a portable agent skill in [`skill/`](skill/SKILL.md) with a zero-dependency Python CLI ([`skill/scripts/lib.py`](skill/scripts/lib.py)).
+This repo includes a portable agent skill in [`skill/`](skill/SKILL.md) with a zero-dependency Python CLI ([`skill/scripts/lib.py`](skill/scripts/lib.py)) and a zero-dependency Node CLI ([`bin/cli.mjs`](bin/cli.mjs)). Both work **without cloning the full repository** (fetching `catalog.json` over HTTP and downloading only the files each component references), and `lib.py` automatically uses a local clone if one exists.
 
-1. Clone this repo, then copy `skill/` into your agent's skills directory (for example `~/.claude/skills/ai-video-library/` or `~/.gemini/config/skills/ai-video-library/`) and set `AI_VIDEO_LIBRARY=/path/to/ai-video-library` — or run the CLI directly from inside the repo:
-   ```bash
-   python skill/scripts/lib.py find --in captions
-   python skill/scripts/lib.py find --in animations --type transition --where full
-   python skill/scripts/lib.py find whoosh --in sfx
-   python skill/scripts/lib.py use cap-amber-skewed-glow ./my-video-project
-   python skill/scripts/lib.py update --preview
-   python skill/scripts/lib.py update
-   ```
-2. `lib.py use` automatically copies the component HTML plus every font, stylesheet, script, and image it references into your project (and strips the preview-only `embed.js` player).
-3. **Staying up to date:** `lib.py find` checks GitHub at most once every 24 hours and notifies you when new items are available without changing anything automatically. Run `python skill/scripts/lib.py update --preview` to inspect incoming commits and any diff to `SKILL.md` or `lib.py`, then `update` to pull library assets (it leaves your installed skill untouched unless you explicitly pass `--refresh-skill`).
+```bash
+# Search and install on demand (Python skill CLI — works locally or zero-clone)
+python skill/scripts/lib.py find --in captions
+python skill/scripts/lib.py find --in animations --type transition --where full
+python skill/scripts/lib.py find whoosh --in sfx
+python skill/scripts/lib.py use cap-amber-skewed-glow ./my-video-project
+python skill/scripts/lib.py update --preview
+python skill/scripts/lib.py update
+
+# Or with Node (no clone required)
+npx github:Aaryan6/ai-video-library find pill --in captions
+npx github:Aaryan6/ai-video-library add cap-amber-skewed-glow ./my-video-project
+```
+
+1. `lib.py use` (and `cli.mjs add`) automatically copies or downloads only the component HTML plus every font, stylesheet, script, and image it references into your project (and strips the preview-only `embed.js` player).
+2. **Staying up to date:** In local clone mode, `lib.py find` checks GitHub at most once every 24 hours without changing anything automatically. In remote mode, `catalog.json` caches for 24 hours. Run `python skill/scripts/lib.py update --preview` to inspect incoming updates and any diff to `SKILL.md` or `lib.py`, then `update` to refresh assets/cache (it leaves your installed skill untouched unless you explicitly pass `--refresh-skill`).
+
+## Render your first MP4 in 2 minutes
+
+Every component exposes a single paused GSAP timeline on `window.__timelines[id]` and a `CONFIG` object at the top. See [`starters/README.md`](starters/README.md) for three minimal copy-paste recipes:
+
+- **HyperFrames** — native single-command render (`npx hyperframes render caption.html -o out.mp4`)
+- **Remotion** — drop-in [`starters/remotion/LibraryComponent.tsx`](starters/remotion/LibraryComponent.tsx) wrapper that seeks `window.__timelines[id]` per frame
+- **Playwright + FFmpeg** — standalone [`starters/playwright-ffmpeg/render.py`](starters/playwright-ffmpeg/render.py) script (supports `--audio` and `--transparent` overlays for CapCut, Premiere, and DaVinci)
 
 ## Skills that make videos
 
-These are agent skills that make a whole video, or a part of one. They live in [Aaryan6/skills](https://github.com/Aaryan6/skills), so you can install one without cloning this library. The [Skills page](https://aaryan6.github.io/ai-video-library/#sec=skills) has a ready install prompt for each.
+These are agent skills that make a whole video, or a part of one. They live in [Aaryan6/skills](https://github.com/Aaryan6/skills), so you can install one without cloning this library. The [Skills page](https://video.byap.dev/#sec=skills) has a ready install prompt for each.
 
 | Skill | What it makes |
 |---|---|
