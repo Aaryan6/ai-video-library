@@ -5,7 +5,7 @@
  * plus its referenced fonts, CSS, JS, and images into your project.
  *
  * Usage:
- *   ai-video-library find [words...] [--in section] [--type type] [--where speaker|full] [--max 20]
+ *   ai-video-library find [words...] [--in section] [--type type] [--where speaker|full] [--aspect 9:16|16:9] [--max 20]
  *   ai-video-library show <id>
  *   ai-video-library add <id> [project-dir]      (alias: use)
  *   ai-video-library list [section]
@@ -41,7 +41,7 @@ function usage() {
   console.log(`AI Video Library — zero-clone CLI
 
 Usage:
-  ai-video-library find [words...] [--in captions|animations|themes|backgrounds|assets|sfx|music] [--type <type>] [--where speaker|full] [--max 20]
+  ai-video-library find [words...] [--in captions|animations|themes|backgrounds|assets|sfx|music|starters] [--type <type>] [--where speaker|full] [--aspect 9:16|16:9] [--max 20]
   ai-video-library show <id>
   ai-video-library add <id> [project-dir]
   ai-video-library list [section]
@@ -175,6 +175,7 @@ function parseArgs(argv) {
     if (a === "--in") flags.section = argv[++i];
     else if (a === "--type") flags.type = argv[++i];
     else if (a === "--where") flags.where = argv[++i];
+    else if (a === "--aspect") flags.aspect = argv[++i];
     else if (a === "--max") flags.max = Number(argv[++i]) || 20;
     else if (a === "--refresh") flags.refresh = true;
     else if (a === "--help" || a === "-h") flags.help = true;
@@ -199,6 +200,7 @@ function cmdFind(cat, words, flags) {
     const tval = i.section === "captions" ? i.style : i.type;
     if (flags.type && tval !== flags.type) continue;
     if (flags.where && i.where !== flags.where) continue;
+    if (flags.aspect && !String(i.aspect || "").startsWith(flags.aspect)) continue;
     const title = (i.title || "").toLowerCase();
     const hay = (
       Object.entries(i)
@@ -222,7 +224,7 @@ function cmdFind(cat, words, flags) {
     const note = i.motion || i.bestFor || i.desc || i.prompt || "";
     const dur = typeof i.dur === "number" ? `${i.dur.toFixed(1)}s ` : "";
     const tval = i.section === "captions" ? i.style : i.type || i.category;
-    const meta = [tval, i.where].filter(Boolean).join(", ");
+    const meta = [tval, i.where, i.aspect === "16:9" ? "16:9" : null].filter(Boolean).join(", ");
     console.log(`${i.id}\n    ${i.section} | ${dur}${i.title} | ${meta ? meta + " | " : ""}${itemPath(i)}`);
     if (note) console.log(`    ${note.slice(0, 150)}`);
   }
@@ -342,7 +344,7 @@ async function cmdAdd(it, projectDir) {
     return;
   }
 
-  if (["captions", "animations", "backgrounds"].includes(sec)) {
+  if (["captions", "animations", "backgrounds", "starters"].includes(sec)) {
     const rel = it.path || it.live?.page;
     const slug = it.slug || posix.basename(posix.dirname(rel));
     const dir = path.join(proj, sec, slug);

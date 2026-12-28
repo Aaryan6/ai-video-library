@@ -5,7 +5,7 @@
                 &loop=0                   stop at the end instead of looping
    Parent page control: postMessage({hfp:"play"|"pause"|"mute"|"unmute"|"seek"|"rate"|"loop"|"cutout"|"source", t, v})
      cutout v=true hides the stand-in footage and full-frame fills, so the page behind the iframe shows through
-   Tells the parent: {hfp:"ready", duration, a, b, tweens:[[start, length], ...]}, {hfp:"time", t}, {hfp:"state", playing, t},
+   Tells the parent: {hfp:"ready", duration, a, b, width, height, tweens:[[start, length], ...]}, {hfp:"time", t}, {hfp:"state", playing, t},
      {hfp:"key", key} for keys pressed in the frame, and {hfp:"source", text} */
 (() => {
   /* Skip Cloudflare Web Analytics inside embedded preview iframes so auto-playing/hovered pieces don't inflate page views. */
@@ -151,7 +151,7 @@
       t = A; tl.seek(0.001, false); tl.seek(t, false); lastSeek = t;
       window.hfp = { play, pause, seek, setMuted, get t() { return t; }, get duration() { return dur; } };
       document.documentElement.dataset.hfpReady = "1";
-      post({ hfp: "ready", duration: dur, a: A, b: B, tweens: listTweens() });
+      post({ hfp: "ready", duration: dur, a: A, b: B, width: W, height: H, tweens: listTweens() });
       if (q.play !== "0") play();
       requestAnimationFrame(loop);
       return;

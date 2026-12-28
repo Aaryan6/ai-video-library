@@ -1,11 +1,12 @@
 """AI Video Library CLI helper (works locally or zero-clone over HTTP).
 
-  find  <words...> [--in captions|animations|themes|backgrounds|assets|sfx|music] [--type <type>] [--where speaker|full] [--max 20]
+  find  <words...> [--in captions|animations|themes|backgrounds|assets|sfx|music|starters] [--type <type>] [--where speaker|full] [--aspect 9:16|16:9] [--max 20]
   show  <id>                                 show all metadata and paths for one item
   use   <id> [project folder]                copy/download item + required fonts, styles, and images into a project (alias: add)
   update [--preview | --refresh-skill]       pull library updates or refresh remote cache; --preview shows diff, --refresh-skill updates installed skill
   check                                      check local repo for videos, absolute paths, missing files/posters, stale index
-  poster <captions/<slug> | animations/components/<pack> | backgrounds/<slug>> [--force]
+  poster <captions/<slug> | animations/components/<pack> | backgrounds/<slug> | starters/<slug>> [--force]
+                                             9:16 pieces are shot at 540x960, 16:9 pieces at 1920x1080
   build                                      rebuild catalog.json and data.js (local repo only)
 """
 from __future__ import annotations
@@ -209,6 +210,8 @@ def cmd_find(a: argparse.Namespace) -> None:
             continue
         if a.where and i.get("where") != a.where:
             continue
+        if a.aspect and not str(i.get("aspect") or "").startswith(a.aspect):
+            continue
         title = i["title"].lower()
         hay = (
             " ".join(str(v) for k, v in i.items() if k not in ("wave", "url", "live", "specText", "files"))
@@ -225,7 +228,7 @@ def cmd_find(a: argparse.Namespace) -> None:
         note = i.get("motion") or i.get("bestFor") or i.get("desc") or i.get("prompt") or ""
         dur = f'{i["dur"]:.1f}s ' if isinstance(i.get("dur"), (int, float)) else ""
         tval = i.get("style") if i["section"] == "captions" else i.get("type") or i.get("category")
-        meta = ", ".join(x for x in (tval, i.get("where")) if x)
+        meta = ", ".join(x for x in (tval, i.get("where"), "16:9" if i.get("aspect") == "16:9" else None) if x)
         meta_s = f"{meta} | " if meta else ""
         print(f'{i["id"]}\n    {i["section"]} | {dur}{i["title"]} | {meta_s}{item_path(i)}')
         if note:
@@ -665,7 +668,7 @@ def cmd_use(i: dict, project: str) -> None:
         name = re.sub(r"[^a-z0-9]+", "-", (i.get("slug") or i["title"]).lower()).strip("-") + src.suffix.lower()
         to = d / name
         shutil.copy2(src, to)
-    elif s in ("captions", "animations", "backgrounds"):
+    elif s in ("captions", "animations", "backgrounds", "starters"):
         src = L / (i.get("path") or i["live"]["page"])
         d = p / s / (i.get("slug") or src.parent.name)
         bundle_local(src, d, {})
@@ -710,7 +713,7 @@ def _cmd_use_remote(i: dict, p: pathlib.Path) -> None:
         to = d / name
         to.write_bytes(_fetch_bytes(rel))
         print("downloaded to", to.as_posix())
-    elif s in ("captions", "animations", "backgrounds"):
+    elif s in ("captions", "animations", "backgrounds", "starters"):
         src_rel = i.get("path") or i["live"]["page"]
         d = p / s / (i.get("slug") or posixpath.basename(posixpath.dirname(src_rel)))
         to, n = bundle_remote(src_rel, d)
@@ -790,7 +793,7 @@ def cmd_check() -> None:
         seen.add(i["id"])
         if item_path(i) and not (repo / item_path(i)).exists():
             bad.append(f"{n}: file missing {item_path(i)}")
-        if i["section"] in ("captions", "animations", "backgrounds", "assets") and not i.get("poster"):
+        if i["section"] in ("captions", "animations", "backgrounds", "assets", "starters") and not i.get("poster"):
             bad.append(f"{n}: missing poster")
         if i["section"] == "themes" and not i.get("previews"):
             bad.append(f"{n}: missing preview images")
@@ -801,6 +804,16 @@ def cmd_check() -> None:
 
     print(f'{len(items)} items: ' + ", ".join(f"{len(v)} {k}" for k, v in c["sections"].items()) + f' | built {c["built"]}')
     print("\n".join("! " + b for b in bad[:50]) if bad else "no problems found")
+
+
+def poster_size(html: pathlib.Path) -> dict:
+    """Upright pieces are shot at half size, wide ones at full size (they fill the page on a desktop screen)."""
+    tag = re.search(r"<[^>]*\bdata-composition-id\b[^>]*>", html.read_text(encoding="utf-8", errors="ignore"))
+    size = {k: re.search(rf'\bdata-{k}=["\']?(\d+)', tag[0]) if tag else None for k in ("width", "height")}
+    w = int(size["width"][1]) if size["width"] else 1080
+    h = int(size["height"][1]) if size["height"] else 1920
+    k = 1 if w > h else 540 / w
+    return {"width": round(w * k), "height": round(h * k)}
 
 
 def cmd_poster(folder: str, force: bool) -> None:
@@ -823,10 +836,13 @@ def cmd_poster(folder: str, force: bool) -> None:
         for q in sorted(P.glob("*/meta.json")):
             m = json.loads(q.read_text(encoding="utf-8"))
             jobs.append((q.parent / m.get("file", "caption.html"), q.parent / m.get("poster", "poster.jpg"), m.get("posterAt", m.get("duration", 3.2) / 2)))
+    elif (P / "index.html").exists() and (P / "meta.json").exists():
+        m = json.loads((P / "meta.json").read_text(encoding="utf-8"))
+        jobs.append((P / m.get("file", "index.html"), P / m.get("poster", "poster.jpg"), m.get("posterAt", m.get("duration", 3) / 2)))
     elif (P / "bg.html").exists():
         jobs.append((P / "bg.html", P / "poster.jpg", None))
     else:
-        sys.exit("No manifest.json, caption.html, or bg.html found in " + str(P))
+        sys.exit("No manifest.json, caption.html, index.html, or bg.html found in " + str(P))
 
     with sync_playwright() as pw:
         b = pw.chromium.launch(channel="chrome", args=["--allow-file-access-from-files"])
@@ -836,6 +852,7 @@ def cmd_poster(folder: str, force: bool) -> None:
         for h, o, t in jobs:
             if o.exists() and not force:
                 continue
+            g.set_viewport_size(poster_size(h))
             g.goto(h.as_uri() + "#play=0", wait_until="load")
             if t is not None:
                 g.wait_for_function("document.documentElement.dataset.hfpReady === '1'", timeout=15000)
@@ -844,7 +861,7 @@ def cmd_poster(folder: str, force: bool) -> None:
             g.wait_for_timeout(300)
             o.parent.mkdir(exist_ok=True)
             im = Image.open(io.BytesIO(g.screenshot(type="png"))).convert("RGB")
-            im.save(o, quality=78, optimize=True, progressive=True)
+            im.save(o, quality=84 if im.width > im.height else 78, optimize=True, progressive=True)
             print("poster", o.relative_to(repo).as_posix() if repo in o.parents else o)
         b.close()
 
@@ -857,6 +874,7 @@ def main() -> None:
     p.add_argument("--in", dest="section")
     p.add_argument("--type")
     p.add_argument("--where", choices=["speaker", "full"])
+    p.add_argument("--aspect", choices=["9:16", "16:9"])
     p.add_argument("--max", type=int, default=20)
     p.add_argument("--force", action="store_true")
     p.add_argument("--preview", action="store_true")
