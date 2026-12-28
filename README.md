@@ -23,7 +23,7 @@ npx github:Aaryan6/ai-video-library add cap-amber-skewed-glow ./my-video
 
 ### Or paste a setup prompt into your AI coding agent
 
-> Set up AI Video Library so you can use its 528 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos (zero-clone mode):
+> Set up AI Video Library so you can use its 531 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos (zero-clone mode):
 > 1. Fastest: run `npx skills add Aaryan6/skills --skill ai-video-library` (auto-installs the skill in ~2 seconds without cloning the media repo).
 > 2. Or copy `skill/` from https://github.com/Aaryan6/ai-video-library into your agent's skills folder:
 >    - Claude Code: `~/.claude/skills/ai-video-library/`
@@ -49,7 +49,7 @@ npx github:Aaryan6/ai-video-library add cap-amber-skewed-glow ./my-video
 |---|---:|---|
 | **Captions** | 31 | `captions/<slug>/` |
 | **Animations** | 267 | `animations/components/<pack>/` (235 upright 9:16, 32 wide 16:9) |
-| **Themes** | 29 | `themes/styles/<slug>/` |
+| **Themes** | 32 | `themes/styles/<slug>/` (29 ready to use, 3 coming soon: film and stills only, code not included) |
 | **Backgrounds** | 10 | `backgrounds/<slug>/` |
 | **Assets** | 100 | `assets/<pack>/` (collage cutouts, cartoon people, 84 round photos for match cuts) |
 | **Sound effects** | 43 | `sfx/synth/` (+ `make_sfx.py` generator) |
@@ -172,4 +172,4 @@ This regenerates `catalog.json` and `data.js` in under a second.
 
 ## License
 
-Released under the [MIT License](LICENSE). The MIT License covers the original code, HTML/CSS/GSAP templates, themes, captions, CLI, synthesized SFX, and AI-generated assets in this repository. Bundled third-party files (such as GSAP in `assets/vendor/`, fonts in `assets/fonts/` and theme `template/` folders, and brand icons in `assets/icons/`) remain under their respective licenses. The photos in `assets/round-photos/` are CC0, public domain, or NASA images; the source, license, and credit line for each one are in that folder's `manifest.json`.
+Released under the [MIT License](LICENSE). The MIT License covers the original code, HTML/CSS/GSAP templates, themes, captions, CLI, synthesized SFX, and AI-generated assets in this repository. The coming-soon themes (Living Atlas, Bright Science, Screenlife) are shown as films and stills only and are not covered by the MIT License. Bundled third-party files (such as GSAP in `assets/vendor/`, fonts in `assets/fonts/` and theme `template/` folders, and brand icons in `assets/icons/`) remain under their respective licenses. The photos in `assets/round-photos/` are CC0, public domain, or NASA images; the source, license, and credit line for each one are in that folder's `manifest.json`.

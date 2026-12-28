@@ -130,8 +130,13 @@ select option{background:#1a1a1a}
 .grid+.grid{margin-top:32px}
 .ar{position:absolute;z-index:3;right:9px;top:9px;padding:0 7px;border-radius:4px;background:rgba(16,16,16,.78);color:var(--paper);font-size:12px;line-height:21px;pointer-events:none}
 .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.shot iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none}
-.shot iframe.ready{opacity:1}
+.shot iframe,.shot video{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none}
+.shot video{object-fit:cover}
+.shot iframe.ready,.shot video.ready{opacity:1}
+.pro{position:absolute;z-index:3;left:9px;top:9px;padding:0 8px;border-radius:4px;background:var(--paper);color:#161616;font-size:12px;font-weight:600;line-height:21px;pointer-events:none}
+.ptitle .pro{position:static;display:inline-block;vertical-align:middle;margin-left:10px;letter-spacing:0}
+.live video{width:100%;height:100%;display:block;background:#000}
+.inc{margin:0;padding-left:18px;display:grid;gap:7px;color:var(--ash)}
 .shot .run{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--wax);transform:scaleX(var(--p,0));transform-origin:0 0;opacity:0;z-index:2}
 .card.live-on .run{opacity:1}
 .card.asset .shot{aspect-ratio:1;background:none;overflow:visible}
@@ -144,6 +149,7 @@ select option{background:#1a1a1a}
 .card .t::after{content:"";position:absolute;inset:0;border-radius:4px}
 .card .t:focus-visible{outline:0}.card .t:focus-visible::after{outline:2px solid var(--paper);outline-offset:4px}
 .card .m{color:var(--smoke);font-size:13px;margin-top:3px;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}
+.film{color:var(--paper);border:1px solid var(--line2);border-radius:4px;padding:0 7px;font-size:12px;line-height:20px}
 .small .card .m{display:none}.small .card .t{font-size:13px}
 .sw{display:inline-flex}.sw i{width:16px;height:12px}.sw i:first-child{border-radius:2px 0 0 2px}.sw i:last-child{border-radius:0 2px 2px 0}
 .fbtn{position:absolute;z-index:3;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(16,16,16,.78);color:var(--paper);opacity:0;transition:opacity .12s}
@@ -391,6 +397,12 @@ select option{background:#1a1a1a}
 .pbody>*{flex-shrink:0}
 .ptitle{font:700 34px/1.04 var(--display);text-wrap:balance;overflow-wrap:anywhere}
 .pbody .lead{color:var(--ash);text-wrap:pretty}
+.filmshot{position:relative;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:var(--well)}.filmshot img{width:100%;height:100%;object-fit:cover;display:block}
+.filmshot span{position:absolute;left:10px;bottom:10px;display:flex;align-items:center;gap:7px;padding:0 13px 0 10px;border-radius:99px;background:rgba(16,16,16,.86);color:var(--paper);font-size:13.5px;font-weight:600;line-height:34px}.filmshot svg{width:15px;height:15px}
+.filmshot:hover{outline:2px solid var(--paper);outline-offset:1px}.filmbox p{margin:0;color:var(--ash)}.filmbox p b{color:var(--paper)}.filmbox .btn{min-height:46px}
+.ask{display:grid;gap:14px;position:relative}.ask input,.ask textarea{display:block;width:100%;font-size:16px;background:var(--well);border:1px solid var(--line);border-radius:8px;padding:9px 12px}.ask textarea{resize:vertical}
+.ask input:hover,.ask textarea:hover{border-color:var(--line2)}.ask .btn{min-height:46px}.ask .btn:disabled{opacity:.6}.ask .trap{position:absolute;left:-9999px;width:1px}
+.ask-note{margin:0;font-size:13.5px;color:var(--smoke)}.ask-note.bad{color:var(--wax)}.ask-done{margin:0;color:var(--ash);outline:0}.ask-done b{color:var(--paper)}
 .acts2{display:flex;flex-wrap:wrap;gap:8px}
 .acts2 .btn{padding:0 clamp(10px,3vw,18px);min-height:46px;flex:1 0 auto}.acts2 .go{flex-grow:99}
 .sect{display:flex;flex-direction:column;gap:12px}
@@ -602,9 +614,10 @@ function setupPrompt(agent){
     : "`~/.claude/skills/ai-video-library/` (Claude Code), `~/.codex/skills/ai-video-library/` (Codex), `~/.cursor/skills/ai-video-library/` (Cursor), `~/.codeium/windsurf/skills/ai-video-library/` (Windsurf), `~/.config/opencode/skills/ai-video-library/` (OpenCode), or `~/.gemini/config/skills/ai-video-library/` (Antigravity)";
   return `Set up AI Video Library so you can use its ${total} captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos (zero-clone mode — no 180 MB git clone required):\n\n1. Fastest: run \`${SKILLS_CMD}\` (auto-installs the skill for Claude Code, Codex, Cursor, Windsurf, OpenCode, and Antigravity).\n2. Or manually copy \`skill/\` from ${REPO_URL} into ${folder}.\n3. Verify it works in remote mode with \`python <installed-skill>/scripts/lib.py find pill --in captions\` (downloads only the items you use on demand).\n4. Read \`SKILL.md\` and \`DESIGN-TIPS.md\`, then tell me when you're ready.`;
 }
-const SECS = [["captions","Captions"],["animations","Animations"],["themes","Themes"],["starters","Full videos"],["backgrounds","Backgrounds"],["assets","Assets"],["sfx","Sound effects"],["music","Music"],["skills","Skills"]];
-const ONE = {captions:"caption style", animations:"animation", themes:"theme", starters:"full video", backgrounds:"background", assets:"asset", sfx:"sound effect", music:"music track", skills:"skill"};
-const secName = s => SECS.find(x => x[0] === s)[1];
+const SECS = [["captions","Captions"],["animations","Animations"],["themes","Themes"],["backgrounds","Backgrounds"],["assets","Assets"],["sfx","Sound effects"],["music","Music"],["skills","Skills"]];
+const ONE = {captions:"caption style", animations:"animation", themes:"theme", starters:"full film", backgrounds:"background", assets:"asset", sfx:"sound effect", music:"music track", skills:"skill"};
+/* full films have no tab of their own: each one is shown on its theme */
+const secName = s => s === "starters" ? "Full film" : SECS.find(x => x[0] === s)[1];
 const TYPES = L.types || [], TYPE = Object.fromEntries(TYPES.map(t => [t.id, t]));
 const CAPSTYLES = L.captionStyles || [], CAPSTYLE = Object.fromEntries(CAPSTYLES.map(t => [t.id, t]));
 const SKTYPES = L.skillTypes || [], SKTYPE = Object.fromEntries(SKTYPES.map(t => [t.id, t]));
@@ -629,7 +642,7 @@ const S = {...NAV}, P = Object.assign({group:"job", sort:"name", size:236}, stor
 let soundOn = false, panel = null, shown = [], cur = "", guideTab = "hyperframes", drawn = "", homeJob = "object";
 const tlState = {playing:true, dur:0, a:0, b:0, t:0, tweens:[]};
 const codeCache = {};
-const readHash = () => { Object.assign(S, NAV, Object.fromEntries([...new URLSearchParams(location.hash.slice(1))].filter(([k]) => k in NAV))); if (S.sec !== "home" && S.sec !== "guide" && !SECS.some(x => x[0] === S.sec)) S.sec = "home"; };
+const readHash = () => { Object.assign(S, NAV, Object.fromEntries([...new URLSearchParams(location.hash.slice(1))].filter(([k]) => k in NAV))); if (S.sec === "starters") Object.assign(S, {sec:"themes", aspect:"16:9"}); /* old links */ if (S.sec !== "home" && S.sec !== "guide" && !SECS.some(x => x[0] === S.sec)) S.sec = "home"; };
 const hash = () => "#" + new URLSearchParams(Object.entries(S).filter(([k, x]) => x !== NAV[k]));
 const viewKey = () => JSON.stringify({...S, item:""});
 function syncUrl(push){ const h = hash(), clean = h === "#" ? "" : h; if ((location.hash || "") === clean) return; history[push ? "pushState" : "replaceState"](null, "", clean || location.pathname + location.search); }
@@ -649,8 +662,8 @@ const pref = (k, x) => { P[k] = x; store.set("avl-view2", P); };
 /* ---------- finding ---------- */
 function hay(it){
   if (it._hay) return it._hay;
-  const t = typeOf(it);
-  return it._hay = [it.title, it.slug, it.category, it.pack, it.from, it.bestFor, it.desc, it.motion, it.prompt, it.author, isWide(it) ? "16:9 wide widescreen landscape" : it.width ? "9:16 upright vertical" : "", it.section === "skills" ? `skill ${it.needs} ${it.types.map(t => SKTYPE[t].label).join(" ")}` : "", (it.fonts||[]).join(" "), (it.tags||[]).join(" "), t && t.label + " " + t.search].join(" ").toLowerCase();
+  const t = typeOf(it), film = it.section === "themes" && filmOf(it);
+  return it._hay = [film || it.pro ? "full film video" : "", film ? `${film.title} ${film.desc} ${film.tags.join(" ")}` : "", it.title, it.slug, it.category, it.pack, it.from, it.bestFor, it.desc, it.motion, it.prompt, it.author, isWide(it) ? "16:9 wide widescreen landscape" : it.width ? "9:16 upright vertical" : "", it.section === "skills" ? `skill ${it.needs} ${it.types.map(t => SKTYPE[t].label).join(" ")}` : "", (it.fonts||[]).join(" "), (it.tags||[]).join(" "), t && t.label + " " + t.search].join(" ").toLowerCase();
 }
 const qOk = it => !S.q || S.q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay(it).includes(w));
 const base = sec => (sec === "skills" ? SKILLS : L.sections[sec] || []).filter(qOk);
@@ -660,7 +673,7 @@ function sorted(a, how = P.sort){
 }
 function pool(sec, skip){
   return base(sec).filter(it => {
-    if (S.aspect && (sec === "captions" || sec === "animations") && it.aspect !== S.aspect) return false;
+    if (S.aspect && (sec === "captions" || sec === "animations" || sec === "themes") && it.aspect !== S.aspect) return false;
     if (sec === "captions" && ((skip !== "type" && S.type && it.style !== S.type) || (skip !== "where" && S.where && it.where !== S.where) || (skip !== "theme" && S.theme && it.from !== S.theme))) return false;
     if (sec === "animations" && ((skip !== "type" && S.type && it.type !== S.type) || (skip !== "where" && S.where && it.where !== S.where) || (skip !== "theme" && S.theme && it.from !== S.theme))) return false;
     if (sec === "skills" && skip !== "type" && S.type && !it.types.includes(S.type)) return false;
@@ -689,9 +702,19 @@ const num = n => n.toLocaleString("en-GB"), plural = (n, w) => `${num(n)} ${w}${
 const len = d => d >= 60 ? `${Math.floor(d/60)}:${String(Math.round(d%60)).padStart(2,"0")}` : `${(+d).toFixed(d < 10 ? 1 : 0)}s`;
 const swatch = p => p?.length ? `<span class="sw">${p.slice(0,6).map(h => `<i style="background:${esc(h)}"></i>`).join("")}</span>` : "";
 const thumb = it => it.poster || it.previews?.[0];
-const liveSrc = it => it.live.b > it.live.a ? `${it.live.page}#a=${it.live.a}&b=${it.live.b}` : it.live.page;
+/* Coming-soon themes (pro in meta.json): a hosted film and stills only. "Get notified" opens this form, which worker.js saves. */
+const accessForm = id => `<form class="ask" data-id="${esc(id)}">
+  <label><span class="lab">Email</span><input name="email" type="email" autocomplete="email" maxlength="200" required></label>
+  <label><span class="lab">Message (optional)</span><textarea name="note" rows="3" maxlength="1000"></textarea></label>
+  <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button class="btn go" type="submit"><span>Notify me</span></button>
+  <p class="ask-note" role="status">You'll get an email when it's ready. Your address is only used for this.</p>
+</form>`;
+const liveSrc = it => it.pro ? it.video.loop : it.live.b > it.live.a ? `${it.live.page}#a=${it.live.a}&b=${it.live.b}` : it.live.page;
 const themeOf = it => it.theme && byId[it.theme];
 const movesOf = th => L.sections.animations.filter(a => a.theme === th.id);
+/* the finished film made in a theme, if there is one */
+const filmOf = th => L.sections.starters.find(x => x.theme === th.id);
 const capsOf = th => L.sections.captions.filter(c => c.theme === th.id);
 function toast(t){ const e = $("#toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("show"), 2600); }
 async function copy(text, said){
@@ -773,11 +796,11 @@ function skillSample(n){
 const isPhoto = it => it.section === "assets" && it.pack === "Round Photos";
 function card(it){
   if (it.section === "skills") return skillCard(it);
-  const p = thumb(it), th = it.section === "themes", hasLive = !!(it.live && !th);
+  const p = thumb(it), th = it.section === "themes", hasLive = !!(it.pro || it.live && !th), film = it.pro ? it : th && filmOf(it);
   const n = th ? movesOf(it).length + capsOf(it).length : 0;
-  const meta = [it.section === "animations" || it.section === "captions" || it.section === "assets" ? `<span>${esc(it.from || it.pack)}</span>` : it.section === "starters" ? `<span>${len(it.dur)}${it.audio ? ", with sound" : ""}</span>` : "", swatch(th || it.section === "backgrounds" ? it.palette : null), n ? `<span>${plural(n, "matching piece")}</span>` : ""].join("");
+  const meta = [film ? `<span class="film">Full film, ${len(film.dur)}</span>` : "", it.section === "animations" || it.section === "captions" || it.section === "assets" ? `<span>${esc(it.from || it.pack)}</span>` : it.section === "starters" ? `<span>${len(it.dur)}${it.audio ? ", with sound" : ""}</span>` : "", swatch(th || it.section === "backgrounds" ? it.palette : null), n ? `<span>${plural(n, "matching piece")}</span>` : ""].join("");
   return `<article class="card ${it.section === "assets" ? (isPhoto(it) ? "photo" : "asset") : th ? "th" : isWide(it) ? "hd" : ""}" data-card="${it.id}" ${hasLive ? `data-live="${esc(liveSrc(it))}"` : ""}>
-    <div class="frame"><div class="shot">${p ? `<img loading="lazy" src="${esc(p)}" alt="">` : it.palette?.length ? `<div class="pal">${it.palette.map(h => `<i style="background:${esc(h)}"></i>`).join("")}</div>` : `<div class="none">No preview</div>`}<span class="run"></span></div>${isWide(it) ? `<span class="ar">16:9</span>` : ""}${hasLive ? `<button class="fbtn play-card" data-act="togglecard" data-id="${it.id}" aria-label="Play preview: ${esc(it.title)}" title="Play / stop live preview">${I.play}</button>` : ""}</div>
+    <div class="frame"><div class="shot">${p ? `<img loading="lazy" src="${esc(p)}" alt="">` : it.palette?.length ? `<div class="pal">${it.palette.map(h => `<i style="background:${esc(h)}"></i>`).join("")}</div>` : `<div class="none">No preview</div>`}<span class="run"></span></div>${it.pro ? `<span class="pro">Coming soon</span>` : ""}${isWide(it) ? `<span class="ar">16:9</span>` : ""}${hasLive ? `<button class="fbtn play-card" data-act="togglecard" data-id="${it.id}" aria-label="Play preview: ${esc(it.title)}" title="Play / stop live preview">${I.play}</button>` : ""}</div>
     <button class="t" data-act="open" data-id="${it.id}">${esc(it.title)}</button>${meta ? `<div class="m">${meta}</div>` : ""}</article>`;
 }
 const group = (name, hint, right = "") => `<div class="group"><h2>${esc(name)}</h2>${hint ? `<p>${esc(hint)}</p>` : ""}${right}</div>`;
@@ -838,13 +861,17 @@ function filters(sec){
     tools.push(menu("theme", "Theme", [["", "Any theme"], ...Object.keys(f).sort().map(k => [k, `${k} (${f[k]})`])], S.theme));
     if (!flat(sec)) tools.push(menu("group", "Group by", [["job","Grouped by job"],["theme","Grouped by theme"],["none","Not grouped"]], P.group));
   }
+  if (sec === "themes"){
+    const n = count(base(sec), it => it.aspect);
+    tools.push(seg("aspect", [["","All"],["9:16",`9:16 upright (${n["9:16"] || 0})`],["16:9",`16:9 wide (${n["16:9"] || 0})`]], "Shape"));
+  }
   if (sec === "backgrounds") tools.push(seg("kind", [["","All"],["static","Still"],["animated","Moving"]], "Motion"));
   if (sec === "sfx" || sec === "music"){
     const k = c("cat", it => it.category);
     top.push(chips("cat", [["", sec === "music" ? "All moods" : "All sounds"], ...Object.entries(k).sort((a,b) => b[1]-a[1]).map(([x, n]) => [x, words(x), n])]));
   }
   tools.push(menu("sort", "Sort", [["name","By name"], ...(sec === "sfx" || sec === "music" ? [["short","Shortest first"],["long","Longest first"]] : [["theme","By theme"],["new","Latest first"]])], P.sort));
-  if (sec !== "themes" && sec !== "starters" && sec !== "sfx" && sec !== "music") tools.push(`<label class="size">Size <input type="range" id="size" min="130" max="380" step="4" value="${P.size}"></label>`);
+  if (sec !== "themes" && sec !== "sfx" && sec !== "music") tools.push(`<label class="size">Size <input type="range" id="size" min="130" max="380" step="4" value="${P.size}"></label>`);
   return `<div class="filters">${top.length ? `<div class="line">${top.join("")}</div>` : ""}<div class="line tools">${tools.join("")}</div></div>`;
 }
 const nothing = () => `<div class="empty"><b>Nothing matches</b>${S.q ? `No results for "${esc(S.q)}" with these filters.` : "These filters leave nothing. Clear them to see everything again."}<br><button class="btn" data-act="clear">Clear filters</button></div>`;
@@ -867,8 +894,7 @@ function section(sec){
   if (sec === "skills") return skillsPage();
   const a = shown = inRows(sorted(pool(sec))), wide = sec === "themes";
   const sub = sec === "sfx" ? ", every one made in code with no outside samples" : sec === "music" ? ", all AI-generated instrumentals" : "";
-  const intro = sec === "starters" ? `<p class="hero-sub">Whole videos, from the first frame to the button: scenes, cuts, music and sound effects in one page. Change the words, colours and pictures in one CONFIG block and render.</p>` : "";
-  let h = `<div class="head"><h1>${secName(sec)}</h1><p>${num(a.length)} ${a.length === 1 && sec === "starters" ? "video" : S.q || S.type || S.where || S.aspect || S.theme || S.kind || S.cat ? "match" : "pieces"}${sub}</p></div>` + intro + filters(sec);
+  let h = `<div class="head"><h1>${secName(sec)}</h1><p>${num(a.length)} ${S.q || S.type || S.where || S.aspect || S.theme || S.kind || S.cat ? "match" : "pieces"}${sub}</p></div>` + filters(sec);
   if (!a.length) return h + nothing();
   if (sec === "sfx" || sec === "music") return h + rows(a);
   if (sec === "captions" && P.group !== "none" && !flat(sec) && !(P.group === "job" && S.type) && !(P.group === "theme" && S.theme)){
@@ -1014,7 +1040,7 @@ function guidePage(){
     <section class="g-sec">
       <h2>Handy shortcuts &amp; tips</h2>
       <ul class="g-tips">
-        <li><b>Start from a whole video</b>Open <b>Full videos</b> for a finished film with its cuts, music and sound effects. Change its one CONFIG block, then render it like any other piece.</li>
+        <li><b>Start from a whole video</b>Open <b>Themes</b> and pick one marked <b>Full film</b>: a finished video with its cuts, music and sound effects. Change its one CONFIG block, then render it like any other piece.</li>
         <li><b>Preview anywhere</b>Hover any card on desktop, or tap its play button on phones and tablets. On the home reel, move the mouse across a piece to scrub it.</li>
         <li><b>Change the backdrop</b>In the visualizer, switch a caption or animation to dark, light, transparent or gradient to see it without the stand-in footage.</li>
         <li><b>Scrub &amp; inspect code</b>Drag along the timeline to scrub, step one frame at a time, or slow it down. Open <b>View code and CONFIG</b> to copy just the editable block.</li>
@@ -1187,12 +1213,18 @@ function marks(){
 let hov = null, hovT, pinnedCard = null;
 function stopCard(c){
   if (!c) return;
-  c.querySelector(".shot iframe")?.remove(); c.classList.remove("playing", "live-on");
+  c.querySelector(".shot iframe,.shot video")?.remove(); c.classList.remove("playing", "live-on");
   const b = c.querySelector(".play-card"); if (b) b.innerHTML = I.play;
   if (pinnedCard === c) pinnedCard = null;
   if (hov === c) hov = null;
 }
 function mountCard(c){
+  if (/\.mp4$/.test(c.dataset.live)){
+    const v = Object.assign(document.createElement("video"), {src:c.dataset.live, muted:true, loop:true, playsInline:true, tabIndex:-1});
+    v.onplaying = () => { v.classList.add("ready"); c.classList.add("live-on"); };
+    v.ontimeupdate = () => c.querySelector(".run").style.setProperty("--p", v.currentTime / (v.duration || 1));
+    c.querySelector(".shot").append(v); v.play().catch(() => {}); return;
+  }
   const f = document.createElement("iframe");
   f.src = c.dataset.live; f.tabIndex = -1; f.title = "";
   if (/backgrounds\//.test(f.src)) f.onload = () => f.classList.add("ready");
@@ -1204,7 +1236,7 @@ function toggleCard(c){
   if (pinnedCard !== c) stopCard(pinnedCard);
   if (hov !== c) stopCard(hov);
   clearTimeout(hovT); pinnedCard = c; c.classList.add("playing"); c.querySelector(".play-card").innerHTML = I.stop;
-  if (!c.querySelector(".shot iframe")) mountCard(c);
+  if (!c.querySelector(".shot iframe,.shot video")) mountCard(c);
 }
 document.addEventListener("mouseover", e => {
   if (isTouch()) return;
@@ -1215,7 +1247,7 @@ document.addEventListener("mouseover", e => {
   if (hov && hov !== pinnedCard) stopCard(hov);
   hov = c;
   if (!c || c === pinnedCard || calm.matches) return;
-  hovT = setTimeout(() => { if (c.isConnected && !c.querySelector(".shot iframe")) mountCard(c); }, 140);
+  hovT = setTimeout(() => { if (c.isConnected && !c.querySelector(".shot iframe,.shot video")) mountCard(c); }, 140);
 });
 function setJob(t){ if (t === homeJob || !$("#jobbody")) return; homeJob = t; $$(".jobrow").forEach(b => b.setAttribute("aria-pressed", b.dataset.type === t)); $("#jobbody").innerHTML = jobBody(); shown = [...shown, ...jobPieces().filter(x => !shown.includes(x))]; }
 
@@ -1324,6 +1356,7 @@ function stageHtml(it){
   const peek = (x, by) => x && x.section === s && x.poster && !isWide(x) ? `<button class="peek" data-act="step" data-by="${by}" aria-label="${by < 0 ? "Previous" : "Next"}: ${esc(x.title)}" title="${esc(x.title)}"><img src="${esc(x.poster)}" alt=""></button>` : `<span class="peek none"></span>`;
   if (isSound(it)) return `<div class="viz" id="viz"><canvas></canvas><input type="range" id="ascrub" min="0" max="1000" value="0" aria-label="Seek in ${esc(it.title)}"></div>
     <div class="deck"><div class="ctrl"><div class="set"><button class="ic" data-act="arestart" aria-label="Restart" title="Restart">${I.restart}</button>${playBtn(it)}<button class="ic" data-act="aloop" aria-pressed="${V.aloop}" aria-label="Loop" title="Loop">${I.loop}</button></div><span class="tm" id="au-time">0.0s / ${len(it.dur)}</span>${rateSeg()}<label class="vol push">${I.vol}<span class="sr">Volume</span><input type="range" id="vol" min="0" max="1" step=".02" value="${V.vol}"></label></div></div>`;
+  if (it.pro) return `<div class="stage hd"><div class="live hd"><video id="film" src="${esc(it.video.film)}" poster="${esc(thumb(it))}" controls controlslist="nodownload" playsinline preload="metadata" aria-label="Sample film of ${esc(it.title)}"></video></div></div>`;
   const hd = isWide(it), side = (x, by) => hd ? "" : peek(x, by);
   if (it.live) return `<div class="stage ${hd ? "hd" : ""}">${side(shown[at - 1], -1)}<div class="live ${hd ? "hd " : ""}${safeZone ? "safe-on" : ""}" data-bd="${bdNow(it)}"><iframe id="live" src="${esc(it.live.page)}${hasTl(it) && calm.matches ? "#play=0" : ""}" title="Live preview of ${esc(it.title)}" allow="autoplay"></iframe>${hd ? SAFE_WIDE : SAFE_SVG}</div>${side(at < 0 ? null : shown[at + 1], 1)}</div>
     <div class="deck">${hasTl(it) ? `<div class="lanes" id="lanes" title="Each bar is one move in the timeline"><canvas></canvas><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Scrub the timeline"></div>` : ""}
@@ -1335,7 +1368,14 @@ function stageHtml(it){
 }
 const copyRow = (text, label, said) => `<div class="path"><span>${esc(text)}</span><button class="ic" data-act="copy" data-text="${esc(text)}"${said ? ` data-said="${said}"` : ""} aria-label="${label}" title="Copy">${I.copy}</button></div>`;
 
+/* a theme's finished film, at the top of its page with its own prompt and command */
+const filmBlock = f => `<div class="sect filmbox"><h3>Full film</h3><button class="filmshot" data-act="open" data-id="${f.id}" aria-label="Watch ${esc(f.title)}"><img src="${esc(f.poster)}" alt=""><span>${I.play}Watch the film</span></button>
+  <p><b>${esc(f.title)}</b>, ${len(f.dur)}${f.audio ? " with sound" : ""}. Every scene and cut in one page, ready to reword and render.</p>
+  <button class="btn" data-act="copyprompt" data-id="${f.id}">${I.copy}<span>Copy film prompt</span></button>${copyRow(`npx github:Aaryan6/ai-video-library add ${f.id}`, "Copy the film's CLI command", "Command copied")}</div>
+  <div class="sect"><h3>Only the theme</h3></div>`;
+
 function itemPanel(it){
+  const film = it.section === "themes" && filmOf(it);
   const s = it.section, snd = isSound(it), th = themeOf(it), at = shown.indexOf(it);
   const hasCode = s === "captions" || s === "animations" || s === "starters" || s === "backgrounds" || (s === "themes" && !!it.css);
   const kv = [];
@@ -1346,14 +1386,14 @@ function itemPanel(it){
   if (s === "assets") kv.push(["Pack", it.pack], ["Best for", it.bestFor]);
   if (s === "sfx") kv.push(["Category", words(it.category)], ["Length", len(it.dur)], ["Peak", it.peak != null ? it.peak + " dB" : ""], ["Source", "Synthesized with Python (sfx/synth/make_sfx.py)"]);
   if (s === "music") kv.push(["Mood", words(it.category)], ["Length", len(it.dur)], ["Peak", it.peak != null ? it.peak + " dB" : ""], ["Source", "AI-generated instrumental"]);
-  if (s === "themes") kv.push(["Best for", it.bestFor], ["Shape", shape(it)], ["Usage", it.how]);
+  if (s === "themes") kv.push(["Best for", it.bestFor], ["Shape", shape(it)], ["Length", it.pro && len(it.dur)], ["Sound", it.pro && "Music and sound effects"], ["Usage", it.how]);
   if (s === "skills") kv.push(["Type", it.types.map(t => SKTYPE[t].label).join(", ")], ["Made by", it.author], ["Licence", it.license], ["Tested", it.tested]);
   kv.push(["Tags", (it.tags || []).join(", ")]);
 
   const mates = s === "captions" ? L.sections.captions.filter(x => x.style === it.style && x.id !== it.id && x.poster)
     : s === "animations" ? L.sections.animations.filter(x => x.from === it.from && x.id !== it.id && x.poster)
     : s === "assets" ? L.sections.assets.filter(x => x.pack === it.pack && x.id !== it.id && x.poster)
-    : s === "themes" ? [...L.sections.starters.filter(x => x.theme === it.id), ...capsOf(it), ...movesOf(it)].filter(x => x.poster)
+    : s === "themes" ? [...capsOf(it), ...movesOf(it)].filter(x => x.poster)
     : s === "starters" && th ? movesOf(th).filter(x => x.poster) : [];
   const alike = s === "skills" ? SKILLS.filter(x => x.id !== it.id && x.types.includes(it.types[0])).slice(0, 6) : [];
   const pal = it.palette?.length ? it.palette : th?.palette, skCmd = s === "skills" ? skillInstallCmd(it) : "", cli = `npx github:Aaryan6/ai-video-library add ${it.id}`;
@@ -1363,10 +1403,12 @@ function itemPanel(it){
   return `<div class="ptop"><span class="where"><b>${secName(s)}</b>${at >= 0 ? `${at + 1} of ${num(shown.length)}` : ""}</span><button class="ic" data-act="copylink" data-id="${it.id}" aria-label="Copy link" title="Copy a link to this">${I.link}</button>${it.live ? `<a class="ic" href="${esc(it.live.page)}" target="_blank" rel="noopener" aria-label="Open on its own page" title="Open on its own page">${I.ext}</a>` : ""}<button class="ic" data-act="step" data-by="-1" aria-label="Previous" title="Previous (left arrow)" ${at > 0 ? "" : "disabled"}>${I.left}</button><button class="ic" data-act="step" data-by="1" aria-label="Next" title="Next (right arrow)" ${at >= 0 && at < shown.length - 1 ? "" : "disabled"}>${I.right}</button><button class="ic" data-act="close" aria-label="Close" title="Close (Esc)">${I.x}</button></div>
   <div class="stagebox">${stageHtml(it)}</div>
   <div class="pbody" tabindex="-1">
-    <div><h2 class="ptitle">${esc(it.title)}</h2>${s === "skills" ? `<div class="sk-meta"><span class="sk-slug">/${esc(it.slug)}</span><span>By ${esc(it.author)}</span></div>` : ""}</div>
+    <div><h2 class="ptitle">${esc(it.title)}${it.pro ? `<span class="pro">Coming soon</span>` : ""}</h2>${s === "skills" ? `<div class="sk-meta"><span class="sk-slug">/${esc(it.slug)}</span><span>By ${esc(it.author)}</span></div>` : ""}</div>
     ${it.desc || it.bestFor ? `<p class="lead">${esc(it.desc || it.bestFor)}</p>` : ""}
-    <div class="acts2"><button class="btn go" data-act="copyprompt" data-id="${it.id}">${I.copy}<span>Copy ${s === "skills" ? "install" : "AI"} prompt</span></button>${second}</div>
-    ${s === "skills" ? (skCmd ? `<div><span class="lab">Install with one command</span>${copyRow(skCmd, "Copy install command", "Install command copied")}</div>` : "") + `<div><span class="lab">Then ask your agent</span><div class="say"><span>${esc(it.try)}</span><button class="ic" data-act="copy" data-text="${esc(it.try)}" data-said="Example request copied" aria-label="Copy example request">${I.copy}</button></div></div><div><span class="lab">What it needs</span><p>${esc(it.needs)}</p></div>`
+    ${film ? filmBlock(film) : ""}
+    ${it.pro ? `<div class="acts2"><button class="btn go" data-act="access" data-id="${it.id}"><span>Get notified</span></button></div>
+    <div class="sect"><h3>What you get</h3><ul class="inc">${it.includes.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : `<div class="acts2"><button class="btn go" data-act="copyprompt" data-id="${it.id}">${I.copy}<span>Copy ${s === "skills" ? "install" : "AI"} prompt</span></button>${second}</div>`}
+    ${it.pro ? "" : s === "skills" ? (skCmd ? `<div><span class="lab">Install with one command</span>${copyRow(skCmd, "Copy install command", "Install command copied")}</div>` : "") + `<div><span class="lab">Then ask your agent</span><div class="say"><span>${esc(it.try)}</span><button class="ic" data-act="copy" data-text="${esc(it.try)}" data-said="Example request copied" aria-label="Copy example request">${I.copy}</button></div></div><div><span class="lab">What it needs</span><p>${esc(it.needs)}</p></div>`
       : `<div><span class="lab">Add it to a project, no clone needed</span>${copyRow(cli, "Copy CLI command", "Command copied")}</div>`}
     ${pal?.length ? `<div><span class="lab">${it.palette?.length ? "Palette" : `Palette of ${esc(th.title)}`}</span><div class="pals">${pal.slice(0, 7).map(h => `<button data-act="copy" data-text="${esc(h)}" data-said="${esc(h)} copied" title="Copy ${esc(h)}" aria-label="Copy ${esc(h)}" style="background:${esc(h)};color:${inkOn(h)}">${esc(h.replace("#", "").toUpperCase())}</button>`).join("")}</div></div>` : ""}
     ${it.fonts?.length ? `<div><span class="lab">Fonts</span><div class="fonts">${it.fonts.map(f => `<button class="font" data-act="copy" data-text="${esc(f)}" data-said="${esc(f)} copied" title="Copy font name"><b${FONTFILES[f] ? ` style="font-family:'Spec ${esc(f)}'"` : ""}>Ag</b>${esc(f)}</button>`).join("")}</div></div>` : ""}
@@ -1532,6 +1574,7 @@ const ACT = {
     else phTrack("guide_copy", {kind:d.said === "Code copied" ? "code" : "cmd", ...(S.sec === "guide" ? {tab:guideTab} : {})});
     if (t.classList.contains("sk-cmd")){ t.classList.add("done"); t.lastElementChild.outerHTML = I.check; setTimeout(() => { t.classList.remove("done"); t.lastElementChild.outerHTML = I.copy; }, 1600); }
   },
+  access: (d, e, t) => { const box = t.closest(".acts2"); box.outerHTML = accessForm(d.id); $("#panel .ask input").focus(); phTrack("access_open", {id:d.id}); },
   copyprompt: d => { const it = byId[d.id]; copy(itemPrompt(it), "Prompt copied. Paste it into your AI agent"); phTrack("item_copy", {id:d.id, section:it?.section, kind:"prompt"}); },
   zoom: d => { $("#box img").src = d.src; $("#box").classList.add("show"); },
 };
@@ -1629,6 +1672,20 @@ document.addEventListener("click", e => {
   }
   const t = e.target.closest("[data-act]"); if (t){ if (!t.disabled) ACT[t.dataset.act](t.dataset, e, t); return; }
   const r = e.target.closest(".row"); if (r){ cur = r.dataset.card; play(byId[cur]); }
+});
+document.addEventListener("submit", async e => {
+  const f = e.target.closest(".ask"); if (!f) return;
+  e.preventDefault();
+  const btn = f.querySelector("button"), said = f.querySelector(".ask-note"), say = (t, bad) => { said.textContent = t; said.classList.toggle("bad", !!bad); };
+  if (location.protocol === "file:") return say("Nothing was sent: this copy is open from your disk. The form works on the website.", true);
+  btn.disabled = true; say("Sending...");
+  try {
+    const r = await fetch("/api/access", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({...Object.fromEntries(new FormData(f)), theme:f.dataset.id})});
+    const out = await r.json().catch(() => ({}));
+    if (!r.ok || !out.ok) throw new Error(out.error || "That didn't send. Please try again.");
+    phTrack("access_request", {id:f.dataset.id});
+    f.innerHTML = `<p class="ask-done" role="status" tabindex="-1"><b>You're on the list.</b> You'll get an email when ${esc(byId[f.dataset.id].title)} is ready.</p>`; f.querySelector(".ask-done").focus({preventScroll:true});
+  } catch (x){ btn.disabled = false; say(x instanceof TypeError ? "Could not reach the site. Check your connection and try again." : x.message, true); }
 });
 document.addEventListener("change", e => {
   const d = e.target.dataset;

@@ -6,6 +6,15 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/", "/index.html", "/ingest/*"]
-  }
+    "run_worker_first": ["/", "/index.html", "/ingest/*", "/api/*"]
+  },
+  "d1_databases": [
+    { "binding": "REQUESTS", "database_name": "ai-video-library-requests", "database_id": "d0eb2790-9ffc-4d25-afe0-524ffcd93c7a" }
+  ],
+  "send_email": [
+    { "name": "ALERTS", "allowed_sender_addresses": ["alerts@notify.byap.dev"] }
+  ],
+  "ratelimits": [
+    { "name": "REQUEST_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }
+  ]
 }

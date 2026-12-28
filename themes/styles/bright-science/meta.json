@@ -1,0 +1,54 @@
+{
+  "id": "theme-style-bright-science",
+  "slug": "bright-science",
+  "title": "Bright Science",
+  "width": 1920,
+  "height": 1080,
+  "aspect": "16:9",
+  "added": "2026-12-28 20:00",
+  "bestFor": "YouTube explainers about physics, biology, space, the body, or anything too small or too big to film. 16:9 only",
+  "desc": "Glossy, round science in candy colours, shaded with painted grain on deep violet. An atom, a living cell, firing neurons, an opened Earth, a row of Earths across Jupiter and a black hole that bends light, tied together by a ruler that slides from tiny to huge.",
+  "palette": [
+    "#0d0628",
+    "#5a2be0",
+    "#ff2e93",
+    "#ff6b3d",
+    "#ffc629",
+    "#35d6ff",
+    "#fff4de"
+  ],
+  "tags": [
+    "16:9",
+    "long-form",
+    "youtube",
+    "faceless",
+    "3d",
+    "three-js",
+    "science",
+    "education",
+    "physics",
+    "biology",
+    "space",
+    "colourful",
+    "planet",
+    "atom",
+    "kids",
+    "explainer"
+  ],
+  "pro": true,
+  "duration": 38.2,
+  "video": {
+    "film": "https://media.byap.dev/pro/bright-science.mp4",
+    "loop": "https://media.byap.dev/pro/bright-science-loop.mp4"
+  },
+  "includes": [
+    "Atom with electron trails",
+    "Living cell with labelled parts",
+    "Neurons firing behind a number",
+    "Earth opens to show its layers",
+    "A row of Earths across Jupiter",
+    "Black hole pulling a star apart",
+    "A size ruler that links every shot"
+  ],
+  "audio": true
+}

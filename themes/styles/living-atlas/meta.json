@@ -1,0 +1,53 @@
+{
+  "id": "theme-style-living-atlas",
+  "slug": "living-atlas",
+  "title": "Living Atlas",
+  "width": 1920,
+  "height": 1080,
+  "aspect": "16:9",
+  "added": "2026-12-28 20:00",
+  "bestFor": "YouTube videos about places: trade routes, wars, borders, rivers, cities, disasters and travel. 16:9 only",
+  "desc": "Real terrain and satellite colour under a low sun, with a camera that flies over it. Countries lift out of the ground, routes glow, ships sail, numbers stand in the sea and cities light up at night. Six shots, a turning globe, and a script that bakes any place on Earth.",
+  "palette": [
+    "#ecc894",
+    "#bd8347",
+    "#58b3aa",
+    "#0c4a5a",
+    "#f0461c",
+    "#ffc24a"
+  ],
+  "tags": [
+    "16:9",
+    "long-form",
+    "youtube",
+    "faceless",
+    "3d",
+    "three-js",
+    "map",
+    "geography",
+    "history",
+    "documentary",
+    "terrain",
+    "satellite",
+    "globe",
+    "travel",
+    "trade",
+    "geopolitics"
+  ],
+  "pro": true,
+  "duration": 34.8,
+  "video": {
+    "film": "https://media.byap.dev/pro/living-atlas.mp4",
+    "loop": "https://media.byap.dev/pro/living-atlas-loop.mp4"
+  },
+  "includes": [
+    "Globe with two routes",
+    "Country lifts out of the map",
+    "Route traced along real ground",
+    "Container ship followed at sea",
+    "Two numbers as lit pillars",
+    "Day turns to night",
+    "A script that maps any place on Earth"
+  ],
+  "audio": true
+}

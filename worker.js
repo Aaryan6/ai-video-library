@@ -1,5 +1,5 @@
 // Cloudflare Worker for video.byap.dev (Workers + Static Assets).
-// Only `/`, `/index.html`, and `/ingest/*` hit this Worker via `assets.run_worker_first`;
+// Only `/`, `/index.html`, `/ingest/*`, and `/api/*` hit this Worker via `assets.run_worker_first`;
 // all 500+ static assets and preview iframes are served directly from Cloudflare Static Assets.
 //
 // Injects cookieless PostHog analytics and enables the `/ingest/*` first-party proxy ONLY on
@@ -97,12 +97,74 @@ async function handleIngest(request, url, env) {
   return res;
 }
 
+// "Get notified" requests for the coming-soon themes, saved in the private D1 database bound as REQUESTS:
+//   CREATE TABLE requests (id INTEGER PRIMARY KEY, theme TEXT NOT NULL, email TEXT NOT NULL,
+//     note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE (email, theme));
+// Each new request also emails the address in the ALERT_TO secret, which is never kept in this public repo.
+const ALERT_FROM = "alerts@notify.byap.dev";
+
+async function sendAlert(env, theme, email, note) {
+  if (!env.ALERTS || !env.ALERT_TO) return console.warn("access alert not sent: ALERTS or ALERT_TO is not set");
+  const slug = theme.replace("theme-style-", "");
+  try {
+    await env.ALERTS.send({
+      from: { email: ALERT_FROM, name: "AI Video Library" },
+      to: env.ALERT_TO,
+      replyTo: email,
+      subject: `Notify request: ${slug}`,
+      text: `Theme: ${slug}\nEmail: ${email}\nMessage: ${note || "(none)"}\n\nReply to this email to answer them.`,
+    });
+  } catch (e) {
+    console.error("access alert not sent:", e.code, e.message);
+  }
+}
+
+async function handleAccess(request, url, env, ctx) {
+  const reply = (status, error) =>
+    Response.json(error ? { ok: false, error } : { ok: true }, { status, headers: { "cache-control": "no-store" } });
+
+  if (request.method !== "POST") return reply(405, "Method not allowed.");
+  if (request.headers.get("origin") !== url.origin) return reply(403, "Please send this from the library page.");
+  if (!env.REQUESTS) return reply(503, "Requests are not set up on this copy of the site.");
+  if (Number(request.headers.get("content-length") || 0) > 8000) return reply(413, "That note is too long.");
+  if (env.REQUEST_LIMIT) {
+    const { success } = await env.REQUEST_LIMIT.limit({ key: request.headers.get("cf-connecting-ip") || "unknown" });
+    if (!success) return reply(429, "Too many tries. Wait a minute and send it again.");
+  }
+
+  let body;
+  try { body = await request.json(); } catch { body = null; }
+  if (!body || typeof body !== "object") return reply(400, "Something was missing. Please try again.");
+  const text = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+  if (text(body.website, 200)) return reply(200); // a field people never see, so only bots fill it in
+
+  const theme = text(body.theme, 80), note = text(body.note, 1000);
+  const email = text(body.email, 200).toLowerCase();
+  if (!/^theme-style-[a-z0-9-]+$/.test(theme)) return reply(400, "Unknown theme.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply(400, "Please check the email address.");
+
+  let saved;
+  try {
+    // Asking again for the same theme never changes or reveals the first request.
+    saved = await env.REQUESTS.prepare("INSERT INTO requests (theme, email, note) VALUES (?, ?, ?) ON CONFLICT (email, theme) DO NOTHING")
+      .bind(theme, email, note).run();
+  } catch (e) {
+    console.error("access request not saved:", e.message);
+    return reply(500, "That didn't save. Please try again in a minute.");
+  }
+  // The request is already saved, so a failed email never shows the visitor an error.
+  if (saved.meta.changes) ctx.waitUntil(sendAlert(env, theme, email, note));
+  return reply(200);
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/ingest" || url.pathname.startsWith("/ingest/")) {
       return handleIngest(request, url, env);
     }
+    if (url.pathname === "/api/access") return handleAccess(request, url, env, ctx);
+    if (url.pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
 
     const response = await env.ASSETS.fetch(request);
     if (request.method !== "GET" || url.hostname !== PROD_HOST) return response;

@@ -247,7 +247,9 @@ def build_themes() -> list[dict]:
             "bestFor": m.get("bestFor", ""),
             "desc": m.get("desc", ""),
             "palette": m.get("palette", []),
-            **(frame(ph) if preview_rel else {}),
+            **(frame(ph) if preview_rel else {k: m[k] for k in ("aspect", "width", "height") if k in m}),
+            # Coming-soon themes ("pro" in meta.json): only the facts, stills and a hosted film are here. The code is not in this repo.
+            **({"pro": True, "video": m["video"], "includes": m.get("includes", []), "dur": m.get("duration", 0)} if m.get("pro") else {}),
             "path": preview_rel or spec_rel,
             "spec": spec_rel,
             "specText": spec_text,
