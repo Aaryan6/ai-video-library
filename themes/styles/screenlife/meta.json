@@ -1,0 +1,55 @@
+{
+  "id": "theme-style-screenlife",
+  "slug": "screenlife",
+  "title": "Screenlife",
+  "width": 1920,
+  "height": 1080,
+  "aspect": "16:9",
+  "added": "2026-12-28 20:00",
+  "bestFor": "YouTube videos about software, companies, hacks, outages, launches and internet history. 16:9 only",
+  "desc": "Tech stories told with the things on a screen. Windows from 1995 to now, code, error boxes, app tiles and chat bubbles hang in space as solid objects over folds of coloured silk. Seven shots, plus a builder for your own windows.",
+  "palette": [
+    "#1636ff",
+    "#9cc7ff",
+    "#ffd2b0",
+    "#ff5b22",
+    "#ff2d2d",
+    "#f7f5f0",
+    "#0d1117"
+  ],
+  "tags": [
+    "16:9",
+    "long-form",
+    "youtube",
+    "faceless",
+    "3d",
+    "three-js",
+    "tech",
+    "software",
+    "startup",
+    "history",
+    "windows",
+    "code",
+    "chat",
+    "retro",
+    "internet",
+    "documentary"
+  ],
+  "pro": true,
+  "duration": 40.8,
+  "video": {
+    "film": "https://media.byap.dev/pro/screenlife.mp4",
+    "loop": "https://media.byap.dev/pro/screenlife-loop.mp4"
+  },
+  "includes": [
+    "One window through four eras",
+    "Title among floating windows",
+    "Code selected and deleted",
+    "App tiles under a big count",
+    "Error windows in a spiral",
+    "Chat bubbles as solid objects",
+    "Glass number to end on",
+    "A builder for your own windows"
+  ],
+  "audio": true
+}

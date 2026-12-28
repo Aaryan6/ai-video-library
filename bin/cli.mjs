@@ -225,7 +225,7 @@ function cmdFind(cat, words, flags) {
     const dur = typeof i.dur === "number" ? `${i.dur.toFixed(1)}s ` : "";
     const tval = i.section === "captions" ? i.style : i.type || i.category;
     const meta = [tval, i.where, i.aspect === "16:9" ? "16:9" : null].filter(Boolean).join(", ");
-    console.log(`${i.id}\n    ${i.section} | ${dur}${i.title} | ${meta ? meta + " | " : ""}${itemPath(i)}`);
+    console.log(`${i.id}\n    ${i.section} | ${dur}${i.title} | ${meta ? meta + " | " : ""}${i.pro ? "Coming soon, code not included" : itemPath(i)}`);
     if (note) console.log(`    ${note.slice(0, 150)}`);
   }
   console.log(`\n${out.length} found${out.length > flags.max ? `, showing ${flags.max}` : ""}`);
@@ -341,6 +341,12 @@ async function cmdAdd(it, projectDir) {
     const to = path.join(dir, slug + posix.extname(rel).toLowerCase());
     fs.writeFileSync(to, await fetchBytes(rel));
     console.log("downloaded to", to.split(path.sep).join("/"));
+    return;
+  }
+
+  if (it.pro) {
+    console.error(`"${it.title}" is coming soon. Its code is not in the library yet, so there is nothing to copy. See https://video.byap.dev/#sec=themes`);
+    process.exitCode = 1;
     return;
   }
 
