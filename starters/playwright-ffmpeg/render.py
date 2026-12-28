@@ -2,11 +2,12 @@
 with Playwright + FFmpeg. No video framework required.
 
 Usage:
-  python render.py path/to/caption.html out.mp4 [--fps 30] [--duration 3.6] [--audio voice.mp3] [--transparent]
+  python render.py path/to/caption.html out.mp4 [--fps 30] [--duration 3.6] [--audio voice.mp3] [--transparent] [--jpeg]
   python render.py path/to/film/index.html mix.wav      sound only: the page's own <audio> elements mixed to one file
 
 Pages can carry their own sound: every <audio data-start data-duration data-media-start data-volume> element inside
 the stage is mixed into the video. Pass --audio to use one finished track instead, or --silent for no sound.
+--jpeg captures frames as JPEG (quality 100), several times faster on grainy or photographic pages (no alpha).
 """
 from __future__ import annotations
 
@@ -58,7 +59,10 @@ def render(
     audio_file: Path | None = None,
     transparent: bool = False,
     silent: bool = False,
+    jpeg: bool = False,
 ) -> None:
+    if jpeg and transparent:
+        sys.exit("--jpeg has no alpha channel; drop it when using --transparent")
     html_file = html_file.resolve()
     if not html_file.is_file():
         sys.exit(f"HTML file not found: {html_file}")
@@ -122,7 +126,7 @@ def render(
 
         cmd = [
             "ffmpeg", "-y", "-v", "error",
-            "-f", "image2pipe", "-vcodec", "png", "-framerate", str(fps), "-i", "-",
+            "-f", "image2pipe", "-vcodec", "mjpeg" if jpeg else "png", "-framerate", str(fps), "-i", "-",
         ]
         if audio_file:
             cmd += ["-i", str(audio_file.resolve())]
@@ -132,6 +136,8 @@ def render(
         elif transparent and out_file.suffix.lower() == ".mov":
             cmd += ["-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", "yuva444p10le"]
         else:
+            if jpeg:  # JPEG frames are full range; players expect limited range
+                cmd += ["-vf", "scale=in_range=pc:out_range=tv,format=yuv420p"]
             cmd += ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-movflags", "+faststart"]
 
         if audio_file:
@@ -144,8 +150,8 @@ def render(
         for frame in range(total_frames):
             t = frame / fps
             page.evaluate("(t) => { window.__renderTl.seek(t, false); }", t)
-            png = page.screenshot(type="png", omit_background=transparent)
-            proc.stdin.write(png)
+            shot = page.screenshot(type="jpeg", quality=100) if jpeg else page.screenshot(type="png", omit_background=transparent)
+            proc.stdin.write(shot)
             if (frame + 1) % fps == 0 or frame == total_frames - 1:
                 print(f"\rRendered {frame + 1}/{total_frames} frames ({t:.2f}s / {duration:.2f}s)", end="", flush=True)
 
@@ -170,8 +176,9 @@ def main() -> None:
     ap.add_argument("--audio", type=Path, default=None, help="Optional audio track to mux")
     ap.add_argument("--silent", action="store_true", help="Ignore the sound placed on the page")
     ap.add_argument("--transparent", action="store_true", help="Render with alpha channel (.webm or .mov)")
+    ap.add_argument("--jpeg", action="store_true", help="Capture frames as JPEG: much faster, no alpha")
     args = ap.parse_args()
-    render(args.html, args.output, args.fps, args.duration, args.audio, args.transparent, args.silent)
+    render(args.html, args.output, args.fps, args.duration, args.audio, args.transparent, args.silent, args.jpeg)
 
 
 if __name__ == "__main__":
