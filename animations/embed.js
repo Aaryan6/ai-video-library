@@ -8,6 +8,8 @@
    Tells the parent: {hfp:"ready", duration, a, b, tweens:[[start, length], ...]}, {hfp:"time", t}, {hfp:"state", playing, t},
      {hfp:"key", key} for keys pressed in the frame, and {hfp:"source", text} */
 (() => {
+  /* Skip Cloudflare Web Analytics inside embedded preview iframes so auto-playing/hovered pieces don't inflate page views. */
+  if (parent !== window) window.__cfBeacon = { load: "single" };
   const root = document.querySelector("[data-composition-id]");
   if (!root) return console.warn("[embed] no [data-composition-id] root");
   const compId = root.dataset.compositionId;

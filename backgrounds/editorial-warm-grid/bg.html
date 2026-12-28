@@ -44,6 +44,7 @@
   // keep the svg cell on the same scale as the css
   const cell = document.getElementById("cell"), fit = () => cell.setAttribute("patternTransform", `scale(${Math.min(innerWidth / 1080, innerHeight / 1920)})`);
   addEventListener("resize", fit); fit();
+  if (parent !== window) window.__cfBeacon = { load: "single" };
 </script>
 </body>
 </html>
