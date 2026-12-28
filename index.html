@@ -6,20 +6,20 @@
 <meta name="theme-color" content="#1a1a1a">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Video Library: Free captions, animations and sounds for AI videos</title>
-<meta name="description" content="490+ free and open source pieces for AI videos: captions, animations, themes, backgrounds, sound effects and music. Play them in your browser, then hand one to your AI agent.">
+<meta name="description" content="500+ free and open source pieces for AI videos: captions, animations, themes, backgrounds, sound effects and music. Play them in your browser, then hand one to your AI agent.">
 <link rel="canonical" href="https://video.byap.dev/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AI Video Library">
 <meta property="og:url" content="https://video.byap.dev/">
 <meta property="og:title" content="AI Video Library: Free captions, animations and sounds for AI videos">
-<meta property="og:description" content="490+ free and open source pieces for AI videos: captions, animations, themes, backgrounds, sound effects and music. Play them in your browser, then hand one to your AI agent.">
+<meta property="og:description" content="500+ free and open source pieces for AI videos: captions, animations, themes, backgrounds, sound effects and music. Play them in your browser, then hand one to your AI agent.">
 <meta property="og:image" content="https://video.byap.dev/assets/share-card.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="AI Video Library. Moving parts for your next video, with five example pieces.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AI Video Library: Free captions, animations and sounds for AI videos">
-<meta name="twitter:description" content="490+ free and open source pieces for AI videos: captions, animations, themes, backgrounds, sound effects and music. Play them in your browser, then hand one to your AI agent.">
+<meta name="twitter:description" content="500+ free and open source pieces for AI videos: captions, animations, themes, backgrounds, sound effects and music. Play them in your browser, then hand one to your AI agent.">
 <meta name="twitter:image" content="https://video.byap.dev/assets/share-card.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23212223'/><path d='M12 9.5v13l11-6.5z' fill='%23ffd03d'/></svg>">
 <style>
@@ -124,8 +124,11 @@ select option{background:#1a1a1a}
 .shot{position:relative;aspect-ratio:9/16;border-radius:4px;overflow:hidden;background:var(--well)}
 .shot::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);pointer-events:none}
 .card.th .shot{aspect-ratio:1.69}
-.card.wide{grid-column:span 2}.card.wide .shot,.mini button.wide{aspect-ratio:16/9}.mini button.wide{grid-column:span 2}
-.live.wide{aspect-ratio:16/9;height:auto;width:min(100%,calc((100vh - 260px)*16/9))}.peek.wide{height:34%;aspect-ratio:16/9}
+/* wide 16:9 pieces sit in their own rows, so nothing is cropped and rows stay level */
+.card.hd .shot{aspect-ratio:16/9}
+.grid.hd{grid-template-columns:repeat(auto-fill,minmax(min(calc(var(--card)*1.62),100%),1fr))}
+.grid+.grid{margin-top:32px}
+.ar{position:absolute;z-index:3;right:9px;top:9px;padding:0 7px;border-radius:4px;background:rgba(16,16,16,.78);color:var(--paper);font-size:12px;line-height:21px;pointer-events:none}
 .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .shot iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none}
 .shot iframe.ready{opacity:1}
@@ -196,6 +199,10 @@ select option{background:#1a1a1a}
 .themes-home{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 20px}
 .themes-home .card:first-child{grid-column:span 2;grid-row:span 2}
 .themes-home .card:first-child .t{font:700 30px/1.1 var(--display)}
+.wide-home{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 20px}
+.wide-home .card:first-child{grid-column:span 2;grid-row:span 2}
+.wide-home .card:first-child .t{font:700 30px/1.1 var(--display)}
+.wide-home .ar{display:none}
 .cuts{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:center}
 .cuts button{aspect-ratio:1;border-radius:50%}
 .cuts img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s}
@@ -332,6 +339,8 @@ select option{background:#1a1a1a}
 .stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:28px;padding:20px;overflow:hidden}
 .live{position:relative;height:100%;max-width:100%;aspect-ratio:9/16;border-radius:4px;overflow:hidden;background:#000;flex:none}
 .live iframe,.live>img{width:100%;height:100%;border:0;object-fit:contain;display:block}
+.stage.hd{container-type:size}
+.live.hd{height:auto;width:min(100cqw,100cqh*16/9);aspect-ratio:16/9}
 .live.auto{height:100%;width:100%;aspect-ratio:auto;background:none}
 .live.asset{height:min(100%,100vw - 24px)}
 .live.asset{aspect-ratio:1}
@@ -399,7 +408,7 @@ dt{color:var(--smoke)}dd{color:var(--ash);overflow-wrap:anywhere}
 .font b{font-size:25px;line-height:1.2;font-weight:400;color:var(--paper)}
 .mini{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
 .mini button{aspect-ratio:9/16;border-radius:3px;overflow:hidden;background:var(--well)}
-.mini.w{grid-template-columns:repeat(3,1fr)}.mini.w button{aspect-ratio:1.69}
+.mini.w,.mini.hd{grid-template-columns:repeat(3,1fr)}.mini.w button{aspect-ratio:1.69}.mini.hd button{aspect-ratio:16/9}
 .mini.sq button{aspect-ratio:1;background:none}
 .mini img{width:100%;height:100%;object-fit:cover;display:block}
 .mini.sq img{object-fit:contain}.mini.sq.ph img{object-fit:cover}
@@ -444,6 +453,8 @@ details[open]>summary{margin-bottom:12px}
   .panel.show{display:block;overflow:auto}
   .panel .ptop{position:sticky;top:0;z-index:6;height:52px;background:var(--room);padding:0 8px 0 16px}
   .stage{flex:none;height:min(58dvh,620px);padding:12px}
+  .stage.hd{height:min(58dvh,(100vw - 24px)*9/16 + 24px)}
+  .wide-home{grid-template-columns:repeat(2,minmax(0,1fr))}
   .viz{flex:none;height:min(44dvh,380px)}
   .deck{padding:12px 16px}
   .pbody{border:0;padding:26px 16px calc(40px + env(safe-area-inset-bottom))}
@@ -461,7 +472,8 @@ details[open]>summary{margin-bottom:12px}
   .group h2{font-size:29px}
   .home>.group{margin-top:60px}
   .grid,.grid.square{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
-  .grid.wide,.themes-home{grid-template-columns:minmax(0,1fr)}
+  .grid.wide,.grid.hd,.themes-home{grid-template-columns:minmax(0,1fr)}
+  .wide-home{gap:20px 12px}
   .themes-home .card:first-child{grid-column:auto;grid-row:auto}
   .size{display:none}
   .filters .line:not(.tools){flex-wrap:nowrap;overflow-x:auto;margin:0 calc(var(--gut)*-1);padding:0 var(--gut);scrollbar-width:none}
@@ -529,6 +541,7 @@ const I = {
   assets: svg('<path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/><path d="m3 18 9 5 9-5"/>'),
   sfx: svg('<path d="M3 12h1M7 8v8M11 4v16M15 7v10M19 10v4"/>'),
   music: svg('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'),
+  starters: svg('<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="m10.500 9.500 4 2.500-4 2.500z"/>'),
   skills: svg('<path d="M12 3.5 14 10l6.5 2-6.5 2-2 6.5L10 14l-6.5-2L10 10z"/>'),
   play: svg('<path d="M7 4.5v15l13-7.5z"/>', 1),
   pause: svg('<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>', 1),
@@ -551,6 +564,7 @@ const I = {
   loop: svg('<path d="m17 2.5 3.5 3.5L17 9.500"/><path d="M20 6H8a4.500 4.500 0 0 0-4.500 4.500V12M7 21.500 3.500 18 7 14.500"/><path d="M4 18h12a4.500 4.500 0 0 0 4.500-4.500V12"/>'),
   prevf: svg('<path d="M17 6v12l-8-6z"/><path d="M6 6v12"/>'), nextf: svg('<path d="M7 6v12l8-6z"/><path d="M18 6v12"/>'),
   vol: svg('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4.300 4.300 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>'),
+  mute: svg('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>'),
   down: svg('<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/>'),
   github: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1.17-.02-2.12-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>',
   claude: '<img src="assets/icons/claude.svg" alt="Claude">',
@@ -569,6 +583,12 @@ const SAFE_SVG = `<svg class="safe-ov" viewBox="0 0 1080 1920" preserveAspectRat
   <text x="470" y="305" fill="#ffd03d" font-size="32" font-weight="700" text-anchor="middle" opacity=".95" font-family="system-ui,sans-serif">Safe for Reels, TikTok and Shorts</text>
   <text x="540" y="1750" fill="#fff" font-size="34" font-weight="700" text-anchor="middle" opacity=".88" font-family="system-ui,sans-serif">Post caption and buttons</text>
 </svg>`;
+const SAFE_WIDE = `<svg class="safe-ov" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <rect x="0" y="960" width="1920" height="120" fill="rgba(255,75,75,.22)"/>
+  <rect x="96" y="54" width="1728" height="906" fill="none" stroke="#ffd03d" stroke-width="5" stroke-dasharray="18 12" opacity=".9"/>
+  <text x="960" y="106" fill="#ffd03d" font-size="32" font-weight="700" text-anchor="middle" opacity=".95" font-family="system-ui,sans-serif">Safe on YouTube, X and web players</text>
+  <text x="960" y="1032" fill="#fff" font-size="34" font-weight="700" text-anchor="middle" opacity=".88" font-family="system-ui,sans-serif">Player controls</text>
+</svg>`;
 function setupPrompt(agent){
   const total = all.length;
   const folder = agent === "claude"
@@ -582,12 +602,13 @@ function setupPrompt(agent){
     : "`~/.claude/skills/ai-video-library/` (Claude Code), `~/.codex/skills/ai-video-library/` (Codex), `~/.cursor/skills/ai-video-library/` (Cursor), `~/.codeium/windsurf/skills/ai-video-library/` (Windsurf), `~/.config/opencode/skills/ai-video-library/` (OpenCode), or `~/.gemini/config/skills/ai-video-library/` (Antigravity)";
   return `Set up AI Video Library so you can use its ${total} captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos (zero-clone mode — no 180 MB git clone required):\n\n1. Fastest: run \`${SKILLS_CMD}\` (auto-installs the skill for Claude Code, Codex, Cursor, Windsurf, OpenCode, and Antigravity).\n2. Or manually copy \`skill/\` from ${REPO_URL} into ${folder}.\n3. Verify it works in remote mode with \`python <installed-skill>/scripts/lib.py find pill --in captions\` (downloads only the items you use on demand).\n4. Read \`SKILL.md\` and \`DESIGN-TIPS.md\`, then tell me when you're ready.`;
 }
-const SECS = [["captions","Captions"],["animations","Animations"],["themes","Themes"],["backgrounds","Backgrounds"],["assets","Assets"],["sfx","Sound effects"],["music","Music"],["skills","Skills"]];
-const ONE = {captions:"caption style", animations:"animation", themes:"theme", backgrounds:"background", assets:"asset", sfx:"sound effect", music:"music track", skills:"skill"};
+const SECS = [["captions","Captions"],["animations","Animations"],["themes","Themes"],["starters","Full videos"],["backgrounds","Backgrounds"],["assets","Assets"],["sfx","Sound effects"],["music","Music"],["skills","Skills"]];
+const ONE = {captions:"caption style", animations:"animation", themes:"theme", starters:"full video", backgrounds:"background", assets:"asset", sfx:"sound effect", music:"music track", skills:"skill"};
 const secName = s => SECS.find(x => x[0] === s)[1];
 const TYPES = L.types || [], TYPE = Object.fromEntries(TYPES.map(t => [t.id, t]));
 const CAPSTYLES = L.captionStyles || [], CAPSTYLE = Object.fromEntries(CAPSTYLES.map(t => [t.id, t]));
 const SKTYPES = L.skillTypes || [], SKTYPE = Object.fromEntries(SKTYPES.map(t => [t.id, t]));
+const isWide = it => it.width > it.height;
 const typeOf = it => it.section === "captions" ? CAPSTYLE[it.style] : TYPE[it.type];
 const all = Object.values(L.sections).flat(), SKILLS = L.skills || [], byId = Object.fromEntries([...all, ...SKILLS].map(i => [i.id, i]));
 
@@ -602,9 +623,9 @@ const online = location.protocol !== "file:";
 const calm = matchMedia("(prefers-reduced-motion:reduce)"), isTouch = () => matchMedia("(hover:none)").matches;
 
 /* ---------- state ---------- */
-const NAV = {sec:"home", type:"", where:"", theme:"", kind:"", cat:"", q:"", item:""};
+const NAV = {sec:"home", type:"", where:"", aspect:"", theme:"", kind:"", cat:"", q:"", item:""};
 const S = {...NAV}, P = Object.assign({group:"job", sort:"name", size:236}, store.get("avl-view2", {}));
-let panel = null, shown = [], cur = "", guideTab = "hyperframes", drawn = "", homeJob = "object";
+let soundOn = false, panel = null, shown = [], cur = "", guideTab = "hyperframes", drawn = "", homeJob = "object";
 const tlState = {playing:true, dur:0, a:0, b:0, t:0, tweens:[]};
 const codeCache = {};
 const readHash = () => { Object.assign(S, NAV, Object.fromEntries([...new URLSearchParams(location.hash.slice(1))].filter(([k]) => k in NAV))); if (S.sec !== "home" && S.sec !== "guide" && !SECS.some(x => x[0] === S.sec)) S.sec = "home"; };
@@ -619,7 +640,7 @@ const pref = (k, x) => { P[k] = x; store.set("avl-view2", P); };
 function hay(it){
   if (it._hay) return it._hay;
   const t = typeOf(it);
-  return it._hay = [it.title, it.slug, it.category, it.pack, it.from, it.bestFor, it.desc, it.motion, it.prompt, it.author, it.section === "skills" ? `skill ${it.needs} ${it.types.map(t => SKTYPE[t].label).join(" ")}` : "", (it.fonts||[]).join(" "), (it.tags||[]).join(" "), t && t.label + " " + t.search].join(" ").toLowerCase();
+  return it._hay = [it.title, it.slug, it.category, it.pack, it.from, it.bestFor, it.desc, it.motion, it.prompt, it.author, isWide(it) ? "16:9 wide widescreen landscape" : it.width ? "9:16 upright vertical" : "", it.section === "skills" ? `skill ${it.needs} ${it.types.map(t => SKTYPE[t].label).join(" ")}` : "", (it.fonts||[]).join(" "), (it.tags||[]).join(" "), t && t.label + " " + t.search].join(" ").toLowerCase();
 }
 const qOk = it => !S.q || S.q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay(it).includes(w));
 const base = sec => (sec === "skills" ? SKILLS : L.sections[sec] || []).filter(qOk);
@@ -629,6 +650,7 @@ function sorted(a, how = P.sort){
 }
 function pool(sec, skip){
   return base(sec).filter(it => {
+    if (S.aspect && (sec === "captions" || sec === "animations") && it.aspect !== S.aspect) return false;
     if (sec === "captions" && ((skip !== "type" && S.type && it.style !== S.type) || (skip !== "where" && S.where && it.where !== S.where) || (skip !== "theme" && S.theme && it.from !== S.theme))) return false;
     if (sec === "animations" && ((skip !== "type" && S.type && it.type !== S.type) || (skip !== "where" && S.where && it.where !== S.where) || (skip !== "theme" && S.theme && it.from !== S.theme))) return false;
     if (sec === "skills" && skip !== "type" && S.type && !it.types.includes(S.type)) return false;
@@ -743,14 +765,20 @@ function card(it){
   if (it.section === "skills") return skillCard(it);
   const p = thumb(it), th = it.section === "themes", hasLive = !!(it.live && !th);
   const n = th ? movesOf(it).length + capsOf(it).length : 0;
-  const meta = [it.section === "animations" || it.section === "captions" || it.section === "assets" ? `<span>${esc(it.from || it.pack)}</span>` : "", swatch(th || it.section === "backgrounds" ? it.palette : null), n ? `<span>${plural(n, "matching piece")}</span>` : ""].join("");
-  return `<article class="card ${it.section === "assets" ? (isPhoto(it) ? "photo" : "asset") : th ? "th" : isWide(it) ? "wide" : ""}" data-card="${it.id}" ${hasLive ? `data-live="${esc(liveSrc(it))}"` : ""}>
-    <div class="frame"><div class="shot">${p ? `<img loading="lazy" src="${esc(p)}" alt="">` : it.palette?.length ? `<div class="pal">${it.palette.map(h => `<i style="background:${esc(h)}"></i>`).join("")}</div>` : `<div class="none">No preview</div>`}<span class="run"></span></div>${hasLive ? `<button class="fbtn play-card" data-act="togglecard" data-id="${it.id}" aria-label="Play preview: ${esc(it.title)}" title="Play / stop live preview">${I.play}</button>` : ""}</div>
+  const meta = [it.section === "animations" || it.section === "captions" || it.section === "assets" ? `<span>${esc(it.from || it.pack)}</span>` : it.section === "starters" ? `<span>${len(it.dur)}${it.audio ? ", with sound" : ""}</span>` : "", swatch(th || it.section === "backgrounds" ? it.palette : null), n ? `<span>${plural(n, "matching piece")}</span>` : ""].join("");
+  return `<article class="card ${it.section === "assets" ? (isPhoto(it) ? "photo" : "asset") : th ? "th" : isWide(it) ? "hd" : ""}" data-card="${it.id}" ${hasLive ? `data-live="${esc(liveSrc(it))}"` : ""}>
+    <div class="frame"><div class="shot">${p ? `<img loading="lazy" src="${esc(p)}" alt="">` : it.palette?.length ? `<div class="pal">${it.palette.map(h => `<i style="background:${esc(h)}"></i>`).join("")}</div>` : `<div class="none">No preview</div>`}<span class="run"></span></div>${isWide(it) ? `<span class="ar">16:9</span>` : ""}${hasLive ? `<button class="fbtn play-card" data-act="togglecard" data-id="${it.id}" aria-label="Play preview: ${esc(it.title)}" title="Play / stop live preview">${I.play}</button>` : ""}</div>
     <button class="t" data-act="open" data-id="${it.id}">${esc(it.title)}</button>${meta ? `<div class="m">${meta}</div>` : ""}</article>`;
 }
-const isWide = it => it.aspect === "16:9";
 const group = (name, hint, right = "") => `<div class="group"><h2>${esc(name)}</h2>${hint ? `<p>${esc(hint)}</p>` : ""}${right}</div>`;
-const grid = (a, wide) => a[0]?.section === "skills" ? skillGrid(a) : `<div class="grid ${a[0]?.section === "assets" ? "square" : wide ? "wide" : ""}">${a.map(card).join("")}</div>`;
+/* upright pieces first, wide ones after them, on screen and for the arrow keys */
+const inRows = a => a[0]?.section === "themes" ? a : [...a.filter(it => !isWide(it)), ...a.filter(isWide)];
+function grid(a, wide){
+  if (a[0]?.section === "skills") return skillGrid(a);
+  const box = (x, c) => x.length ? `<div class="grid ${c}">${x.map(card).join("")}</div>` : "";
+  if (wide) return box(a, "wide");
+  return box(a.filter(it => !isWide(it)), a[0]?.section === "assets" ? "square" : "") + box(a.filter(isWide), "hd");
+}
 const words = s => { if (s === "ui") return "Interface"; s = String(s || "").replace(/[-_]/g, " "); return s.charAt(0).toUpperCase() + s.slice(1); };
 function wave(it){
   const w = it.wave?.length ? it.wave : [4], n = w.length, u = 100 / n;
@@ -786,17 +814,19 @@ function filters(sec){
     const t = c("type", it => it.style);
     top.push(chips("type", [["", "All styles"], ...CAPSTYLES.filter(x => t[x.id] || S.type === x.id).map(x => [x.id, x.label, t[x.id] || 0])]));
     tools.push(seg("where", [["","Any layout"],["speaker","With a speaker"],["full","Full screen"]], "Layout"));
+    if (S.aspect || new Set(L.sections[sec].map(it => it.aspect)).size > 1) tools.push(seg("aspect", [["","Any shape"],["9:16","9:16 upright"],["16:9","16:9 wide"]], "Shape"));
     const f = c("theme", it => it.from);
     tools.push(menu("theme", "Theme", [["", "Any theme"], ...Object.keys(f).sort().map(k => [k, `${k} (${f[k]})`])], S.theme));
-    tools.push(menu("group", "Group by", [["job","Grouped by style"],["theme","Grouped by theme"],["none","Not grouped"]], P.group));
+    if (!flat(sec)) tools.push(menu("group", "Group by", [["job","Grouped by style"],["theme","Grouped by theme"],["none","Not grouped"]], P.group));
   }
   if (sec === "animations"){
     const t = c("type", it => it.type);
     top.push(chips("type", [["", "All jobs"], ...TYPES.filter(x => t[x.id] || S.type === x.id).map(x => [x.id, x.label, t[x.id] || 0])]));
     tools.push(seg("where", [["","Any layout"],["speaker","With a speaker"],["full","Full screen"]], "Layout"));
+    if (S.aspect || new Set(L.sections[sec].map(it => it.aspect)).size > 1) tools.push(seg("aspect", [["","Any shape"],["9:16","9:16 upright"],["16:9","16:9 wide"]], "Shape"));
     const f = c("theme", it => it.from);
     tools.push(menu("theme", "Theme", [["", "Any theme"], ...Object.keys(f).sort().map(k => [k, `${k} (${f[k]})`])], S.theme));
-    tools.push(menu("group", "Group by", [["job","Grouped by job"],["theme","Grouped by theme"],["none","Not grouped"]], P.group));
+    if (!flat(sec)) tools.push(menu("group", "Group by", [["job","Grouped by job"],["theme","Grouped by theme"],["none","Not grouped"]], P.group));
   }
   if (sec === "backgrounds") tools.push(seg("kind", [["","All"],["static","Still"],["animated","Moving"]], "Motion"));
   if (sec === "sfx" || sec === "music"){
@@ -804,7 +834,7 @@ function filters(sec){
     top.push(chips("cat", [["", sec === "music" ? "All moods" : "All sounds"], ...Object.entries(k).sort((a,b) => b[1]-a[1]).map(([x, n]) => [x, words(x), n])]));
   }
   tools.push(menu("sort", "Sort", [["name","By name"], ...(sec === "sfx" || sec === "music" ? [["short","Shortest first"],["long","Longest first"]] : [["theme","By theme"],["new","Latest first"]])], P.sort));
-  if (sec !== "themes" && sec !== "sfx" && sec !== "music") tools.push(`<label class="size">Size <input type="range" id="size" min="130" max="380" step="4" value="${P.size}"></label>`);
+  if (sec !== "themes" && sec !== "starters" && sec !== "sfx" && sec !== "music") tools.push(`<label class="size">Size <input type="range" id="size" min="130" max="380" step="4" value="${P.size}"></label>`);
   return `<div class="filters">${top.length ? `<div class="line">${top.join("")}</div>` : ""}<div class="line tools">${tools.join("")}</div></div>`;
 }
 const nothing = () => `<div class="empty"><b>Nothing matches</b>${S.q ? `No results for "${esc(S.q)}" with these filters.` : "These filters leave nothing. Clear them to see everything again."}<br><button class="btn" data-act="clear">Clear filters</button></div>`;
@@ -821,23 +851,26 @@ function skillsPage(){
     (S.q ? "" : `<div class="invite"><span class="sk-ico">${I.plus}</span><div><h2>Know a skill that belongs here?</h2><p>Suggest one for making or editing video. It is tested first, then listed with its author's name.</p></div><a class="btn" href="${REPO_URL}/issues/new?title=${encodeURIComponent("Skill suggestion: ")}&body=${encodeURIComponent("Link to the skill:\n\nWhat it makes:\n\nA sample video or image:\n")}" target="_blank" rel="noopener">${I.github}<span>Suggest a skill</span></a></div>`);
 }
 
+/* the wide set is small: one grid reads better than a heading for every card */
+const flat = sec => S.aspect === "16:9" && pool(sec).length < 24;
 function section(sec){
   if (sec === "skills") return skillsPage();
-  const a = shown = sorted(pool(sec)), wide = sec === "themes";
+  const a = shown = inRows(sorted(pool(sec))), wide = sec === "themes";
   const sub = sec === "sfx" ? ", every one made in code with no outside samples" : sec === "music" ? ", all AI-generated instrumentals" : "";
-  let h = `<div class="head"><h1>${secName(sec)}</h1><p>${num(a.length)} ${S.q || S.type || S.where || S.theme || S.kind || S.cat ? "match" : "pieces"}${sub}</p></div>` + filters(sec);
+  const intro = sec === "starters" ? `<p class="hero-sub">Whole videos, from the first frame to the button: scenes, cuts, music and sound effects in one page. Change the words, colours and pictures in one CONFIG block and render.</p>` : "";
+  let h = `<div class="head"><h1>${secName(sec)}</h1><p>${num(a.length)} ${a.length === 1 && sec === "starters" ? "video" : S.q || S.type || S.where || S.aspect || S.theme || S.kind || S.cat ? "match" : "pieces"}${sub}</p></div>` + intro + filters(sec);
   if (!a.length) return h + nothing();
   if (sec === "sfx" || sec === "music") return h + rows(a);
-  if (sec === "captions" && P.group !== "none" && !(P.group === "job" && S.type) && !(P.group === "theme" && S.theme)){
+  if (sec === "captions" && P.group !== "none" && !flat(sec) && !(P.group === "job" && S.type) && !(P.group === "theme" && S.theme)){
     const g = {}; a.forEach(it => (g[P.group === "job" ? it.style : it.from] ||= []).push(it));
     const keys = P.group === "job" ? CAPSTYLES.map(t => t.id).filter(k => g[k]) : Object.keys(g).sort();
-    shown = keys.flatMap(k => g[k]);
+    shown = keys.flatMap(k => inRows(g[k]));
     return h + keys.map(k => { const t = CAPSTYLE[k], th = !t && themeOf(g[k][0]); return group(t ? t.label : k, t ? t.hint : th ? th.bestFor : "", th ? `<button class="quiet" data-act="open" data-id="${th.id}">Open theme</button>` : "") + grid(g[k]); }).join("");
   }
-  if (sec === "animations" && P.group !== "none" && !(P.group === "job" && S.type) && !(P.group === "theme" && S.theme)){
+  if (sec === "animations" && P.group !== "none" && !flat(sec) && !(P.group === "job" && S.type) && !(P.group === "theme" && S.theme)){
     const g = {}; a.forEach(it => (g[P.group === "job" ? it.type : it.from] ||= []).push(it));
     const keys = P.group === "job" ? TYPES.map(t => t.id).filter(k => g[k]) : Object.keys(g).sort();
-    shown = keys.flatMap(k => g[k]);
+    shown = keys.flatMap(k => inRows(g[k]));
     return h + keys.map(k => { const t = TYPE[k], th = !t && themeOf(g[k][0]); return group(t ? t.label : k, t ? t.hint : th ? th.bestFor : "", th ? `<button class="quiet" data-act="open" data-id="${th.id}">Open theme</button>` : "") + grid(g[k]); }).join("");
   }
   return h + grid(a, wide);
@@ -875,7 +908,7 @@ function guidePage(){
   const rt = renderTabs[guideTab] || renderTabs.hyperframes;
 
   return `<div class="head"><h1>How to use AI Video Library</h1></div>
-  <p class="hero-sub">Every caption, animation, and background in this library is a plain 1080x1920 HTML file with an editable <code>CONFIG</code> block at the top. No giant video packs, no paid plugins, and no full repo clone required.</p>
+  <p class="hero-sub">Every caption, animation, and background in this library is a plain HTML file with an editable <code>CONFIG</code> block at the top. Most are 1080x1920 for Reels, TikTok and Shorts; pieces marked 16:9 are 1920x1080 for YouTube and websites. No giant video packs, no paid plugins, and no full repo clone required.</p>
   <div class="guide">
     <div class="g-paths">
       <button class="g-path" data-act="jump" data-to="g-agent">
@@ -963,7 +996,7 @@ function guidePage(){
       <ul class="g-tips">
         <li><b>Direct downloads for audio &amp; cutouts</b>Open any Sound Effect, Music track, or transparent Asset and hit Download to drop the MP3 or PNG straight into CapCut, Premiere, or DaVinci.</li>
         <li><b>Direct item links &amp; prompts</b>Open any look, caption, animation, or track and click <b>Copy AI prompt</b>, or the link icon at the top to share a direct URL (<code>#item=...</code>) with your team.</li>
-        <li><b>Check Reels / TikTok safe zones</b>Open any caption or animation and turn on <b>Safe zone</b> to see if text stays clear of app buttons.</li>
+        <li><b>Check Reels / TikTok safe zones</b>Open any caption or animation and turn on <b>Safe zone</b> to see if text stays clear of app buttons. Wide pieces show the player controls instead.</li>
         <li><b>Transparent overlays via one script</b>Need a caption style over real footage in CapCut or Premiere? Run the Playwright + FFmpeg recipe above with <code>--transparent</code> to get a ready-to-drop <code>.mov</code> or <code>.webm</code>.</li>
       </ul>
     </section>
@@ -971,6 +1004,7 @@ function guidePage(){
     <section class="g-sec">
       <h2>Handy shortcuts &amp; tips</h2>
       <ul class="g-tips">
+        <li><b>Start from a whole video</b>Open <b>Full videos</b> for a finished film with its cuts, music and sound effects. Change its one CONFIG block, then render it like any other piece.</li>
         <li><b>Preview anywhere</b>Hover any card on desktop, or tap its play button on phones and tablets. On the home reel, move the mouse across a piece to scrub it.</li>
         <li><b>Change the backdrop</b>In the visualizer, switch a caption or animation to dark, light, transparent or gradient to see it without the stand-in footage.</li>
         <li><b>Scrub &amp; inspect code</b>Drag along the timeline to scrub, step one frame at a time, or slow it down. Open <b>View code and CONFIG</b> to copy just the editable block.</li>
@@ -996,6 +1030,7 @@ function guidePage(){
 const REEL = ["sg-price-in-gold","rc-loose-papers","echo-trail-box","sw-push-versus","mc-half-and-half","lt-split-flap-board","cn-behind-head-giant","paper-cutout","td-growing-shop","ec-dive-through-o","bp-exploded-layers","crg-laser-eye-beam","cartoon-laughing-fit","taped-labels","wb-bars-grow"];
 const HOMECAPS = ["marigold-mixed-lockup","footage-letters","taped-labels","sliced-word","scribble-circle","parchment-difference-script"];
 const HOMETHEMES = ["stone-gold","romance-comic","swiss-type","ember-coin","match-cut","teal-dusk"];
+const HOMEWIDE = ["saas-launch-16x9","sl-message-pileup","sl-app-hero-tilt","sl-bento-grid","sl-workflow-nodes"];
 const HOMECUTS = ["round-passion-flower","round-iris-hazel","cartoon-cheering","round-full-moon","round-gold-clock","eye","round-mandala","round-earth-americas","cartoon-shocked","round-stained-glass-rose","planet","round-sun-gold","round-dandelion","hands-typing","round-galaxy-pinwheel","round-turkey-tail-fungus","cartoon-pointing","round-total-eclipse","round-gold-dome","round-iris-blue","round-sea-anemone","hand-point","round-ferris-wheel","round-supernova-violet"];
 const HOMEPADS = ["whoosh-big","ka-ching","pop-up","riser","glitch","typing","stone-shatter","sparkle","record-scratch"];
 const HOMETRACKS = ["afro-house-rhythm","dark-synthwave","heist-groove","chillhop-bed","triumphant-strings-horns"];
@@ -1004,7 +1039,7 @@ const fill = (a, from, n) => [...a, ...from.filter(x => !a.includes(x))].slice(0
 
 function jobPieces(){
   /* one from each theme first, so the row shows range */
-  const mine = L.sections.animations.filter(it => it.type === homeJob && it.poster), seen = new Set();
+  const mine = L.sections.animations.filter(it => it.type === homeJob && it.poster && !isWide(it)), seen = new Set();
   return fill(mine.filter(it => !seen.has(it.from) && seen.add(it.from)), mine, 4);
 }
 const jobBody = () => `<div class="rail">${jobPieces().map(card).join("")}</div><div class="jobfoot"><span>${esc(TYPE[homeJob].hint)}</span><button class="quiet" data-act="job" data-type="${homeJob}">See all ${L.sections.animations.filter(it => it.type === homeJob).length}</button></div>`;
@@ -1014,9 +1049,10 @@ function home(){
   const X = L.sections, reel = bySlug(["captions","animations"], REEL), c = count(X.animations, it => it.type);
   const caps = fill(bySlug(["captions"], HOMECAPS), X.captions, 6), th = fill(bySlug(["themes"], HOMETHEMES), X.themes, 6);
   const cuts = fill(bySlug(["assets"], HOMECUTS), X.assets, 24), pads = fill(bySlug(["sfx"], HOMEPADS), X.sfx, 9), trks = fill(bySlug(["music"], HOMETRACKS), X.music, 5);
+  const wides = bySlug(["starters","animations"], HOMEWIDE);
   const skShow = SKILLS.filter(it => it.poster).slice(0, 4), skMore = skillSample(8);
   const see = (s, t) => `<button class="quiet" data-act="sec" data-sec="${s}">${t}</button>`;
-  shown = [...reel, ...caps, ...jobPieces(), ...th, ...X.backgrounds, ...cuts, ...pads, ...trks, ...skShow, ...skMore].filter((x, i, a) => a.indexOf(x) === i);
+  shown = [...reel, ...caps, ...jobPieces(), ...wides, ...th, ...X.backgrounds, ...cuts, ...pads, ...trks, ...skShow, ...skMore].filter((x, i, a) => a.indexOf(x) === i);
   return `<div class="home"><div class="intro"><h1>Moving parts for your next video</h1><div><p>${num(all.length)} captions, animations, themes, sounds and tracks. Each one is plain HTML or audio that your AI agent can pull in, reword and render.</p>
       <div class="cta"><button class="btn go" data-act="setupai" data-agent="any" data-cta>${I.copy}<span>Copy setup prompt</span></button><button class="btn" data-act="sec" data-sec="animations">Browse animations</button></div></div></div>
     <div class="reel" id="reel"><div class="reel-track">${reel.map(it => `<button class="cell" data-act="open" data-id="${it.id}" data-cell="${it.id}" aria-label="Open ${esc(it.title)}" style="--secs:${Math.max(1, it.dur)}"><span class="shot"><img src="${esc(it.poster)}" alt=""></span><span class="rule"><small>${len(it.dur)}</small></span><span class="needle"></span></button>`).join("")}</div></div>
@@ -1029,6 +1065,7 @@ function home(){
     ${group("Captions", "Word-timed styles to lay over a speaker", see("captions", `See all ${X.captions.length}`))}<div class="rail">${caps.map(card).join("")}</div>
     ${group("Animations", "Pick the job the shot has to do", see("animations", `See all ${X.animations.length}`))}
     <div class="jobs"><div class="joblist" role="group" aria-label="Job">${TYPES.filter(t => c[t.id]).map(t => `<button class="jobrow" data-act="homejob" data-type="${t.id}" aria-pressed="${homeJob === t.id}">${esc(t.label)}<i>${c[t.id]}</i></button>`).join("")}</div><div id="jobbody">${jobBody()}</div></div>
+    ${wides.length ? group("Widescreen", "A complete launch film and the 16:9 pieces it is built from", `<button class="quiet" data-act="wide">See all ${X.animations.filter(isWide).length} pieces</button>`) + `<div class="wide-home">${wides.map(card).join("")}</div>` : ""}
     ${group("Themes", "Whole looks, each with its own colours, type and matching pieces", see("themes", `See all ${X.themes.length}`))}<div class="themes-home">${th.map(card).join("")}</div>
     ${group("Sound", "", "")}<div class="soundhome"><div><h3>Effects${see("sfx", `See all ${X.sfx.length}`)}</h3><div class="pads">${pads.map(pad).join("")}</div></div><div><h3>Music${see("music", `See all ${X.music.length}`)}</h3><div>${trks.map(track).join("")}</div><div class="line">${Object.entries(count(X.music, it => it.category)).sort((a,b) => b[1]-a[1]).map(([k, n]) => `<button class="chip" data-act="mood" data-cat="${k}">${words(k)}<i>${n}</i></button>`).join("")}</div></div></div>
     ${group("Cutouts and round photos", "Props to drop on any scene, and circles that line up for match cuts", see("assets", `See all ${X.assets.length}`))}<div class="cuts">${cuts.map(it => `<button class="${isPhoto(it) ? "ph" : ""}" data-act="open" data-id="${it.id}" aria-label="${esc(it.title)}" title="${esc(it.title)}"><img loading="lazy" src="${esc(it.poster)}" alt=""></button>`).join("")}</div>
@@ -1039,7 +1076,7 @@ function home(){
 function results(){
   let h = "", total = 0; shown = [];
   for (const [s, l] of SECS){
-    const a = s === "skills" ? skillOrder(base(s)) : sorted(base(s)); if (!a.length) continue; total += a.length;
+    const a = s === "skills" ? skillOrder(base(s)) : inRows(sorted(base(s))); if (!a.length) continue; total += a.length;
     const n = s === "themes" ? 6 : s === "sfx" || s === "music" ? 8 : 12, part = a.slice(0, n); shown.push(...part);
     h += group(l, "", a.length > n ? `<button class="quiet" data-act="sec" data-sec="${s}">See all ${num(a.length)}</button>` : "") + (s === "sfx" || s === "music" ? rows(part) : grid(part, s === "themes"));
   }
@@ -1221,7 +1258,7 @@ async function loadCode(it){
   if (codeCache[it.id]) return renderCodeBox(it.id);
   if (!online){
     /* Pages opened from disk may not fetch files, so ask the running piece for its own script. */
-    if (it.section === "captions" || it.section === "animations"){ box.innerHTML = `<div class="words">Loading source</div>`; toLive("source"); }
+    if (it.section === "captions" || it.section === "animations" || it.section === "starters"){ box.innerHTML = `<div class="words">Loading source</div>`; toLive("source"); }
     else box.innerHTML = noCode(it, "Browsers block reading files when this page is opened from disk.");
     return;
   }
@@ -1252,6 +1289,7 @@ function itemPrompt(it){
   if (it.section === "themes") return `Use the "${it.title}" theme (${it.id}) from ai-video-library for this video. Read ${it.spec || it.path} first, install it via ${addCmd}, and build with its palette, typography, and matching components.`;
   if (it.section === "captions") return `Use the "${it.title}" caption style (${it.id}) from ai-video-library in this video. Install it via ${addCmd} and adapt the words and timestamps in CONFIG.`;
   if (it.section === "animations") return `Use the "${it.title}" animation (${it.id}) from ai-video-library in this video. Install it via ${addCmd} and adapt the copy and numbers in CONFIG.`;
+  if (it.section === "starters") return `Make a video from the "${it.title}" starter (${it.id}) in ai-video-library. Install it via ${addCmd}, then ask me for my product name, tagline, colours, screenshot, features, real numbers and quotes, and put them in CONFIG. Every name, quote and number in it now is made up, so leave none of them in. Keep the scene times on the beat and render it as starters/README.md describes.`;
   return `Use the "${it.title}" ${ONE[it.section]} (${it.id}) from ai-video-library in this video (${addCmd}).`;
 }
 
@@ -1264,6 +1302,7 @@ const BDS = [["own","As made"],["dark","Dark studio"],["light","Light paper"],["
 const isSound = it => it.section === "sfx" || it.section === "music";
 const hasTl = it => !!it.live && it.live.via !== "background";
 const canCut = it => it.section === "captions" || it.section === "animations";
+const shape = it => it.width ? `${it.aspect}, ${it.width} x ${it.height}` : "";
 const bdNow = it => it.section === "assets" ? V.abd : canCut(it) ? V.bd : "own";
 const rateSeg = () => `<div class="seg" role="group" aria-label="Speed">${RATES.map(r => `<button data-act="rate" data-v="${r}" aria-pressed="${V.rate === r}">${r}x</button>`).join("")}</div>`;
 function bdSeg(it){
@@ -1272,13 +1311,14 @@ function bdSeg(it){
 }
 function stageHtml(it){
   const s = it.section, at = shown.indexOf(it);
-  const peek = (x, by) => x && x.section === s && x.poster ? `<button class="peek${isWide(x) ? " wide" : ""}" data-act="step" data-by="${by}" aria-label="${by < 0 ? "Previous" : "Next"}: ${esc(x.title)}" title="${esc(x.title)}"><img src="${esc(x.poster)}" alt=""></button>` : `<span class="peek none"></span>`;
+  const peek = (x, by) => x && x.section === s && x.poster && !isWide(x) ? `<button class="peek" data-act="step" data-by="${by}" aria-label="${by < 0 ? "Previous" : "Next"}: ${esc(x.title)}" title="${esc(x.title)}"><img src="${esc(x.poster)}" alt=""></button>` : `<span class="peek none"></span>`;
   if (isSound(it)) return `<div class="viz" id="viz"><canvas></canvas><input type="range" id="ascrub" min="0" max="1000" value="0" aria-label="Seek in ${esc(it.title)}"></div>
     <div class="deck"><div class="ctrl"><div class="set"><button class="ic" data-act="arestart" aria-label="Restart" title="Restart">${I.restart}</button>${playBtn(it)}<button class="ic" data-act="aloop" aria-pressed="${V.aloop}" aria-label="Loop" title="Loop">${I.loop}</button></div><span class="tm" id="au-time">0.0s / ${len(it.dur)}</span>${rateSeg()}<label class="vol push">${I.vol}<span class="sr">Volume</span><input type="range" id="vol" min="0" max="1" step=".02" value="${V.vol}"></label></div></div>`;
-  if (it.live) return `<div class="stage">${peek(shown[at - 1], -1)}<div class="live${isWide(it) ? " wide" : safeZone ? " safe-on" : ""}" data-bd="${bdNow(it)}"><iframe id="live" src="${esc(it.live.page)}${hasTl(it) && calm.matches ? "#play=0" : ""}" title="Live preview of ${esc(it.title)}"></iframe>${SAFE_SVG}</div>${peek(at < 0 ? null : shown[at + 1], 1)}</div>
+  const hd = isWide(it), side = (x, by) => hd ? "" : peek(x, by);
+  if (it.live) return `<div class="stage ${hd ? "hd" : ""}">${side(shown[at - 1], -1)}<div class="live ${hd ? "hd " : ""}${safeZone ? "safe-on" : ""}" data-bd="${bdNow(it)}"><iframe id="live" src="${esc(it.live.page)}${hasTl(it) && calm.matches ? "#play=0" : ""}" title="Live preview of ${esc(it.title)}" allow="autoplay"></iframe>${hd ? SAFE_WIDE : SAFE_SVG}</div>${side(at < 0 ? null : shown[at + 1], 1)}</div>
     <div class="deck">${hasTl(it) ? `<div class="lanes" id="lanes" title="Each bar is one move in the timeline"><canvas></canvas><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Scrub the timeline"></div>` : ""}
     <div class="ctrl">${hasTl(it) ? `<div class="set"><button class="ic" data-act="restart" aria-label="Restart" title="Restart">${I.restart}</button><button class="ic" data-act="nudge" data-by="-1" aria-label="Back one frame" title="Back one frame ( , )">${I.prevf}</button><button class="play" id="tl-play" data-act="tlplay" aria-label="Pause">${I.pause}</button><button class="ic" data-act="nudge" data-by="1" aria-label="Forward one frame" title="Forward one frame ( . )">${I.nextf}</button><button class="ic" data-act="loop" aria-pressed="${V.loop}" aria-label="Loop" title="Loop ( L )">${I.loop}</button></div><span class="tm" id="tl-time"></span>${rateSeg()}` : ""}
-      <div class="set push" style="gap:14px;flex-wrap:wrap">${canCut(it) ? bdSeg(it) : ""}${isWide(it) ? "" : `<button class="szb" data-act="safezone" aria-pressed="${safeZone}" title="Show where Reels, TikTok and Shorts put their buttons">${I.safe}<span>Safe zone</span></button>`}</div></div></div>`;
+      <div class="set push" style="gap:14px;flex-wrap:wrap">${canCut(it) ? bdSeg(it) : ""}${it.audio ? `<button class="szb" data-act="sound" aria-pressed="${soundOn}">${soundOn ? I.vol : I.mute}<span>Sound</span></button>` : ""}<button class="szb" data-act="safezone" aria-pressed="${safeZone}" title="${hd ? "Show where video players put their controls" : "Show where Reels, TikTok and Shorts put their buttons"}">${I.safe}<span>Safe zone</span></button></div></div></div>`;
   if (isPhoto(it)) return `<div class="stage">${peek(shown[at - 1], -1)}<div class="live"><img src="${esc(it.url)}" alt="${esc(it.title)}"></div>${peek(at < 0 ? null : shown[at + 1], 1)}</div>`;
   if (s === "assets") return `<div class="stage"><div class="live asset" data-bd="${bdNow(it)}"><img src="${esc(it.url)}" alt="${esc(it.title)}"></div></div><div class="deck"><div class="ctrl">${bdSeg(it)}</div></div>`;
   return `<div class="stage">${thumb(it) ? `<div class="live auto"><img src="${esc(thumb(it))}" alt=""></div>` : `<div class="tryit">${SKICON[it.slug] || SKICON[it.types?.[0]] || I.skills}<p>${esc(it.try)}</p><span>What you ask your agent once it is installed</span></div>`}</div>`;
@@ -1287,22 +1327,24 @@ const copyRow = (text, label, said) => `<div class="path"><span>${esc(text)}</sp
 
 function itemPanel(it){
   const s = it.section, snd = isSound(it), th = themeOf(it), at = shown.indexOf(it);
-  const hasCode = s === "captions" || s === "animations" || s === "backgrounds" || (s === "themes" && !!it.css);
+  const hasCode = s === "captions" || s === "animations" || s === "starters" || s === "backgrounds" || (s === "themes" && !!it.css);
   const kv = [];
-  if (s === "captions") kv.push(["Style", CAPSTYLE[it.style]?.label || it.style], ["Motion", it.motion], ["Layout", it.where === "full" ? "Full screen" : "With a speaker"], ["Theme", it.from], ["Length", len(it.dur || 0)]);
-  if (s === "animations") kv.push(["Job", TYPE[it.type]?.label || it.type], ["Layout", it.where === "full" ? "Full screen" : "With a speaker"], ["Theme", it.from], ["Length", len(it.dur || 0)]);
+  if (s === "captions") kv.push(["Style", CAPSTYLE[it.style]?.label || it.style], ["Motion", it.motion], ["Layout", it.where === "full" ? "Full screen" : "With a speaker"], ["Theme", it.from], ["Shape", shape(it)], ["Length", len(it.dur || 0)]);
+  if (s === "animations") kv.push(["Job", TYPE[it.type]?.label || it.type], ["Layout", it.where === "full" ? "Full screen" : "With a speaker"], ["Theme", it.from], ["Shape", shape(it)], ["Length", len(it.dur || 0)]);
+  if (s === "starters") kv.push(["Best for", it.bestFor], ["Shape", shape(it)], ["Length", len(it.dur)], ["Sound", it.audio ? "Music and sound effects, on the page" : "None"]);
   if (s === "backgrounds") kv.push(["Motion", it.kind === "animated" ? "Moving" : "Still"], ["Aspect", it.aspect], ["Best for", it.bestFor]);
   if (s === "assets") kv.push(["Pack", it.pack], ["Best for", it.bestFor]);
   if (s === "sfx") kv.push(["Category", words(it.category)], ["Length", len(it.dur)], ["Peak", it.peak != null ? it.peak + " dB" : ""], ["Source", "Synthesized with Python (sfx/synth/make_sfx.py)"]);
   if (s === "music") kv.push(["Mood", words(it.category)], ["Length", len(it.dur)], ["Peak", it.peak != null ? it.peak + " dB" : ""], ["Source", "AI-generated instrumental"]);
-  if (s === "themes") kv.push(["Best for", it.bestFor], ["Usage", it.how]);
+  if (s === "themes") kv.push(["Best for", it.bestFor], ["Shape", shape(it)], ["Usage", it.how]);
   if (s === "skills") kv.push(["Type", it.types.map(t => SKTYPE[t].label).join(", ")], ["Made by", it.author], ["Licence", it.license], ["Tested", it.tested]);
   kv.push(["Tags", (it.tags || []).join(", ")]);
 
   const mates = s === "captions" ? L.sections.captions.filter(x => x.style === it.style && x.id !== it.id && x.poster)
     : s === "animations" ? L.sections.animations.filter(x => x.from === it.from && x.id !== it.id && x.poster)
     : s === "assets" ? L.sections.assets.filter(x => x.pack === it.pack && x.id !== it.id && x.poster)
-    : s === "themes" ? [...capsOf(it), ...movesOf(it)].filter(x => x.poster) : [];
+    : s === "themes" ? [...L.sections.starters.filter(x => x.theme === it.id), ...capsOf(it), ...movesOf(it)].filter(x => x.poster)
+    : s === "starters" && th ? movesOf(th).filter(x => x.poster) : [];
   const alike = s === "skills" ? SKILLS.filter(x => x.id !== it.id && x.types.includes(it.types[0])).slice(0, 6) : [];
   const pal = it.palette?.length ? it.palette : th?.palette, skCmd = s === "skills" ? skillInstallCmd(it) : "", cli = `npx github:Aaryan6/ai-video-library add ${it.id}`;
   const second = s === "assets" || snd ? `<a class="btn" href="${esc(it.url)}" download>${I.down}<span>Download ${snd ? "MP3" : "image"}</span></a>`
@@ -1320,7 +1362,7 @@ function itemPanel(it){
     ${it.fonts?.length ? `<div><span class="lab">Fonts</span><div class="fonts">${it.fonts.map(f => `<button class="font" data-act="copy" data-text="${esc(f)}" data-said="${esc(f)} copied" title="Copy font name"><b${FONTFILES[f] ? ` style="font-family:'Spec ${esc(f)}'"` : ""}>Ag</b>${esc(f)}</button>`).join("")}</div></div>` : ""}
     ${hasCode ? `<details class="sect" id="code-details"><summary>${s === "themes" ? "View theme.css" : "View code and CONFIG"}</summary><div id="code-viewer"></div></details>` : ""}
     ${it.previews?.length ? `<div class="sect"><h3>Stills</h3><div class="mini w">${it.previews.map(p => `<button data-act="zoom" data-src="${esc(p)}" aria-label="Enlarge still"><img loading="lazy" src="${esc(p)}" alt=""></button>`).join("")}</div></div>` : ""}
-    ${mates.length ? `<div class="sect"><h3>${s === "themes" ? `${plural(mates.length, "matching piece")}` : s === "captions" ? `More ${esc((CAPSTYLE[it.style]?.label || "").toLowerCase())}` : `More from ${esc(it.from || it.pack)}`}</h3><div class="mini ${s === "assets" ? (isPhoto(it) ? "sq ph" : "sq") : ""}">${mates.slice(0, s === "themes" ? 30 : 10).map(x => `<button${isWide(x) ? ' class="wide"' : ""} data-act="open" data-id="${x.id}" title="${esc(x.title)}" aria-label="${esc(x.title)}"><img loading="lazy" src="${esc(x.poster)}" alt=""></button>`).join("")}</div></div>` : ""}
+    ${mates.length ? `<div class="sect"><h3>${s === "themes" ? `${plural(mates.length, "matching piece")}` : s === "starters" ? "Its scenes, one by one" : s === "captions" ? `More ${esc((CAPSTYLE[it.style]?.label || "").toLowerCase())}` : `More from ${esc(it.from || it.pack)}`}</h3><div class="mini ${s === "assets" ? (isPhoto(it) ? "sq ph" : "sq") : mates.every(isWide) ? "hd" : ""}">${mates.slice(0, s === "themes" ? 30 : mates.every(isWide) ? 15 : 10).map(x => `<button data-act="open" data-id="${x.id}" title="${esc(x.title)}" aria-label="${esc(x.title)}"><img loading="lazy" src="${esc(x.poster)}" alt=""></button>`).join("")}</div></div>` : ""}
     ${th ? `<div><button class="quiet" data-act="open" data-id="${th.id}">Open the ${esc(th.title)} theme</button></div>` : ""}
     <div class="sect"><h3>Details</h3><dl>${kv.filter(x => x[1]).map(([k, x]) => `<dt>${k}</dt><dd>${esc(x)}</dd>`).join("")}</dl>
       ${it.prompt ? `<div><span class="lab">Prompt and notes</span><div class="words">${esc(it.prompt)}</div></div>` : ""}
@@ -1337,7 +1379,7 @@ function heard(d){
   const it = byId[panel?.id]; if (!it) return;
   if (d.hfp === "ready"){
     Object.assign(tlState, {dur:+d.duration || 0, a:+d.a || 0, b:+d.b || +d.duration, t:+d.a || 0, tweens:d.tweens || [], playing:!calm.matches});
-    toLive("rate", {v:V.rate}); toLive("loop", {v:V.loop}); toLive("cutout", {v:bdNow(it) !== "own"});
+    toLive("rate", {v:V.rate}); toLive("loop", {v:V.loop}); toLive("cutout", {v:bdNow(it) !== "own"}); if (it.audio && soundOn) toLive("unmute");
     if (calm.matches) toLive("seek", {t:tlState.dur * .5});
     syncDeck();
   } else if (d.hfp === "time"){ tlState.t = +d.t || 0; syncDeck(); }
@@ -1441,6 +1483,7 @@ function step(by){ const i = shown.findIndex(x => x.id === panel?.id), n = shown
 const setRate = r => { V.rate = r; keepV(); toLive("rate", {v:r}); if (panel?.id === air) au.playbackRate = r; $$("[data-act=rate]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === r)); };
 const ACT = {
   sec: d => visit(d.sec, {}), job: d => visit("animations", {type:d.type}), mood: d => visit("music", {cat:d.cat}),
+  wide: () => visit("animations", {aspect:"16:9"}),
   homejob: d => setJob(d.type),
   reelplay: () => { Reel.want = !Reel.want; Reel.sync(); }, reelopen: () => open(Reel.piece().id),
   guidetab: d => { guideTab = d.tab; main(); },
@@ -1457,7 +1500,8 @@ const ACT = {
   rate: d => setRate(+d.v),
   loop: () => { V.loop = !V.loop; keepV(); toLive("loop", {v:V.loop}); $("[data-act=loop]")?.setAttribute("aria-pressed", V.loop); },
   backdrop: d => { const it = byId[panel.id]; V[it.section === "assets" ? "abd" : "bd"] = d.v; keepV(); $("#panel .live").dataset.bd = d.v; toLive("cutout", {v:d.v !== "own"}); $$(".bd").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === d.v)); },
-  safezone: () => { safeZone = !safeZone; store.set("avl-safe-zone", safeZone); $("#panel .live:not(.wide)")?.classList.toggle("safe-on", safeZone); $("[data-act=safezone]")?.setAttribute("aria-pressed", safeZone); },
+  sound: (d, e, t) => { soundOn = !soundOn; toLive(soundOn ? "unmute" : "mute"); t.setAttribute("aria-pressed", soundOn); t.firstElementChild.outerHTML = soundOn ? I.vol : I.mute; if (soundOn) au.pause(); },
+  safezone: () => { safeZone = !safeZone; store.set("avl-safe-zone", safeZone); $("#panel .live")?.classList.toggle("safe-on", safeZone); $("[data-act=safezone]")?.setAttribute("aria-pressed", safeZone); },
   arestart: () => play(byId[panel.id], 0),
   aloop: () => { V.aloop = !V.aloop; keepV(); if (air === panel.id) au.loop = V.aloop; $("[data-act=aloop]").setAttribute("aria-pressed", V.aloop); },
   stopsound: () => { au.pause(); air = null; $("#dock").dataset.id = ""; $$(".wave").forEach(w => w.style.setProperty("--p", "0%")); marks(); },

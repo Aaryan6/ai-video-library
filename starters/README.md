@@ -1,6 +1,6 @@
 # Render your first MP4 in 2 minutes
 
-Every caption, animation, and background in AI Video Library is a plain HTML file (1080x1920, or 1920x1080 for the 16:9 packs) with one paused GSAP timeline exposed on `window.__timelines[id]` and a `CONFIG` object at the top.
+Every caption, animation, and background in AI Video Library is a plain HTML file (1080x1920, or 1920x1080 for pieces marked 16:9) with one paused GSAP timeline exposed on `window.__timelines[id]` and a `CONFIG` object at the top.
 
 That means any tool that can open a browser page and call `window.__timelines[id].seek(t)` can render it frame-by-frame into a crisp MP4. Pick whichever stack you already use.
 
@@ -21,6 +21,63 @@ python skill/scripts/lib.py use cap-amber-skewed-glow ./my-video
 ```
 
 Open `./my-video/captions/amber-skewed-glow/caption.html` and edit the `CONFIG` block at the top with your own words, timestamps, or colors.
+
+---
+
+## The 16:9 SaaS launch film
+
+[`saas-launch-16x9/index.html`](saas-launch-16x9/index.html) is a whole 30-second product launch video at 1920x1080, with music and sound effects already placed on the cuts. Copy it with everything it needs:
+
+```bash
+npx github:Aaryan6/ai-video-library add starter-saas-launch-16x9 ./my-launch
+# or
+python skill/scripts/lib.py use starter-saas-launch-16x9 ./my-launch
+```
+
+Open `./my-launch/starters/saas-launch-16x9/index.html`. Everything you change is in the one `CONFIG` block at the top:
+
+| Scene | Starts | CONFIG keys |
+|---|---:|---|
+| Messages pile up | 0.0 s | `messages`, `more`, `moreLabel` |
+| The question | 3.0 s | `question` |
+| Product name, on the drop | 5.9 s | `brand`, `intro`, `tagline` |
+| The product window | 7.9 s | `app`, `heroTitle`, `heroCards` |
+| Cursor close-up | 10.3 s | `spotlight` |
+| Prompt typed in macro | 12.3 s | `promptLabel`, `promptPlaceholder`, `prompt`, `promptTools` |
+| Workflow | 14.8 s | `workflow`, `workflowTitle` |
+| Feature grid | 17.2 s | `features` |
+| Three numbers | 19.7 s | `stats` |
+| Customer quotes | 23.1 s | `quotes`, `proofTitle` |
+| Logo and button | 25.6 s | `cta` |
+
+- **Colours:** set `CONFIG.colors` and every scene follows.
+- **Honest content:** the Marlo brand, the people, the quotes and the numbers are made up. Use your own real ones. No quotes or measured results yet? Fill those two scenes with plain facts, such as languages supported, minutes to set up, or what each feature does.
+- **Timing:** scene starts sit on the beats of the music (`AT`, under CONFIG). If you change the track, move `AT` and the sound cues with it.
+- **Sound:** the music and every sound effect are `<audio data-start data-duration data-media-start data-volume>` elements in the page, from `music/` and `sfx/synth/`. HyperFrames and `render.py` both read them.
+
+Render it:
+
+```bash
+# HyperFrames: picks up the picture and the audio elements
+cd ./my-launch/starters/saas-launch-16x9 && npx hyperframes render index.html -o launch.mp4
+
+# Playwright + FFmpeg: mixes the page's own audio into the video
+python starters/playwright-ffmpeg/render.py ./my-launch/starters/saas-launch-16x9/index.html launch.mp4
+
+# Only the sound, as one file (for Remotion or an editor)
+python starters/playwright-ffmpeg/render.py ./my-launch/starters/saas-launch-16x9/index.html mix.wav
+```
+
+In Remotion, make the composition 1920x1080, 30 fps, 900 frames, copy `./my-launch` into `public/`, and play the mixed sound next to the picture:
+
+```tsx
+<>
+  <LibraryComponent src="my-launch/starters/saas-launch-16x9/index.html" compositionId="saas-launch-16x9" />
+  <Audio src={staticFile("mix.wav")} />
+</>
+```
+
+Need only one scene? Each is a separate 16:9 piece: `lib.py find --in animations --aspect 16:9`.
 
 ---
 
@@ -81,6 +138,8 @@ python starters/playwright-ffmpeg/render.py \
   --fps 30 \
   --audio voiceover.mp3
 ```
+
+The frame size comes from the page, so 9:16 and 16:9 pieces need no extra flag. If a page has its own `<audio data-start>` elements they are mixed in; use `--audio` to replace them or `--silent` to leave them out.
 
 Pass `--transparent` to render a transparent `.mov` (ProRes 4444) or `.webm` (VP9 with alpha) overlay you can drop straight onto footage in CapCut, Premiere Pro, or DaVinci Resolve.
 

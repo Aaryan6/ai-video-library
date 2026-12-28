@@ -8,6 +8,7 @@ Indexes self-contained live HTML/CSS/GSAP building blocks inside this repo:
   assets/                 shared fonts/vendor + transparent graphic asset packs
   sfx/                    original code-synthesized sound effects (MP3 + generator script)
   music/                  AI-generated instrumental music tracks (MP3 + manifest.json)
+  starters/<slug>/        complete runnable films with sound (index.html + meta.json + poster.jpg)
   skills/skills.json      list of agent skills that make videos (links only, the skills live in other repos)
 
 Writes:
@@ -104,6 +105,17 @@ def nice(stem: str) -> str:
     return re.sub(r"\s+", " ", s).strip()[:80]
 
 
+def frame(html: Path) -> dict:
+    """Canvas size of a piece, read from data-width / data-height on its stage (1080x1920 when absent)."""
+    text = html.read_text(encoding="utf-8", errors="ignore")
+    tag = re.search(r"<[^>]*\bdata-composition-id\b[^>]*>", text)
+    size = {k: re.search(rf'\bdata-{k}=["\']?(\d+)', tag[0]) if tag else None for k in ("width", "height")}
+    w = int(size["width"][1]) if size["width"] else 1080
+    h = int(size["height"][1]) if size["height"] else 1920
+    g = math.gcd(w, h) or 1
+    return {"aspect": f"{w // g}:{h // g}", "width": w, "height": h}
+
+
 def anim_types() -> dict:
     p = ROOT / "animations" / "types.json"
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"types": [], "items": {}}
@@ -143,6 +155,7 @@ def build_captions() -> list[dict]:
             "path": html_rel,
             "url": rel_url(html_rel),
             "poster": rel_url(poster_rel) if poster_rel else None,
+            **frame(html_path),
             "dur": dur,
             "palette": m.get("palette", []),
             "fonts": m.get("fonts", []),
@@ -190,10 +203,10 @@ def build_animations() -> list[dict]:
                 "path": html_rel,
                 "url": rel_url(html_rel),
                 "poster": rel_url(poster_rel) if poster_rel else None,
+                **frame(html_path),
                 "dur": dur,
                 "desc": c.get("whenToUse", ""),
                 "tags": c.get("tags", []),
-                "aspect": c.get("aspect") or m.get("aspect") or "9:16",
                 "type": c.get("type") or known[0] or guess,
                 "where": c.get("where") or known[1] or ("speaker" if speaker else "full"),
                 "added": made(html_path),
@@ -233,8 +246,8 @@ def build_themes() -> list[dict]:
             "title": m["title"],
             "bestFor": m.get("bestFor", ""),
             "desc": m.get("desc", ""),
-            "aspect": m.get("aspect") or "9:16",
             "palette": m.get("palette", []),
+            **(frame(ph) if preview_rel else {}),
             "path": preview_rel or spec_rel,
             "spec": spec_rel,
             "specText": spec_text,
@@ -390,6 +403,42 @@ def build_music() -> list[dict]:
     return items
 
 
+def build_starters() -> list[dict]:
+    """Complete films: every scene, cut and sound in one page with one CONFIG."""
+    items: list[dict] = []
+    for mf in sorted((ROOT / "starters").glob("*/meta.json")):
+        sdir = mf.parent
+        m = json.loads(mf.read_text(encoding="utf-8"))
+        slug = m.get("slug") or sdir.name
+        html_path = sdir / m.get("file", "index.html")
+        if not html_path.is_file():
+            continue
+        html_rel = rel(html_path)
+        poster_p = sdir / m.get("poster", "poster.jpg")
+        dur = float(m["duration"])
+        items.append({
+            "id": m.get("id") or ("starter-" + slug),
+            "section": "starters",
+            "slug": slug,
+            "title": m.get("title") or nice(slug),
+            "from": "Starter film",
+            "theme": m.get("theme"),
+            "path": html_rel,
+            "url": rel_url(html_rel),
+            "poster": rel_url(poster_p) if poster_p.is_file() else None,
+            **frame(html_path),
+            "dur": dur,
+            "audio": bool(re.search(r"<audio\b", html_path.read_text(encoding="utf-8"))),
+            "bestFor": m.get("bestFor", ""),
+            "desc": m.get("desc", ""),
+            "palette": m.get("palette", []),
+            "tags": m.get("tags", []),
+            "added": m.get("added") or made(html_path),
+            "live": {"page": rel_url(html_rel), "a": 0, "b": dur, "via": "starter"},
+        })
+    return items
+
+
 def skill_types() -> list[dict]:
     p = ROOT / "skills" / "skills.json"
     return json.loads(p.read_text(encoding="utf-8")).get("types", []) if p.exists() else []
@@ -454,6 +503,7 @@ def main() -> None:
         "assets": build_assets(),
         "sfx": build_sfx(),
         "music": build_music(),
+        "starters": build_starters(),
     }
     catalog = {
         "name": "AI Video Library",
