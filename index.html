@@ -620,6 +620,7 @@ let safeZone = !!store.get("avl-safe-zone", false);
 const V = Object.assign({rate:1, loop:true, bd:"own", abd:"check", aloop:false, vol:1}, store.get("avl-player", {}));
 const keepV = () => store.set("avl-player", V);
 const online = location.protocol !== "file:";
+const phTrack = (ev, props) => { try { window.posthog?.capture?.(ev, props); } catch {} };
 const calm = matchMedia("(prefers-reduced-motion:reduce)"), isTouch = () => matchMedia("(hover:none)").matches;
 
 /* ---------- state ---------- */
@@ -633,7 +634,7 @@ const hash = () => "#" + new URLSearchParams(Object.entries(S).filter(([k, x]) =
 const viewKey = () => JSON.stringify({...S, item:""});
 function syncUrl(push){ const h = hash(), clean = h === "#" ? "" : h; if ((location.hash || "") === clean) return; history[push ? "pushState" : "replaceState"](null, "", clean || location.pathname + location.search); }
 function go(patch){ Object.assign(S, patch); const h = hash(); if (location.hash !== h && !(h === "#" && !location.hash)) location.hash = h; else render(); }
-function visit(sec, patch){ if (panel) shut(); S.item = ""; go({...NAV, q:S.q, sec, ...patch}); scrollTo(0, 0); }
+function visit(sec, patch){ if (panel) shut(); S.item = ""; go({...NAV, q:S.q, sec, ...patch}); scrollTo(0, 0); phTrack("section_view", {section:sec, ...(patch?.type ? {filter:patch.type} : patch?.cat ? {filter:patch.cat} : patch?.aspect ? {filter:patch.aspect} : {})}); }
 const pref = (k, x) => { P[k] = x; store.set("avl-view2", P); };
 
 /* ---------- finding ---------- */
@@ -1157,7 +1158,7 @@ function graph(){
 }
 function play(it, at){
   if (air === it.id && at == null){ if (au.paused){ graph(); au.play(); } else au.pause(); return; }
-  if (air !== it.id){ au.src = it.url; air = it.id; const open = panel?.id === it.id; au.loop = open && V.aloop; au.playbackRate = au.defaultPlaybackRate = open ? V.rate : 1; }
+  if (air !== it.id){ au.src = it.url; air = it.id; const open = panel?.id === it.id; au.loop = open && V.aloop; au.playbackRate = au.defaultPlaybackRate = open ? V.rate : 1; phTrack("audio_play", {id:it.id, section:it.section, title:it.title}); }
   graph();
   au.play().then(() => { if (at != null && au.duration) au.currentTime = at * au.duration; }).catch(e => { if (e.name !== "AbortError") toast("Could not play this audio file."); });
   marks();
@@ -1471,9 +1472,10 @@ function open(id, fromUrl){
   if (!byId[id]) return;
   if (!panel) backTo = document.activeElement;
   stopCard(pinnedCard); stopCard(hov);
-  const fresh = !panel; panel = {id}; S.item = id;
+  const fresh = !panel, it = byId[id]; panel = {id}; S.item = id;
   if (!fromUrl) syncUrl(fresh);
   drawPanel();
+  phTrack("item_open", {id, section:it.section, title:it.title, ...(it.from ? {theme:it.from} : {}), source:fromUrl ? "link" : "click"});
 }
 function shut(){ const was = panel?.id; panel = null; S.item = ""; if (was === air){ au.loop = false; au.playbackRate = 1; } drawPanel(); }
 function close(){ if (!panel) return; shut(); syncUrl(); backTo?.isConnected && backTo.focus({preventScroll:true}); }
@@ -1488,7 +1490,7 @@ const ACT = {
   reelplay: () => { Reel.want = !Reel.want; Reel.sync(); }, reelopen: () => open(Reel.piece().id),
   guidetab: d => { guideTab = d.tab; main(); },
   jump: d => document.getElementById(d.to)?.scrollIntoView({behavior:calm.matches ? "auto" : "smooth", block:"start"}),
-  setupai: (d, e, t) => { const label = {claude:"Claude Code", chatgpt:"Codex / ChatGPT", cursor:"Cursor / Windsurf / OpenCode", antigravity:"Antigravity"}[d.agent] || "your AI agent"; copy(setupPrompt(d.agent), `Setup prompt copied. Paste it into ${label}`);
+  setupai: (d, e, t) => { const label = {claude:"Claude Code", chatgpt:"Codex / ChatGPT", cursor:"Cursor / Windsurf / OpenCode", antigravity:"Antigravity"}[d.agent] || "your AI agent"; copy(setupPrompt(d.agent), `Setup prompt copied. Paste it into ${label}`); phTrack("setup_copy", {agent:d.agent || "any", via:"prompt"});
     /* the main button also says so itself, where the visitor is looking */
     if ("cta" in d){ t.innerHTML = `${I.check}<span>Copied, now paste it</span>`; clearTimeout(t.back); t.back = setTimeout(() => { t.innerHTML = `${I.copy}<span>Copy setup prompt</span>`; }, 4000); } },
   hidesetup: (d, e, t) => { hideSetup = true; store.set("avl-hide-setup", true); t.closest(".setup-bar").remove(); },
@@ -1506,16 +1508,19 @@ const ACT = {
   aloop: () => { V.aloop = !V.aloop; keepV(); if (air === panel.id) au.loop = V.aloop; $("[data-act=aloop]").setAttribute("aria-pressed", V.aloop); },
   stopsound: () => { au.pause(); air = null; $("#dock").dataset.id = ""; $$(".wave").forEach(w => w.style.setProperty("--p", "0%")); marks(); },
   codetab: d => renderCodeBox(d.id, d.tab),
-  copycode: d => { const c = codeCache[d.id], cfg = $("#code-viewer").dataset.tab === "config"; if (c) copy(cfg ? c.config : c.full, cfg ? "CONFIG copied" : "Code copied"); },
-  copylink: d => copy(`${location.href.split("#")[0]}#item=${encodeURIComponent(d.id)}`, "Link copied"),
+  copycode: d => { const c = codeCache[d.id], cfg = $("#code-viewer").dataset.tab === "config"; if (c){ copy(cfg ? c.config : c.full, cfg ? "CONFIG copied" : "Code copied"); phTrack("item_copy", {id:d.id, section:byId[d.id]?.section, kind:cfg ? "config" : "code"}); } },
+  copylink: d => { copy(`${location.href.split("#")[0]}#item=${encodeURIComponent(d.id)}`, "Link copied"); phTrack("item_copy", {id:d.id, section:byId[d.id]?.section, kind:"link"}); },
   play: d => { cur = d.id; play(byId[d.id]); },
   /* very short sounds always start at the beginning, there is nothing to seek to */
   seek: (d, e, t) => { const r = t.getBoundingClientRect(), it = byId[d.id]; cur = d.id; play(it, it.dur < 1 ? 0 : (e.clientX - r.left) / r.width); },
   copy: (d, e, t) => {
     copy(d.text, d.said);
+    if (t.classList.contains("setup-cmd")) phTrack("setup_copy", {agent:"cli", via:"cmd"});
+    else if (panel?.id) phTrack("item_copy", {id:panel.id, section:byId[panel.id]?.section, kind:d.said || "copy"});
+    else if (t.classList.contains("sk-cmd")) phTrack("item_copy", {section:"skills", kind:"skill_cmd", text:d.text});
     if (t.classList.contains("sk-cmd")){ t.classList.add("done"); t.lastElementChild.outerHTML = I.check; setTimeout(() => { t.classList.remove("done"); t.lastElementChild.outerHTML = I.copy; }, 1600); }
   },
-  copyprompt: d => copy(itemPrompt(byId[d.id]), "Prompt copied. Paste it into your AI agent"),
+  copyprompt: d => { const it = byId[d.id]; copy(itemPrompt(it), "Prompt copied. Paste it into your AI agent"); phTrack("item_copy", {id:d.id, section:it?.section, kind:"prompt"}); },
   zoom: d => { $("#box img").src = d.src; $("#box").classList.add("show"); },
 };
 document.addEventListener("click", e => {
@@ -1529,12 +1534,13 @@ document.addEventListener("change", e => {
 let wasPlaying = false;
 document.addEventListener("pointerdown", e => { if (e.target.id === "scrub"){ wasPlaying = tlState.playing; toLive("pause"); } });
 document.addEventListener("pointerup", e => { if (wasPlaying){ wasPlaying = false; toLive("play"); } });
+let searchT;
 document.addEventListener("input", e => {
   const t = e.target;
   if (t.id === "scrub") return seekTo(tlState.a + t.value / 1000 * span());
   if (t.id === "ascrub"){ const it = byId[panel.id]; if (air === it.id && au.duration) au.currentTime = t.value / 1000 * au.duration; else play(it, t.value / 1000); return; }
   if (t.id === "vol"){ au.volume = V.vol = +t.value; keepV(); return; }
-  if (t.id === "q"){ S.q = t.value.trim(); syncUrl(); main(); side(); if (scrollY > 200) scrollTo(0, 0); }
+  if (t.id === "q"){ S.q = t.value.trim(); syncUrl(); main(); side(); if (scrollY > 200) scrollTo(0, 0); clearTimeout(searchT); if (S.q) searchT = setTimeout(() => phTrack("search", {query:S.q, results:SECS.reduce((n, [s]) => n + base(s).length, 0)}), 700); }
   if (t.id === "size"){ pref("size", +t.value); document.body.style.setProperty("--card", t.value + "px"); $("#content").classList.toggle("small", t.value < 170); }
 });
 /* phones: drag the top bar down to close */
