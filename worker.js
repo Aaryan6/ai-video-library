@@ -36,7 +36,10 @@ function buildSnippet(key, uiHost) {
     ui_host: uiHost,
     persistence: "memory",
     person_profiles: "identified_only",
-    autocapture: false,
+    autocapture: {
+      dom_event_allowlist: ["click"],
+      element_allowlist: ["button", "a"],
+    },
     capture_pageview: true,
     capture_pageleave: true,
     disable_session_recording: true,
