@@ -1535,7 +1535,93 @@ const ACT = {
   copyprompt: d => { const it = byId[d.id]; copy(itemPrompt(it), "Prompt copied. Paste it into your AI agent"); phTrack("item_copy", {id:d.id, section:it?.section, kind:"prompt"}); },
   zoom: d => { $("#box img").src = d.src; $("#box").classList.add("show"); },
 };
+function btnText(el){
+  const clone = el.cloneNode(true);
+  clone.querySelectorAll("i,svg,.sr").forEach(n => n.remove());
+  return clone.textContent.replace(/\s+/g, " ").trim();
+}
+function trackButtonClick(el){
+  if (!el || el.disabled) return;
+  const d = el.dataset || {}, act = d.act || "";
+  const loc = el.closest("#panel") ? "panel"
+    : el.closest(".top") ? "header"
+    : el.closest("#dock") ? "dock"
+    : el.closest("#foot") ? "footer"
+    : S.sec;
+  const rawText = el.classList.contains("g-path")
+    ? (el.querySelector("b")?.textContent || "").trim()
+    : (el.closest(".pals") || el.closest(".fonts") || el.classList.contains("setup-cmd") || el.classList.contains("sk-cmd")) && d.text
+      ? d.text
+      : btnText(el);
+  const aria = (el.getAttribute("aria-label") || el.getAttribute("title") || "").trim();
+  const label = rawText || aria;
+  const it = act === "reelopen"
+    ? Reel.piece()
+    : byId[d.id || el.closest("[data-card]")?.dataset.card || (loc === "panel" ? panel?.id : "") || ""];
+  let button = label;
+  if (el.id === "ghbtn") button = "Header: GitHub";
+  else if (el.tagName === "A"){
+    button = el.hasAttribute("download") ? label
+      : el.classList.contains("ic") ? (aria || "Open on its own page")
+      : `${loc === "footer" ? "Footer" : loc === "panel" ? "Panel" : "Link"}: ${label}`;
+  } else if (el.tagName === "SUMMARY") button = `Toggle: ${label}`;
+  else if (act === "sec") button = el.classList.contains("tab") ? `Tab: ${label}` : el.classList.contains("brand") ? "Brand: AI Video Library" : el.classList.contains("quiet") && /^See all\b/i.test(label) ? `See all: ${SECS.find(x => x[0] === d.sec)?.[1] || d.sec}` : label;
+  else if (act === "setupai") button = el.classList.contains("agent-btn") ? `Setup prompt: ${label}` : "cta" in d ? "Copy setup prompt" : label;
+  else if (act === "open") button = el.classList.contains("quiet") ? "Open theme" : el.classList.contains("cell") ? "Open reel item" : el.closest(".cuts") ? "Open cutout" : el.closest(".mini") ? "Open related item" : el.closest("#dock") ? "Open sound in visualizer" : "Open item";
+  else if (act === "togglecard") button = el.closest(".card")?.classList.contains("playing") ? "Stop card preview" : "Play card preview";
+  else if (act === "play") button = el.closest(".on-air") ? "Pause sound" : "Play sound";
+  else if (act === "set") button = `Filter (${d.k}): ${label}`;
+  else if (act === "homejob") button = `Home job: ${label}`;
+  else if (act === "job") button = `See all job: ${TYPE[d.type]?.label || d.type}`;
+  else if (act === "wide") button = "See all: Widescreen";
+  else if (act === "mood") button = `Music mood: ${label}`;
+  else if (act === "jump") button = `Guide jump: ${label}`;
+  else if (act === "guidetab") button = `Guide tab: ${label}`;
+  else if (act === "codetab") button = `Code tab: ${label}`;
+  else if (act === "copycode") button = $("#code-viewer")?.dataset.tab === "config" ? "Copy CONFIG" : "Copy full code";
+  else if (act === "copy"){
+    button = el.classList.contains("setup-cmd") ? "Copy setup CLI command"
+      : el.classList.contains("sk-cmd") ? "Copy skill install command"
+      : el.closest(".pals") ? "Copy palette color"
+      : el.closest(".fonts") ? "Copy font"
+      : el.closest("#g-render") ? `Copy render snippet (${guideTab})`
+      : aria || label || "Copy";
+  }
+  else if (act === "step") button = +d.by < 0 ? (el.classList.contains("peek") ? "Peek previous item" : "Previous item") : (el.classList.contains("peek") ? "Peek next item" : "Next item");
+  else if (act === "nudge") button = +d.by < 0 ? "Step frame back" : "Step frame forward";
+  else if (act === "rate") button = `Speed: ${d.v}x`;
+  else if (act === "backdrop") button = `Backdrop: ${aria || d.v}`;
+  else if (act === "tlplay") button = tlState.playing ? "Pause timeline" : "Play timeline";
+  else if (act === "reelplay") button = Reel.want ? "Pause home reel" : "Play home reel";
+  else if (act === "loop" || act === "aloop") button = "Toggle loop";
+  else if (act === "sound") button = soundOn ? "Mute preview sound" : "Unmute preview sound";
+  else if (act === "safezone") button = safeZone ? "Hide safe zone" : "Show safe zone";
+  else if (act === "restart" || act === "arestart") button = "Restart preview";
+  else if (act === "stopsound") button = "Stop sound dock";
+  else if (act === "close") button = "Close inspector";
+  else if (act === "hidesetup") button = "Hide setup bar";
+  else if (act === "zoom") button = "Enlarge still";
+  const props = {
+    button: button || act || "unknown",
+    action: act || (el.tagName === "A" ? (el.hasAttribute("download") ? "download" : "link") : el.tagName.toLowerCase()),
+    label,
+    location: loc,
+    section: S.sec,
+  };
+  if (it){ props.item_id = it.id; props.item_title = it.title; props.item_section = it.section; }
+  if (d.sec) props.target_section = d.sec;
+  if (d.agent) props.agent = d.agent;
+  if (d.k && d.v !== undefined){ props.filter_key = d.k; props.filter_value = d.v || "all"; }
+  else if (d.v) props.value = d.v;
+  if (d.tab) props.tab = d.tab;
+  if (d.type) props.type = d.type;
+  if (d.cat) props.category = d.cat;
+  if (el.tagName === "A" && el.getAttribute("href")) props.href = el.getAttribute("href");
+  phTrack("button_click", props);
+}
 document.addEventListener("click", e => {
+  const btn = e.target.closest("button, a.btn, a.ic, a.quiet, summary");
+  if (btn) trackButtonClick(btn);
   const a = e.target.closest("a[href]");
   if (a){
     if (a.hasAttribute("download")){ const it = byId[panel?.id]; phTrack("asset_download", {id:it?.id, section:it?.section, file:a.getAttribute("href")}); }
