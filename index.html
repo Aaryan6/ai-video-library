@@ -646,10 +646,23 @@ const readHash = () => { Object.assign(S, NAV, Object.fromEntries([...new URLSea
 const hash = () => "#" + new URLSearchParams(Object.entries(S).filter(([k, x]) => x !== NAV[k]));
 const viewKey = () => JSON.stringify({...S, item:""});
 function syncUrl(push){ const h = hash(), clean = h === "#" ? "" : h; if ((location.hash || "") === clean) return; history[push ? "pushState" : "replaceState"](null, "", clean || location.pathname + location.search); }
-let lastSecKey = "", navSrc = "initial";
+let lastSecKey = "", lastSec = "", lastPagePath = "", navSrc = "initial";
+const pagePath = itemId => {
+  const it = itemId && byId[itemId];
+  return it ? `/${it.section}/${it.id}` : S.sec === "home" ? "/" : `/${S.sec}`;
+};
+function trackPageview(path, silent){
+  if (path === lastPagePath) return;
+  lastPagePath = path;
+  if (!silent) phTrack("$pageview", {$current_url: location.href, $pathname: path});
+}
 function trackView(source){
   const filters = Object.fromEntries(["type","where","aspect","theme","kind","cat"].filter(k => S[k]).map(k => [k, S[k]]));
   const key = JSON.stringify({sec:S.sec, ...filters});
+  const secChanged = S.sec !== lastSec;
+  lastSec = S.sec;
+  if (source === "initial") trackPageview(pagePath(S.item), true);
+  else if (secChanged) trackPageview(pagePath(""), false);
   if (key === lastSecKey) return;
   lastSecKey = key;
   if (source === "initial" && S.sec === "home" && !Object.keys(filters).length) return;
@@ -1527,8 +1540,9 @@ function open(id, source = "click"){
   if (source !== "link" && source !== "history") syncUrl(fresh);
   drawPanel();
   phTrack("item_open", {id, section:it.section, title:it.title, ...(it.from ? {theme:it.from} : {}), source});
+  trackPageview(pagePath(id), source === "link");
 }
-function shut(){ const was = panel?.id; panel = null; S.item = ""; if (was === air){ au.loop = false; au.playbackRate = 1; } drawPanel(); }
+function shut(){ const was = panel?.id; panel = null; S.item = ""; lastPagePath = pagePath(""); if (was === air){ au.loop = false; au.playbackRate = 1; } drawPanel(); }
 function close(){ if (!panel) return; shut(); syncUrl(); backTo?.isConnected && backTo.focus({preventScroll:true}); }
 function step(by){ const i = shown.findIndex(x => x.id === panel?.id), n = shown[i + by]; if (i >= 0 && n) open(n.id, "step"); }
 

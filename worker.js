@@ -34,7 +34,7 @@ function buildSnippet(key, uiHost) {
   const cfg = JSON.stringify({
     api_host: "/ingest",
     ui_host: uiHost,
-    persistence: "memory",
+    persistence: "localStorage",
     person_profiles: "identified_only",
     autocapture: {
       dom_event_allowlist: ["click"],
