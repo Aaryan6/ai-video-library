@@ -428,7 +428,8 @@ def build_starters() -> list[dict]:
             "poster": rel_url(poster_p) if poster_p.is_file() else None,
             **frame(html_path),
             "dur": dur,
-            "audio": bool(re.search(r"<audio\b", html_path.read_text(encoding="utf-8"))),
+            "audio": m.get("audio", bool(re.search(r"<audio\b", html_path.read_text(encoding="utf-8")))),  # set it when a script adds the sound
+            "ask": m.get("ask"),
             "bestFor": m.get("bestFor", ""),
             "desc": m.get("desc", ""),
             "palette": m.get("palette", []),

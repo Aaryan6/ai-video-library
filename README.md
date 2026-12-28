@@ -23,7 +23,7 @@ npx github:Aaryan6/ai-video-library add cap-amber-skewed-glow ./my-video
 
 ### Or paste a setup prompt into your AI coding agent
 
-> Set up AI Video Library so you can use its 517 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos (zero-clone mode):
+> Set up AI Video Library so you can use its 518 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos (zero-clone mode):
 > 1. Fastest: run `npx skills add Aaryan6/skills --skill ai-video-library` (auto-installs the skill in ~2 seconds without cloning the media repo).
 > 2. Or copy `skill/` from https://github.com/Aaryan6/ai-video-library into your agent's skills folder:
 >    - Claude Code: `~/.claude/skills/ai-video-library/`
@@ -54,7 +54,7 @@ npx github:Aaryan6/ai-video-library add cap-amber-skewed-glow ./my-video
 | **Assets** | 100 | `assets/<pack>/` (collage cutouts, cartoon people, 84 round photos for match cuts) |
 | **Sound effects** | 43 | `sfx/synth/` (+ `make_sfx.py` generator) |
 | **Music** | 45 | `music/` (AI-generated instrumentals + prompts) |
-| **Starters** | 1 | `starters/<slug>/` (whole films with music and sound: a 30-second 16:9 SaaS launch video) |
+| **Starters** | 2 | `starters/<slug>/` (whole 16:9 films with music and sound: a 30-second SaaS launch video and a 38-second collage explainer) |
 | **AI Skill** | 1 | `skill/` (`SKILL.md`, `DESIGN-TIPS.md` + `scripts/lib.py` CLI) |
 | **Skills that make videos** | 25 | 7 by Aaryan in [Aaryan6/skills](https://github.com/Aaryan6/skills) + 18 community skills linked in `skills/skills.json` |
 

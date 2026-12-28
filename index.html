@@ -1299,7 +1299,7 @@ function itemPrompt(it){
   if (it.section === "themes") return `Use the "${it.title}" theme (${it.id}) from ai-video-library for this video. Read ${it.spec || it.path} first, install it via ${addCmd}, and build with its palette, typography, and matching components.`;
   if (it.section === "captions") return `Use the "${it.title}" caption style (${it.id}) from ai-video-library in this video. Install it via ${addCmd} and adapt the words and timestamps in CONFIG.`;
   if (it.section === "animations") return `Use the "${it.title}" animation (${it.id}) from ai-video-library in this video. Install it via ${addCmd} and adapt the copy and numbers in CONFIG.`;
-  if (it.section === "starters") return `Make a video from the "${it.title}" starter (${it.id}) in ai-video-library. Install it via ${addCmd}, then ask me for my product name, tagline, colours, screenshot, features, real numbers and quotes, and put them in CONFIG. Every name, quote and number in it now is made up, so leave none of them in. Keep the scene times on the beat and render it as starters/README.md describes.`;
+  if (it.section === "starters") return `Make a video from the "${it.title}" starter (${it.id}) in ai-video-library. Install it via ${addCmd}, then ${it.ask || "ask me for my product name, tagline, colours, screenshot, features, real numbers and quotes, and put them in CONFIG. Every name, quote and number in it now is made up, so leave none of them in. Keep the scene times on the beat"} and render it as starters/README.md describes.`;
   return `Use the "${it.title}" ${ONE[it.section]} (${it.id}) from ai-video-library in this video (${addCmd}).`;
 }
 
