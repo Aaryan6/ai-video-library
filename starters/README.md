@@ -14,7 +14,7 @@ No need to clone the full repo. Copy any single item (with its fonts, CSS, and a
 
 ```bash
 # With Node (no clone needed)
-npx github:Aaryan6/ai-video-library add cap-amber-skewed-glow ./my-video
+npx ai-video-library add cap-amber-skewed-glow ./my-video
 
 # Or with the installed Python skill CLI (works with or without a local clone)
 python skill/scripts/lib.py use cap-amber-skewed-glow ./my-video
@@ -29,7 +29,7 @@ Open `./my-video/captions/amber-skewed-glow/caption.html` and edit the `CONFIG` 
 [`saas-launch-16x9/index.html`](saas-launch-16x9/index.html) is a whole 30-second product launch video at 1920x1080, with music and sound effects already placed on the cuts. Copy it with everything it needs:
 
 ```bash
-npx github:Aaryan6/ai-video-library add starter-saas-launch-16x9 ./my-launch
+npx ai-video-library add starter-saas-launch-16x9 ./my-launch
 # or
 python skill/scripts/lib.py use starter-saas-launch-16x9 ./my-launch
 ```

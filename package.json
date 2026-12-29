@@ -6,18 +6,22 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Aaryan6/ai-video-library.git"
+    "url": "git+https://github.com/Aaryan6/ai-video-library.git"
   },
   "homepage": "https://video.byap.dev/",
   "bin": {
-    "ai-video-library": "./bin/cli.mjs"
+    "ai-video-library": "bin/cli.mjs"
   },
   "files": [
     "bin/",
     "skill/",
     "starters/",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "!**/__pycache__/**",
+    "!**/*.pyc",
+    "!**/*.pyo",
+    "!starters/**/poster.jpg"
   ],
   "engines": {
     "node": ">=18"

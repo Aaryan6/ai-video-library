@@ -1009,8 +1009,8 @@ function guidePage(){
         <div>
           <span class="lab">With Node 18+ (zero install)</span>
           <div style="display:flex;flex-direction:column;gap:8px">
-            ${cmdBox("npx github:Aaryan6/ai-video-library find pill --in captions", "Node find command")}
-            ${cmdBox("npx github:Aaryan6/ai-video-library add cap-amber-skewed-glow ./my-video", "Node add command")}
+            ${cmdBox("npx ai-video-library find pill --in captions", "Node find command")}
+            ${cmdBox("npx ai-video-library add cap-amber-skewed-glow ./my-video", "Node add command")}
           </div>
         </div>
         <div>
@@ -1340,7 +1340,7 @@ function skillPrompt(it){
 }
 function itemPrompt(it){
   if (it.section === "skills") return skillPrompt(it);
-  const addCmd = `python skill/scripts/lib.py use ${it.id} <project> (or npx github:Aaryan6/ai-video-library add ${it.id} <project>)`;
+  const addCmd = `python skill/scripts/lib.py use ${it.id} <project> (or npx ai-video-library add ${it.id} <project>)`;
   if (it.section === "themes") return `Use the "${it.title}" theme (${it.id}) from ai-video-library for this video. Read ${it.spec || it.path} first, install it via ${addCmd}, and build with its palette, typography, and matching components.`;
   if (it.section === "captions") return `Use the "${it.title}" caption style (${it.id}) from ai-video-library in this video. Install it via ${addCmd} and adapt the words and timestamps in CONFIG.`;
   if (it.section === "animations") return `Use the "${it.title}" animation (${it.id}) from ai-video-library in this video. Install it via ${addCmd} and adapt the copy and numbers in CONFIG.`;
@@ -1384,7 +1384,7 @@ const copyRow = (text, label, said) => `<div class="path"><span>${esc(text)}</sp
 /* a theme's finished film, at the top of its page with its own prompt and command */
 const filmBlock = f => `<div class="sect filmbox"><h3>Full film</h3><button class="filmshot" data-act="open" data-id="${f.id}" aria-label="Watch ${esc(f.title)}"><img src="${esc(f.poster)}" alt=""><span>${I.play}Watch the film</span></button>
   <p><b>${esc(f.title)}</b>, ${len(f.dur)}${f.audio ? " with sound" : ""}. Every scene and cut in one page, ready to reword and render.</p>
-  <button class="btn" data-act="copyprompt" data-id="${f.id}">${I.copy}<span>Copy film prompt</span></button>${copyRow(`npx github:Aaryan6/ai-video-library add ${f.id}`, "Copy the film's CLI command", "Command copied")}</div>
+  <button class="btn" data-act="copyprompt" data-id="${f.id}">${I.copy}<span>Copy film prompt</span></button>${copyRow(`npx ai-video-library add ${f.id}`, "Copy the film's CLI command", "Command copied")}</div>
   <div class="sect"><h3>Only the theme</h3></div>`;
 
 function itemPanel(it){
@@ -1409,7 +1409,7 @@ function itemPanel(it){
     : s === "themes" ? [...capsOf(it), ...movesOf(it)].filter(x => x.poster)
     : s === "starters" && th ? movesOf(th).filter(x => x.poster) : [];
   const alike = s === "skills" ? SKILLS.filter(x => x.id !== it.id && x.types.includes(it.types[0])).slice(0, 6) : [];
-  const pal = it.palette?.length ? it.palette : th?.palette, skCmd = s === "skills" ? skillInstallCmd(it) : "", cli = `npx github:Aaryan6/ai-video-library add ${it.id}`;
+  const pal = it.palette?.length ? it.palette : th?.palette, skCmd = s === "skills" ? skillInstallCmd(it) : "", cli = `npx ai-video-library add ${it.id}`;
   const second = s === "assets" || snd ? `<a class="btn" href="${esc(it.url)}" download>${I.down}<span>Download ${snd ? "MP3" : "image"}</span></a>`
     : `<a class="btn" href="${s === "skills" ? esc(it.url) : `${REPO_URL}/blob/main/${esc(it.path)}`}" target="_blank" rel="noopener">${I.github}<span>GitHub</span></a>`;
 

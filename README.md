@@ -17,8 +17,8 @@ npx skills add Aaryan6/skills --skill ai-video-library
 Or pull a single component (plus only the fonts, CSS, and assets it needs) straight into your project with the zero-clone CLI:
 
 ```bash
-npx github:Aaryan6/ai-video-library find pill --in captions
-npx github:Aaryan6/ai-video-library add cap-amber-skewed-glow ./my-video
+npx ai-video-library find pill --in captions
+npx ai-video-library add cap-amber-skewed-glow ./my-video
 ```
 
 ### Or paste a setup prompt into your AI coding agent
@@ -75,8 +75,8 @@ python skill/scripts/lib.py update --preview
 python skill/scripts/lib.py update
 
 # Or with Node (no clone required)
-npx github:Aaryan6/ai-video-library find pill --in captions
-npx github:Aaryan6/ai-video-library add cap-amber-skewed-glow ./my-video-project
+npx ai-video-library find pill --in captions
+npx ai-video-library add cap-amber-skewed-glow ./my-video-project
 ```
 
 1. `lib.py use` (and `cli.mjs add`) automatically copies or downloads only the component HTML plus every font, stylesheet, script, and image it references into your project (and strips the preview-only `embed.js` player).
