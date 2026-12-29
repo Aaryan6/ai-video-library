@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Optical Radar: live preview</title>
+<script>window.__timelines = window.__timelines || {};</script>
+<link rel="stylesheet" href="theme.css" />
+</head>
+<body>
+<!-- The presenter photos in assets/ are AI-generated, fictional stand-ins. No real person is shown. Swap them for your own footage.
+     Every number and curve below is made-up sample data. -->
+<div id="stage" class="or-stage" data-composition-id="theme-optical-radar" data-start="0" data-duration="18" data-fps="30" data-width="1080" data-height="1920">
+  <canvas id="radar" width="1080" height="1920"></canvas>
+</div>
+<script src="../../../assets/vendor/gsap.min.js"></script>
+<script src="theme.js"></script>
+<script>
+(function () {
+  // Sample copy and sample data. Beat times (in, out) and captions are seconds of the film, every other time counts from the start of its beat
+  const CONFIG = {
+    duration: 18,
+    turn: 2026,                                          // cobalt before this year, gold after it
+    axis: { from: 2006, grid: 2016, to: 2026.92 },
+    // series: [[[2016, 3], [2020, 9], [2026.5, 140]], ...],   your own measures. Without it the engine draws 35 sample curves
+    photos: { a: "assets/presenter-a.webp", b: "assets/presenter-b.webp" },
+    data: {
+      span: [[2019, 0.002], [2020, 0.004], [2021, 0.006], [2022, 0.01], [2022.8, 0.03], [2023.3, 0.09], [2024, 0.2], [2024.4, 0.45], [2024.8, 0.8], [2025.1, 1.3], [2025.4, 2.2], [2025.7, 3.1], [2025.95, 4.6], [2026.1, 6.2], [2026.22, 9.5], [2026.32, 13], [2026.42, 17]],
+      jobs: [[2025.45, 1.6], [2025.55, 2.2], [2025.68, 2.4], [2025.78, 3.4], [2025.95, 3.8], [2026.1, 5.2], [2026.22, 9.4], [2026.32, 16], [2026.48, 16.6], [2026.58, 22], [2026.7, 23.5], [2026.8, 41], [2026.94, 52.9]],
+      installs: [[2025.2, 0.02], [2025.35, 0.5], [2025.5, 0.7], [2025.7, 0.62], [2025.85, 1.1], [2026, 1.9], [2026.15, 2.6], [2026.3, 2.4], [2026.45, 3.3], [2026.6, 5.4], [2026.75, 5.9], [2026.9, 6.5]],
+      compute: [[2014, 0.1], [2016, 0.3], [2018, 1], [2020, 2.4], [2022, 4], [2023, 9], [2024, 22], [2025, 40], [2025.6, 52], [2026, 66], [2026.4, 78], [2026.8, 94]],
+      score: [[2025, 0], [2025.2, 4], [2025.45, 4], [2025.55, 19], [2025.8, 19], [2025.9, 38], [2026.1, 41], [2026.2, 63], [2026.35, 67], [2026.45, 84], [2026.6, 88], [2026.75, 100], [2026.9, 100]],
+    },
+    captions: [
+      [0.10, 1.50, "Every curve bent at once."],
+      [2.10, 3.10, "It lasted 36 seconds."], [3.30, 4.10, "Now it runs 17 hours."],
+      [4.80, 5.80, "Then it passed half."],
+      [6.45, 6.90, "Installs,"], [7.05, 7.45, "compute,"], [7.65, 8.10, "benchmarks."],
+      [8.25, 8.85, "Now watch all 35."],
+      [9.40, 10.20, "Flat for ten years."], [11.10, 11.60, "And then 2026."],
+      [12.30, 12.95, "Put them on one axis."],
+      [16.55, 17.30, "So what comes next?"],
+    ],
+    beats: [
+      // 1  hook: the title is complete on the first frame, the curves turn gold behind it
+      { type: "split", in: 0, out: 2, photo: "b", crop: { s: 1, y: 236 }, title: ["Model scale", "in 2026"], size: 128, reach: [0, 0.75, 1.25] },
+      // 2  one curve, two readings, then a dive into the last months of another
+      { type: "chart", in: 2, out: 4.6, data: "span", top: 330, from: "2019", label: ["Longest task", "a model finishes"],
+        draw: [[0, 2019.6], [1.05, 2022.4], [1.75, 2026.42]], reads: [[0, ["36", "seconds"], ["2022", "Sample data"]], [1.55, ["17", "hours"], ["2022: 36 seconds", "Sample data"]]],
+        levels: [[8, "1 working day", 580, 886, 1.6], [16, "2 working days", 580, 902, 1.8]] },
+      { type: "chart", in: 4.6, out: 6.4, data: "jobs", top: 480, from: "June 2025", label: ["Paid projects", "done end to end"],
+        draw: [[0, 2026.8], [0.75, 2026.8], [1.05, 2026.94]], reads: [[0, ["41%"], ["A year ago: 3.8%", "Sample data"]], [0.88, ["52.9%"], ["A year ago: 3.8%", "Sample data"]]],
+        dive: { from: 2026.45, label: "July 2026", end: "December", at: [0.1, 0.8] } },
+      // 3  three curves in quick cuts, then the speaker, full frame
+      { type: "montage", in: 6.4, out: 8.2, cards: [
+        { at: 0, data: "installs", top: 780, from: "March 2025", label: ["Agent installs", "in a day"], num: ["6.5", "million"], notes: ["Sample data"] },
+        { at: 0.6, data: "compute", top: 700, from: "2014", label: ["Compute spend", "in a quarter"], num: ["$94", "billion"], notes: ["Sample data"] },
+        { at: 1.2, data: "score", top: 660, from: "January 2025", label: ["Hardest benchmark", "score"], num: ["100%"], notes: ["Sample data"] } ] },
+      { type: "speaker", in: 8.2, out: 9.2, photo: "a", crop: { s: 1.08, y: -70 } },
+      // 4  every measure in its own small chart. The figure takes the last place
+      { type: "grid", in: 9.2, out: 12.2, draw: [[0, 2016.2], [0.9, 2018], [1.25, 2021], [1.7, 2024.4], [2.0, 2025.7], [2.4, 2026.92]], legend: "Blue: no 2026 reading yet",
+        heads: [[0, "10 years ago", "35 measures, each on its own scale"], [1.1, "5 years ago", "Most still flat, a few climbing"], [2.0, "2026", "35 measures, each on its own scale"]] },
+      // 5  one axis, the figure, the axis 50 times taller, the next year
+      { type: "wall", in: 12.2, out: 14.2, morph: [0, 0.6], push: [1.0, 1.5], legend: "35 measures, 2006 to 2026",
+        titles: [[0, 1.05, ["This is the", "steep part."], 140, [0.05, 0.3]], [1.3, 9, ["That’s", "us."], 210, [1.35, 1.5]]] },
+      { type: "flat", in: 14.2, out: 15.4, title: ["What if 2026", "was still", "the flat part?"], size: 140, at: [0, 0.25, 0.45], times: 50, drop: [0.1, 0.75], legend: "Same measures, axis 50 times taller" },
+      { type: "horizon", in: 15.4, out: 16.5, title: ["2027"], size: 420 },
+      // 6  closing split
+      { type: "end", in: 16.5, out: 18, photo: "a", crop: { s: 1, y: 236 }, title: ["2027"], size: 230, note: "A question, not a forecast" },
+    ],
+  };
+  OpticalRadar.mount("theme-optical-radar", OpticalRadar.create(document.getElementById("radar"), CONFIG));
+})();
+</script>
+<script src="../../../animations/embed.js"></script>
+</body>
+</html>

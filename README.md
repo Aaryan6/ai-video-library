@@ -23,7 +23,7 @@ npx ai-video-library add cap-amber-skewed-glow ./my-video
 
 ### Or paste a setup prompt into your AI coding agent
 
-> Set up AI Video Library so you can use its 531 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos (zero-clone mode):
+> Set up AI Video Library so you can use its 532 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos (zero-clone mode):
 > 1. Fastest: run `npx skills add Aaryan6/skills --skill ai-video-library` (auto-installs the skill in ~2 seconds without cloning the media repo).
 > 2. Or copy `skill/` from https://github.com/Aaryan6/ai-video-library into your agent's skills folder:
 >    - Claude Code: `~/.claude/skills/ai-video-library/`
@@ -49,7 +49,7 @@ npx ai-video-library add cap-amber-skewed-glow ./my-video
 |---|---:|---|
 | **Captions** | 31 | `captions/<slug>/` |
 | **Animations** | 267 | `animations/components/<pack>/` (235 upright 9:16, 32 wide 16:9) |
-| **Themes** | 32 | `themes/styles/<slug>/` (29 ready to use, 3 coming soon: film and stills only, code not included) |
+| **Themes** | 33 | `themes/styles/<slug>/` (30 ready to use, 3 coming soon: film and stills only, code not included) |
 | **Backgrounds** | 10 | `backgrounds/<slug>/` |
 | **Assets** | 100 | `assets/<pack>/` (collage cutouts, cartoon people, 84 round photos for match cuts) |
 | **Sound effects** | 43 | `sfx/synth/` (+ `make_sfx.py` generator) |
