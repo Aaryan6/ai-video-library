@@ -439,6 +439,21 @@ details[open]>summary{margin-bottom:12px}
 .code-pre{background:var(--well);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:0;overflow:auto;max-height:340px;font:500 12px/1.6 var(--mono);color:#cfcfcc;white-space:pre;tab-size:2}
 .code-pre .s{color:#e8c98a}.code-pre .n{color:#9cc4d8}.code-pre .c{color:#8b8b88}
 
+.work{display:grid;gap:6px;padding:18px;border:1px solid var(--line);border-radius:8px}
+.work h3{font-size:15px;font-weight:650}.work p{color:var(--ash);font-size:14px;text-wrap:pretty}
+.work div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.work .btn svg{width:13px;height:13px}
+/* custom work: the same form as "Get notified", in a dialog */
+.brief{width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:12px;background:var(--room);color:var(--paper);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.brief::backdrop{background:rgba(10,10,10,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html:not(.locked):has(.brief[open]){overflow:hidden;scrollbar-gutter:stable}
+.brief-in{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:28px 24px 24px}
+.brief h2{font:700 32px/1.04 var(--display);text-wrap:balance;padding-right:40px}
+.brief .lead{color:var(--ash);text-wrap:pretty}
+.brief .ic{position:absolute;right:14px;top:16px}
+.brief .btn{min-height:46px;padding:0 10px;font-size:min(15px,4.2vw)}
+.or{display:flex;align-items:center;gap:14px;color:var(--smoke);font-size:13.5px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+
 .foot{border-top:1px solid var(--line);margin:0 var(--gut);padding:26px 0 40px;color:var(--smoke);display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px}
 .foot span{margin-right:auto}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:var(--paper);color:#161616;font-weight:600;padding:11px 20px;border-radius:99px;opacity:0;pointer-events:none;transition:.18s;z-index:60;max-width:min(560px,92vw)}
@@ -508,6 +523,7 @@ details[open]>summary{margin-bottom:12px}
   .vol{display:none}
   .dock .wave{display:none}.dock .nm{flex:1}
   .invite .btn{width:100%}
+  .brief-in{padding:24px 16px 20px}
 }
 @media (hover:none){.fbtn{opacity:1;background:rgba(16,16,16,.62)}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
@@ -536,6 +552,7 @@ details[open]>summary{margin-bottom:12px}
 <section class="panel" id="panel" role="dialog" aria-modal="true" aria-label="Details" tabindex="-1"></section>
 <div class="toast" id="toast" role="status"></div>
 <div class="box" id="box"><img alt=""></div>
+<dialog class="brief" id="brief" aria-labelledby="brief-title"></dialog>
 
 <script src="data.js"></script>
 <script>
@@ -579,11 +596,15 @@ const I = {
   mute: svg('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>'),
   down: svg('<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/>'),
   github: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1.17-.02-2.12-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>',
+  xlogo: svg('<path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>', 1),
   claude: '<img src="assets/icons/claude.svg" alt="Claude">',
   chatgpt: '<svg fill="currentColor" fill-rule="evenodd" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z"/></svg>',
   antigravity: '<img src="assets/icons/antigravity.svg" alt="Antigravity">',
 };
 const REPO_URL = "https://github.com/Aaryan6/ai-video-library";
+/* where "custom work" messages go: change the handle here only */
+const X_HANDLE = "aaryanpatel_06";
+const X_URL = `https://x.com/${X_HANDLE}`;
 const SKILLS_CMD = "npx skills add Aaryan6/skills --skill ai-video-library";
 const SAFE_SVG = `<svg class="safe-ov" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
   <rect x="0" y="0" width="1080" height="250" fill="rgba(255,75,75,.22)"/>
@@ -723,6 +744,22 @@ const accessForm = id => `<form class="ask" data-id="${esc(id)}">
   <button class="btn go" type="submit"><span>Notify me</span></button>
   <p class="ask-note" role="status">You'll get an email when it's ready. Your address is only used for this.</p>
 </form>`;
+/* Custom work: a small card on films and themes, and one dialog it shares with the footer. worker.js saves the brief. */
+const CUSTOM = "custom-inquiry";
+const workCard = it => `<div class="work"><h3>Custom launch film or private brand theme</h3><p>Want a bespoke 16:9 launch film or a private agent theme built for your product?</p>
+      <div><a class="btn sm" href="${X_URL}" target="_blank" rel="noopener">${I.xlogo}<span>DM on X</span></a><button class="btn sm" data-act="custom" data-id="${it.id}"><span>Send a brief</span></button></div></div>`;
+const briefHtml = it => `<div class="brief-in"><h2 id="brief-title">Custom launch film or brand theme</h2><button class="ic" data-act="briefclose" aria-label="Close" title="Close (Esc)">${I.x}</button>
+  <p class="lead">Get a film or theme made for your product. Message me on X, or leave a short brief here and I'll reply by email.</p>
+  <a class="btn go" href="${X_URL}" target="_blank" rel="noopener">${I.xlogo}<span>Message @${X_HANDLE} on X</span></a>
+  <div class="or">or send a brief by email</div>
+  <form class="ask" data-id="${CUSTOM}">
+    <label><span class="lab">Work email</span><input name="email" type="email" autocomplete="email" maxlength="200" required></label>
+    <label><span class="lab">Short note: product link, timeline, what to make</span><textarea name="note" rows="4" maxlength="1000" required></textarea></label>
+    <input type="hidden" name="about" value="${esc(it?.id)}">
+    <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn" type="submit"><span>Send brief</span></button>
+    <p class="ask-note" role="status">${it ? `Your brief will mention ${esc(it.title)}. ` : ""}Your address is only used to reply.</p>
+  </form></div>`;
 const liveSrc = it => it.pro ? it.video.loop : it.live.b > it.live.a ? `${it.live.page}#a=${it.live.a}&b=${it.live.b}` : it.live.page;
 const themeOf = it => it.theme && byId[it.theme];
 const movesOf = th => L.sections.animations.filter(a => a.theme === th.id);
@@ -846,7 +883,7 @@ function side(){
   const on = $("#side [aria-current=true]"), box = $("#side");
   if (on && (on.offsetLeft < box.scrollLeft || on.offsetLeft + on.offsetWidth > box.scrollLeft + box.clientWidth)) box.scrollLeft = on.offsetLeft - 40;
   if (!$("#ghbtn").innerHTML){ $("#ghbtn").innerHTML = I.github + "<span></span>"; showStars(store.get("avl-stars", {}).n); $("#top-logos").innerHTML = I.claude + I.chatgpt + I.antigravity; }
-  $("#foot").innerHTML = `<span>${num(all.length)} reusable pieces, MIT licensed.</span><button class="quiet" data-act="sec" data-sec="guide">How to use</button><a class="quiet" href="${REPO_URL}" target="_blank" rel="noopener">GitHub</a><a class="quiet" href="skill/SKILL.md" target="_blank" rel="noopener">Agent skill</a>`;
+  $("#foot").innerHTML = `<span>${num(all.length)} reusable pieces, MIT licensed.</span><button class="quiet" data-act="sec" data-sec="guide">How to use</button><a class="quiet" href="${REPO_URL}" target="_blank" rel="noopener">GitHub</a><a class="quiet" href="skill/SKILL.md" target="_blank" rel="noopener">Agent skill</a><button class="quiet" data-act="custom">Custom launch film / theme</button><a class="quiet" href="${X_URL}" target="_blank" rel="noopener">By @${X_HANDLE}</a>`;
 }
 
 /* ---------- filters & sections ---------- */
@@ -1434,6 +1471,7 @@ function itemPanel(it){
       ${it.path ? `<div><span class="lab">File in the repo</span>${copyRow(it.path, "Copy path", "Path copied")}</div>` : ""}</div>
     ${alike.length ? `<div class="sect"><h3>More in ${esc(SKTYPE[it.types[0]].label)}</h3><div class="sk-minis">${alike.map(skillMini).join("")}</div></div>` : ""}
     ${it.specText ? `<details class="sect"><summary>Read the theme spec</summary>${md(it.specText)}</details>` : ""}
+    ${s === "starters" || s === "themes" ? workCard(it) : ""}
   </div>`;
 }
 
@@ -1589,6 +1627,9 @@ const ACT = {
     if (t.classList.contains("sk-cmd")){ t.classList.add("done"); t.lastElementChild.outerHTML = I.check; setTimeout(() => { t.classList.remove("done"); t.lastElementChild.outerHTML = I.copy; }, 1600); }
   },
   access: (d, e, t) => { const box = t.closest(".acts2"); box.outerHTML = accessForm(d.id); $("#panel .ask input").focus(); phTrack("access_open", {id:d.id}); },
+  /* closing by accident keeps what was typed; another piece, or a sent brief, starts a new form */
+  custom: d => { const b = $("#brief"), id = d.id || ""; if (b.dataset.about !== id || !b.querySelector("form [name=email]")){ b.innerHTML = briefHtml(byId[id]); b.dataset.about = id; } b.showModal(); b.scrollTop = 0; phTrack("custom_open", {id:id || null, where:id ? "panel" : "footer"}); },
+  briefclose: () => $("#brief").close(),
   copyprompt: d => { const it = byId[d.id]; copy(itemPrompt(it), "Prompt copied. Paste it into your AI agent"); phTrack("item_copy", {id:d.id, section:it?.section, kind:"prompt"}); },
   zoom: d => { $("#box img").src = d.src; $("#box").classList.add("show"); },
 };
@@ -1600,7 +1641,8 @@ function btnText(el){
 function trackButtonClick(el){
   if (!el || el.disabled) return;
   const d = el.dataset || {}, act = d.act || "";
-  const loc = el.closest("#panel") ? "panel"
+  const loc = el.closest("#brief") ? "custom_modal"
+    : el.closest("#panel") ? "panel"
     : el.closest(".top") ? "header"
     : el.closest("#dock") ? "dock"
     : el.closest("#foot") ? "footer"
@@ -1614,13 +1656,13 @@ function trackButtonClick(el){
   const label = rawText || aria;
   const it = act === "reelopen"
     ? Reel.piece()
-    : byId[d.id || el.closest("[data-card]")?.dataset.card || (loc === "panel" ? panel?.id : "") || ""];
+    : byId[d.id || el.closest("[data-card]")?.dataset.card || (loc === "panel" || loc === "custom_modal" ? panel?.id : "") || ""];
   let button = label;
   if (el.id === "ghbtn") button = "Header: GitHub";
   else if (el.tagName === "A"){
     button = el.hasAttribute("download") ? label
       : el.classList.contains("ic") ? (aria || "Open on its own page")
-      : `${loc === "footer" ? "Footer" : loc === "panel" ? "Panel" : "Link"}: ${label}`;
+      : `${loc === "footer" ? "Footer" : loc === "panel" ? "Panel" : loc === "custom_modal" ? "Custom inquiry" : "Link"}: ${label}`;
   } else if (el.tagName === "SUMMARY") button = `Toggle: ${label}`;
   else if (act === "sec") button = el.classList.contains("tab") ? `Tab: ${label}` : el.classList.contains("brand") ? "Brand: AI Video Library" : el.classList.contains("quiet") && /^See all\b/i.test(label) ? `See all: ${SECS.find(x => x[0] === d.sec)?.[1] || d.sec}` : label;
   else if (act === "setupai") button = el.classList.contains("agent-btn") ? `Setup prompt: ${label}` : "cta" in d ? "Copy setup prompt" : label;
@@ -1655,6 +1697,9 @@ function trackButtonClick(el){
   else if (act === "safezone") button = safeZone ? "Hide safe zone" : "Show safe zone";
   else if (act === "restart" || act === "arestart") button = "Restart preview";
   else if (act === "stopsound") button = "Stop sound dock";
+  else if (act === "custom") button = `${loc === "footer" ? "Footer" : "Panel"}: ${label}`;
+  else if (act === "briefclose") button = "Close custom inquiry";
+  else if (el.type === "submit" && loc === "custom_modal") button = "Custom inquiry: Send brief";
   else if (act === "close") button = "Close inspector";
   else if (act === "hidesetup") button = "Hide setup bar";
   else if (act === "zoom") button = "Enlarge still";
@@ -1697,8 +1742,9 @@ document.addEventListener("submit", async e => {
     const r = await fetch("/api/access", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({...Object.fromEntries(new FormData(f)), theme:f.dataset.id})});
     const out = await r.json().catch(() => ({}));
     if (!r.ok || !out.ok) throw new Error(out.error || "That didn't send. Please try again.");
-    phTrack("access_request", {id:f.dataset.id});
-    f.innerHTML = `<p class="ask-done" role="status" tabindex="-1"><b>You're on the list.</b> You'll get an email when ${esc(byId[f.dataset.id].title)} is ready.</p>`; f.querySelector(".ask-done").focus({preventScroll:true});
+    const custom = f.dataset.id === CUSTOM;
+    if (custom) phTrack("custom_request", {id:f.elements.about.value || null}); else phTrack("access_request", {id:f.dataset.id});
+    f.innerHTML = `<p class="ask-done" role="status" tabindex="-1">${custom ? "<b>Your brief is in.</b> You'll get a reply by email." : `<b>You're on the list.</b> You'll get an email when ${esc(byId[f.dataset.id].title)} is ready.`}</p>`; f.querySelector(".ask-done").focus({preventScroll:true});
   } catch (x){ btn.disabled = false; say(x instanceof TypeError ? "Could not reach the site. Check your connection and try again." : x.message, true); }
 });
 document.addEventListener("change", e => {
@@ -1724,8 +1770,12 @@ pn.addEventListener("touchstart", e => { if (innerWidth <= 980 && pn.scrollTop <
 pn.addEventListener("touchmove", e => { if (dragY != null) pn.style.transform = `translateY(${Math.max(0, e.touches[0].clientY - dragY)}px)`; }, {passive:true});
 pn.addEventListener("touchend", e => { if (dragY == null) return; const dy = e.changedTouches[0].clientY - dragY; dragY = null; if (dy > 90) close(); else pn.style.transform = ""; });
 $("#box").onclick = () => $("#box").classList.remove("show");
+/* a press that starts and ends outside the dialog closes it; dragging a text selection out does not */
+let pressedOut = false;
+$("#brief").onpointerdown = e => { pressedOut = e.target === e.currentTarget; };
+$("#brief").onclick = e => { if (pressedOut && e.target === e.currentTarget) e.currentTarget.close(); };
 function key(e){
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || $("#brief").open) return; /* the dialog handles its own Esc */
   const k = e.key, typing = e.target.matches("input:not([type=range]),textarea,select"), onBtn = e.target.matches("button,summary,a"), it = byId[panel?.id];
   if (k === "Escape"){ if ($("#box").classList.contains("show")) $("#box").classList.remove("show"); else if (panel) close(); else if (typing) e.target.blur(); return; }
   if (typing || e.target.matches("input[type=range]") && /^Arrow/.test(k)) return;
@@ -1757,7 +1807,7 @@ function applyHashState(src){
   if (S.item && byId[S.item]){ if (panel?.id !== S.item) open(S.item, source === "initial" ? "link" : "history"); }
   else if (panel){ const u = {...S}; shut(); Object.assign(S, u, {item:""}); }
 }
-addEventListener("hashchange", () => applyHashState());
+addEventListener("hashchange", () => { $("#brief").close(); applyHashState(); });
 function render(){ main(); side(); }
 applyHashState("initial");
 loadStars();
