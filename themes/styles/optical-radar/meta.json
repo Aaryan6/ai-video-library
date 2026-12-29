@@ -1,0 +1,41 @@
+{
+  "id": "theme-style-optical-radar",
+  "group": "styles",
+  "slug": "optical-radar",
+  "title": "Optical Radar",
+  "channels": [
+    "all"
+  ],
+  "status": "approved",
+  "default": false,
+  "bestFor": "Serious data explainers of 20 to 60 seconds: AI and tech trends, benchmark stories, finance or growth charts, where the numbers tell the story and a full-width talking head cuts in between graphs",
+  "desc": "Glowing curves climb in front of a dark ribbed glass screen, cobalt and cyan for the past, gold from the turning point on. Big white Inter numbers hang from the left edge, a tiny architect's figure gives the scale, and the glass itself only lights up once, as a woven blue and gold mosaic for the open question at the end.",
+  "palette": [
+    "#050911",
+    "#0F3166",
+    "#3EB5E8",
+    "#F4E68A",
+    "#F7FAFC",
+    "#2F8F78"
+  ],
+  "how": "Link themes/styles/optical-radar/theme.css and themes/styles/optical-radar/theme.js, then edit the CONFIG block in preview.html.",
+  "spec": "themes/styles/optical-radar/THEME.md",
+  "preview": "themes/styles/optical-radar/preview.html",
+  "sample": null,
+  "previews": [],
+  "tags": [
+    "dark-blue",
+    "radar",
+    "data-viz",
+    "graphs",
+    "curves",
+    "small-multiples",
+    "swiss-type",
+    "inter",
+    "gold-accent",
+    "explainer",
+    "talking-head",
+    "editorial",
+    "canvas"
+  ]
+}

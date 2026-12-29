@@ -1,0 +1,18 @@
+/* Optical Radar: a dark ribbed glass screen with glowing data curves in front of it. Light is information:
+   cobalt and cyan are the past, gold and white are the turn. 1080x1920 stage, drawn by theme.js on one canvas. */
+@font-face { font-family: "OR Inter"; src: url("../../../assets/fonts/inter-latin-var.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+:root {
+  --or-night: #050911;      /* ground, the dark behind every graph */
+  --or-navy: #0a1a36;       /* lifted cells of the dark screen */
+  --or-cobalt: #0f3166;     /* bright cells of the dark screen */
+  --or-cyan: #3eb5e8;       /* curves before the turn, glow */
+  --or-ice: #d3f1fb;        /* the hero curve just before the turn */
+  --or-gold: #f4e68a;       /* the turn and everything after it */
+  --or-white: #f7fafc;      /* type, scale figure, floor line, the reading itself */
+  --or-pine: #2f8f78;       /* a few cells at the edge of the light, never type */
+  --or-font: "OR Inter", Arial, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--or-night); color: var(--or-white); font-family: var(--or-font); }
+.or-stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--or-night); }
+.or-stage > canvas { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; display: block; }
