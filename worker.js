@@ -97,22 +97,25 @@ async function handleIngest(request, url, env) {
   return res;
 }
 
-// "Get notified" requests for the coming-soon themes, saved in the private D1 database bound as REQUESTS:
+// "Get notified" requests for the coming-soon themes, and custom-work briefs (theme = "custom-inquiry"), saved in the private D1 database bound as REQUESTS:
 //   CREATE TABLE requests (id INTEGER PRIMARY KEY, theme TEXT NOT NULL, email TEXT NOT NULL,
 //     note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE (email, theme));
 // Each new request also emails the address in the ALERT_TO secret, which is never kept in this public repo.
 const ALERT_FROM = "alerts@notify.byap.dev";
+const CUSTOM = "custom-inquiry";
 
 async function sendAlert(env, theme, email, note) {
   if (!env.ALERTS || !env.ALERT_TO) return console.warn("access alert not sent: ALERTS or ALERT_TO is not set");
-  const slug = theme.replace("theme-style-", "");
+  const slug = theme.replace("theme-style-", ""), custom = theme === CUSTOM;
   try {
     await env.ALERTS.send({
       from: { email: ALERT_FROM, name: "AI Video Library" },
       to: env.ALERT_TO,
       replyTo: email,
-      subject: `Notify request: ${slug}`,
-      text: `Theme: ${slug}\nEmail: ${email}\nMessage: ${note || "(none)"}\n\nReply to this email to answer them.`,
+      subject: custom ? `Custom inquiry: ${email}` : `Notify request: ${slug}`,
+      text: custom
+        ? `Custom launch film / theme inquiry\n\nEmail: ${email}\n\n${note}\n\nReply to this email to answer them.`
+        : `Theme: ${slug}\nEmail: ${email}\nMessage: ${note || "(none)"}\n\nReply to this email to answer them.`,
     });
   } catch (e) {
     console.error("access alert not sent:", e.code, e.message);
@@ -138,15 +141,26 @@ async function handleAccess(request, url, env, ctx) {
   const text = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
   if (text(body.website, 200)) return reply(200); // a field people never see, so only bots fill it in
 
-  const theme = text(body.theme, 80), note = text(body.note, 1000);
+  const theme = text(body.theme, 80), custom = theme === CUSTOM;
+  let note = text(body.note, 1000);
   const email = text(body.email, 200).toLowerCase();
-  if (!/^theme-style-[a-z0-9-]+$/.test(theme)) return reply(400, "Unknown theme.");
+  if (!custom && !/^theme-style-[a-z0-9-]+$/.test(theme)) return reply(400, "Unknown theme.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply(400, "Please check the email address.");
+  if (custom) {
+    if (!note) return reply(400, "Please add a short note about what you want to make.");
+    // The film or theme the brief was opened from, if any.
+    const about = text(body.about, 80);
+    if (/^[a-z0-9-]+$/.test(about)) note = `Opened from: ${about}\n${note}`;
+  }
 
   let saved;
   try {
-    // Asking again for the same theme never changes or reveals the first request.
-    saved = await env.REQUESTS.prepare("INSERT INTO requests (theme, email, note) VALUES (?, ?, ?) ON CONFLICT (email, theme) DO NOTHING")
+    // Asking again for the same theme never changes or reveals the first request. A second brief is a new
+    // message, so it is added below the first one; sending the same brief twice changes nothing.
+    const again = custom
+      ? "DO UPDATE SET note = requests.note || char(10, 10) || excluded.note WHERE instr(requests.note, excluded.note) = 0"
+      : "DO NOTHING";
+    saved = await env.REQUESTS.prepare(`INSERT INTO requests (theme, email, note) VALUES (?, ?, ?) ON CONFLICT (email, theme) ${again}`)
       .bind(theme, email, note).run();
   } catch (e) {
     console.error("access request not saved:", e.message);
