@@ -1,0 +1,138 @@
+/* Cinema Cut: rapid beat-snapped film montage, tight Swiss Inter captions, amber highlight boxes, and blurred-cinema title cards. 1080x1920 stage. */
+@font-face {
+  font-family: "CcSans";
+  src: url("../../../assets/fonts/inter-latin-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+}
+
+:root {
+  --cc-ink: #0b0b0d;
+  --cc-white: #f8f5f0;
+  --cc-amber: #f29727;
+  --cc-dark-ink: #11100e;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--cc-ink); }
+
+.cc-stage {
+  position: relative;
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background: var(--cc-ink);
+  color: var(--cc-white);
+  font-family: "CcSans", "Helvetica Neue", Arial, sans-serif;
+}
+
+.cc-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.cc-photo {
+  position: absolute;
+  inset: -4%;
+  background-size: cover;
+  background-position: 50% 50%;
+  filter: contrast(1.08) saturate(0.88) sepia(0.08);
+  will-change: transform;
+}
+
+.cc-photo.is-speaker {
+  filter: contrast(1.06) saturate(0.90) brightness(0.94) sepia(0.06);
+}
+
+.cc-photo.is-blur {
+  inset: -8%;
+  filter: blur(26px) brightness(0.32) contrast(1.12) saturate(0.92);
+}
+
+.cc-vig {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 76% 68% at 50% 48%, transparent 38%, rgba(8, 8, 10, 0.56) 100%);
+  z-index: 4;
+}
+
+.cc-grain {
+  position: absolute;
+  inset: -40px;
+  pointer-events: none;
+  opacity: 0.11;
+  mix-blend-mode: overlay;
+  background-image: url("assets/grain.webp");
+  background-repeat: repeat;
+  z-index: 5;
+}
+
+.cc-cap {
+  position: absolute;
+  left: 64px;
+  width: 952px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-50%);
+  opacity: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.cc-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.2em;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  font-weight: 700;
+  color: var(--cc-white);
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.58);
+  white-space: nowrap;
+}
+
+.cc-line + .cc-line { margin-top: 8px; }
+
+.cc-line.is-hi {
+  background: var(--cc-amber);
+  color: var(--cc-dark-ink);
+  text-shadow: none;
+  padding: 6px 24px 10px;
+  margin-top: 14px;
+}
+
+.cc-w {
+  display: inline-block;
+  opacity: 0;
+}
+
+.cc-card-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.cc-card-line {
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.92;
+  color: var(--cc-white);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.cc-card-line.is-amber {
+  color: var(--cc-amber);
+}

@@ -1,0 +1,43 @@
+{
+  "id": "theme-style-cinema-cut",
+  "group": "styles",
+  "slug": "cinema-cut",
+  "title": "Cinema Cut",
+  "channels": [
+    "all"
+  ],
+  "status": "approved",
+  "default": false,
+  "bestFor": "High-impact motivational, mindset, and storytelling reels of 25 to 60 seconds that open on a real speaker, then cut fast on the beat through graded cinema B-roll with tight Swiss captions and blurred-film title cards",
+  "desc": "Opens on the real speaker for 2 to 3 seconds, then cuts every 0.7 to 1.2 seconds on the beat through film-graded B-roll with fine grain and vignette. Tight Swiss Helvetica-style captions stack in the middle band with occasional warm amber highlight boxes, and key turns land on darkened, blurred-cinema single-word title cards with zero plain colour clash.",
+  "palette": [
+    "#F29727",
+    "#F8F5F0",
+    "#0B0B0D",
+    "#1A1918",
+    "#2B2A28",
+    "#FFFFFF"
+  ],
+  "how": "Link themes/styles/cinema-cut/theme.css and theme.js, then swap the footage and words in preview.html or build your own timeline using CC.scene, CC.cap, and CC.card.",
+  "spec": "themes/styles/cinema-cut/THEME.md",
+  "preview": "themes/styles/cinema-cut/preview.html",
+  "sample": null,
+  "previews": [],
+  "tags": [
+    "cinema",
+    "montage",
+    "motivational",
+    "b-roll",
+    "beat-cut",
+    "swiss-type",
+    "helvetica",
+    "inter",
+    "amber",
+    "film-grain",
+    "blurred-card",
+    "talking-head",
+    "faceless",
+    "dark",
+    "reusable"
+  ]
+}
