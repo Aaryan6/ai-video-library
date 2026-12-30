@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Cinema Cut: 15 second preview</title>
+<script>window.__timelines = window.__timelines || {};</script>
+<link rel="stylesheet" href="theme.css" />
+</head>
+<body>
+<div id="stage" class="cc-stage" data-composition-id="cinema-cut-preview" data-start="0" data-duration="15.0" data-fps="30" data-width="1080" data-height="1920"></div>
+<script src="../../../assets/vendor/gsap.min.js"></script>
+<script src="theme.js"></script>
+<script>
+(function () {
+  const tl = gsap.timeline({ paused: true });
+  const S = (a, b) => CC.scene(tl, "#stage", a, b);
+
+  // 0.00-2.50s: Opening on fictional speaker, captions tucked cleanly below chin
+  let s = S(0, 2.50);
+  CC.photo(tl, s, "speaker", 0, 2.50, { speaker: true, dir: 1, amp: 0.045, pos: "50% 30%" });
+  CC.cap(tl, s, [
+    { text: "it's this", size: 82, dx: -130, at: 0.0 },
+    { text: "magical thing", size: 132, dx: 0, at: 0.42 },
+  ], { at: 0.0, until: 1.45, y: 0.82 });
+  CC.cap(tl, s, [
+    { text: "PURPOSE.", size: 170, dx: 0, at: 1.45 },
+  ], { at: 1.45, until: 2.50, y: 0.82 });
+
+  // 2.50-3.55s: Snap on the beat into golden desert silhouette
+  s = S(2.50, 3.55);
+  CC.photo(tl, s, "desert", 2.50, 3.55, { dir: -1, amp: 0.06 });
+  CC.cap(tl, s, [
+    { text: "that we're all", size: 84, dx: -100, at: 2.52 },
+    { text: "looking for", size: 148, dx: 18, at: 2.95 },
+  ], { at: 2.52, until: 3.55, y: 0.56 });
+
+  // 3.55-5.00s: Dim teal office cubicle
+  s = S(3.55, 5.00);
+  CC.photo(tl, s, "desk", 3.55, 5.00, { dir: 1, amp: 0.06, pos: "50% 38%" });
+  CC.cap(tl, s, [
+    { text: "but we wait", size: 94, dx: -130, at: 3.58 },
+    { text: "for permission", size: 138, dx: 20, at: 4.10 },
+  ], { at: 3.58, until: 5.00, y: 0.54 });
+
+  // 5.00-6.25s: Clockwork macro with signature warm amber highlight box
+  s = S(5.00, 6.25);
+  CC.photo(tl, s, "clock", 5.00, 6.25, { dir: -1, amp: 0.065 });
+  CC.cap(tl, s, [
+    { text: "without taking", size: 96, dx: 0, at: 5.04 },
+    { text: "a second", size: 128, dx: 0, hi: true, at: 5.45 },
+  ], { at: 5.04, until: 6.25, y: 0.52 });
+
+  // 6.25-7.50s: Brief speaker conviction flash before the drop
+  s = S(6.25, 7.50);
+  CC.photo(tl, s, "speaker", 6.25, 7.50, { speaker: true, dir: 1, amp: 0.05, pos: "50% 26%" });
+  CC.cap(tl, s, [
+    { text: "because the very", size: 92, dx: 0, at: 6.28 },
+    { text: "purpose is", size: 136, dx: 0, at: 6.85 },
+  ], { at: 6.28, until: 7.50, y: 0.83 });
+
+  // 7.50-8.45s: Blurred-cinema title card on the beat drop ("YOU.")
+  s = S(7.50, 8.45);
+  CC.card(tl, s, "boxing", [
+    { text: "YOU.", size: 320 },
+  ], 7.50, 8.45);
+
+  // 8.45-10.45s: Pre-dawn stone-steps runner + amber highlight on "morning"
+  s = S(8.45, 10.45);
+  CC.photo(tl, s, "runner", 8.45, 10.45, { dir: 1, amp: 0.065 });
+  CC.cap(tl, s, [
+    { text: "wake up", size: 172, dx: -50, at: 8.50 },
+    { text: "in the", size: 92, dx: -30, at: 9.05 },
+    { text: "morning", size: 162, dx: 40, hi: true, at: 9.40 },
+  ], { at: 8.50, until: 10.45, y: 0.54 });
+
+  // 10.45-11.35s: Blurred-cinema mid title card ("PURPOSE.")
+  s = S(10.45, 11.35);
+  CC.card(tl, s, "desert", [
+    { text: "PURPOSE.", size: 196 },
+  ], 10.45, 11.35);
+
+  // 11.35-13.20s: Golden shoreline boxing silhouette
+  s = S(11.35, 13.20);
+  CC.photo(tl, s, "boxing", 11.35, 13.20, { dir: -1, amp: 0.06 });
+  CC.cap(tl, s, [
+    { text: "the number", size: 106, dx: -110, at: 11.40 },
+    { text: "ONE", size: 270, dx: 10, at: 11.95 },
+    { text: "purpose in life", size: 118, dx: 50, at: 12.45 },
+  ], { at: 11.40, until: 13.20, y: 0.52 });
+
+  // 13.20-15.00s: Blurred-cinema climax end card ("BETTER / ONESELF.")
+  s = S(13.20, 15.00);
+  CC.card(tl, s, "boxing", [
+    { text: "BETTER", size: 204 },
+    { text: "ONESELF.", size: 204, amber: true },
+  ], 13.20, 15.00);
+
+  CC.finish(tl, "#stage", 15.0);
+  tl.set({}, {}, 15.0);
+  window.__timelines["cinema-cut-preview"] = tl;
+})();
+</script>
+<script src="../../../animations/embed.js"></script>
+</body>
+</html>
