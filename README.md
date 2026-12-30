@@ -56,7 +56,7 @@ npx ai-video-library add cap-amber-skewed-glow ./my-video
 | **Music** | 45 | `music/` (AI-generated instrumentals + prompts) |
 | **Starters** | 3 | `starters/<slug>/` (whole 16:9 films with music and sound: a 30-second SaaS launch video, a 38-second collage explainer and a 28-second 3D launch film with no voice) |
 | **AI Skill** | 1 | `skill/` (`SKILL.md`, `DESIGN-TIPS.md` + `scripts/lib.py` CLI) |
-| **Skills that make videos** | 25 | 7 by Aaryan in [Aaryan6/skills](https://github.com/Aaryan6/skills) + 18 community skills linked in `skills/skills.json` |
+| **Skills that make videos** | 26 | 8 by Aaryan in [Aaryan6/skills](https://github.com/Aaryan6/skills) + 18 community skills linked in `skills/skills.json` |
 
 All presenters shown in previews are **generated fictional stand-ins** — replace their image paths with your own footage or cutout plates.
 
@@ -108,6 +108,7 @@ These are agent skills that make a whole video, or a part of one. They live in [
 
 | Skill | What it makes |
 |---|---|
+| [cinema-cut](https://github.com/Aaryan6/skills/tree/main/cinema-cut) | Turns a raw talking-head or podcast clip into a beat-snapped cinema B-roll montage with Swiss captions and blurred-film title cards |
 | [stickman](https://github.com/Aaryan6/skills/tree/main/stickman) | Stick-figure films on any topic, with music and sound |
 | [whiteboard](https://github.com/Aaryan6/skills/tree/main/whiteboard) | A hand draws any topic on a whiteboard while a voice explains |
 | [mannequin-3d](https://github.com/Aaryan6/skills/tree/main/mannequin-3d) | 3D exercise and body videos where the working muscles glow |

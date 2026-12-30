@@ -9,6 +9,17 @@
   ],
   "own": [
     {
+      "slug": "cinema-cut",
+      "title": "Cinema Cut",
+      "desc": "Turns a raw talking-head clip or voiceover into a fast, film-graded 9:16 cinema B-roll montage: finds and screens B-roll, strips letterbox bars, snaps cuts to the beat, adds tight Swiss captions with amber highlights and blurred-cinema title cards.",
+      "needs": "Python, ffmpeg, yt-dlp, faster-whisper, Pillow, OpenCV, numpy",
+      "try": "/cinema-cut edit my podcast clip with moody cinema b-roll",
+      "preview": "themes/styles/cinema-cut/previews/01-sheet.jpg",
+      "theme": "theme-style-cinema-cut",
+      "types": ["styles", "editing"],
+      "tags": ["cinema", "montage", "b-roll", "motivational", "beat-cut", "talking-head", "film"]
+    },
+    {
       "slug": "stickman",
       "title": "Stickman",
       "desc": "Stick-figure films on any topic: they walk, think, talk, climb and cheer, with music and synced sounds.",

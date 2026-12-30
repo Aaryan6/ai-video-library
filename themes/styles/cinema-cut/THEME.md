@@ -36,6 +36,14 @@ All people and scenes in `assets/` and `previews/` are generated and fictional. 
 - Pair with a driving electronic, synthwave, or liquid DnB bed (`120–155 BPM`), sitting 8 to 10 dB under speech (`-14 LUFS`, true peak `<= -1.0 dBTP`).
 - Pull out the bass briefly (~0.6s) right before the main turn so the drop hits frame 1 of the first title card. Keep SFX minimal (clean low-cut hits on cards, zero mud).
 
+## Finding B-roll (agent workflow)
+For the full automated CLI (prep, beat mapping, B-roll search/screening, film-graded rendering, `-14 LUFS` mix, and 1-vs-1 X split), install the companion skill: `npx skills add Aaryan6/skills --skill cinema-cut`.
+
+When building a Cinema Cut video from scratch:
+1. Transcribe the speaker's audio word-by-word with Whisper first and map every 0.7 to 1.2s beat to a concrete noun, verb, or emotion in the line (never generic filler).
+2. Actively search and download matching B-roll clips rather than reusing the 5 static stand-ins in `assets/`. Use free licensed stock (Pexels, Pixabay, Mixkit) or public-domain archive films (`archive.org`, Wikimedia Commons) by default; only pull short 20 to 45s subtitle-free movie scenes via `yt-dlp` when the user explicitly asks for movie B-roll for a personal or experimental edit (and warn them about copyright before posting).
+3. Inspect a contact sheet of every downloaded clip before cutting it: reject burned-in subtitles and corner logos, strip black letterbox bars, and set the horizontal crop center (`cx`) per shot so faces and hands stay centered in 9:16.
+
 ## Don't
 - No flat neon or clashing bright white/blue solid cards over dark film grades.
 - No black letterbox bars or burned-in source subtitles.
