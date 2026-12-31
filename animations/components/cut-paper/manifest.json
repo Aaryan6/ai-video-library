@@ -1,0 +1,197 @@
+{
+  "pack": "Cut Paper",
+  "theme": "theme-style-cut-paper",
+  "channels": [
+    "all"
+  ],
+  "components": [
+    {
+      "slug": "cp-scissor-title",
+      "title": "Scissor Title",
+      "file": "cp-scissor-title.html",
+      "type": "hook",
+      "where": "full",
+      "duration": 2.6,
+      "posterAt": 1.9,
+      "status": "approved",
+      "whenToUse": "Open a film with one or two very short words. Each letter arrives as two scissor-cut halves that meet, then a yellow full stop drops in and bounces, ready to lead into the next scene. One to three lines of up to about eight letters read best.",
+      "tags": [
+        "hook",
+        "title",
+        "typography",
+        "paper",
+        "cut-out",
+        "collage",
+        "stop-motion",
+        "dot",
+        "16:9",
+        "cut-paper"
+      ]
+    },
+    {
+      "slug": "cp-book-spines",
+      "title": "Books Spell a Word",
+      "file": "cp-book-spines.html",
+      "type": "list",
+      "where": "full",
+      "duration": 4.0,
+      "posterAt": 1.35,
+      "status": "approved",
+      "whenToUse": "Name a collection, a course, a reading list or the parts of a product: painted books drop onto a shelf and their spines spell one word, each with a small label, while a yellow dot hops across the tops. Works for words of 4 to 12 letters.",
+      "tags": [
+        "list",
+        "books",
+        "library",
+        "shelf",
+        "typography",
+        "paper",
+        "stop-motion",
+        "education",
+        "16:9",
+        "cut-paper"
+      ]
+    },
+    {
+      "slug": "cp-print-strip",
+      "title": "Prints and Film Strip",
+      "file": "cp-print-strip.html",
+      "type": "screen",
+      "where": "full",
+      "duration": 3.4,
+      "posterAt": 0.95,
+      "status": "approved",
+      "whenToUse": "Show several examples of your work fast: five photo prints slam in behind one big word, then a film strip of more examples runs past behind a second word. Use upright stills or short frame sheets, one word per scene.",
+      "tags": [
+        "gallery",
+        "film-strip",
+        "photos",
+        "prints",
+        "showcase",
+        "portfolio",
+        "typography",
+        "paper",
+        "16:9",
+        "cut-paper"
+      ]
+    },
+    {
+      "slug": "cp-paper-wave",
+      "title": "Paper Sound Wave",
+      "file": "cp-paper-wave.html",
+      "type": "object",
+      "where": "full",
+      "duration": 2.4,
+      "posterAt": 0.7,
+      "status": "approved",
+      "whenToUse": "Any line about sound, voice, music or a podcast: a sound wave cut from black paper grows in, and a yellow dot bounces along it, turning the bars it passes red, above one big word.",
+      "tags": [
+        "sound",
+        "audio",
+        "waveform",
+        "music",
+        "voice",
+        "podcast",
+        "paper",
+        "dot",
+        "16:9",
+        "cut-paper"
+      ]
+    },
+    {
+      "slug": "cp-tile-wall-count",
+      "title": "Tile Wall Count",
+      "file": "cp-tile-wall-count.html",
+      "type": "number",
+      "where": "full",
+      "duration": 3.0,
+      "posterAt": 2.2,
+      "status": "approved",
+      "whenToUse": "A big count you can actually see: the camera pulls back from a few pictures to a wall with one tile for every item, then the number lands on top. Best from about 60 to 900. Above that the wall stops at 900 tiles.",
+      "tags": [
+        "number",
+        "count",
+        "stats",
+        "grid",
+        "wall",
+        "proof",
+        "scale",
+        "zoom-out",
+        "paper",
+        "16:9",
+        "cut-paper"
+      ]
+    },
+    {
+      "slug": "cp-prompt-fly-through",
+      "title": "Fly Through the Prompt",
+      "file": "cp-prompt-fly-through.html",
+      "type": "transition",
+      "where": "full",
+      "duration": 4.6,
+      "posterAt": 2.6,
+      "status": "approved",
+      "whenToUse": "Go from a typed request to its result in one move: a prompt is typed, the dot presses the return key, and the camera flies through the hole of a letter into the night, where the dot becomes the moon inside a word. For AI, search and before and after stories.",
+      "tags": [
+        "transition",
+        "prompt",
+        "typing",
+        "ai",
+        "zoom",
+        "fly-through",
+        "moon",
+        "camera",
+        "paper",
+        "16:9",
+        "cut-paper"
+      ]
+    },
+    {
+      "slug": "cp-rocket-climb",
+      "title": "Rocket Climb with Counter",
+      "file": "cp-rocket-climb.html",
+      "type": "number",
+      "where": "full",
+      "duration": 6.0,
+      "posterAt": 3.1,
+      "status": "approved",
+      "whenToUse": "A distance, a growth figure or a goal: a paper rocket leaves the hills and climbs past clouds while a huge number counts up beside it, then it lands and plants a flag. Drop the landing scene if you only need the number.",
+      "tags": [
+        "number",
+        "counter",
+        "rocket",
+        "space",
+        "moon",
+        "growth",
+        "launch",
+        "landscape",
+        "paper",
+        "16:9",
+        "cut-paper"
+      ]
+    },
+    {
+      "slug": "cp-cut-mark-logo",
+      "title": "Cut-Out Mark Logo",
+      "file": "cp-cut-mark-logo.html",
+      "type": "ending",
+      "where": "full",
+      "duration": 4.0,
+      "posterAt": 3.4,
+      "status": "approved",
+      "whenToUse": "The end card: a black paper badge drops onto yellow, a play mark is cut out of it and falls away, then the name, one line and a web address. Long names shrink to fit.",
+      "tags": [
+        "ending",
+        "outro",
+        "logo",
+        "end-card",
+        "cta",
+        "link",
+        "brand",
+        "paper",
+        "yellow",
+        "16:9",
+        "cut-paper"
+      ]
+    }
+  ]
+}

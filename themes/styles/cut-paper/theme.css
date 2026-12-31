@@ -1,0 +1,6 @@
+/* Cut Paper: rough scissor-cut shapes in painted paper, condensed Caslon letters, one yellow dot. 1920x1080 stage.
+   The picture is drawn on a canvas by cut-paper.js, which takes its colours from CONFIG.colors. The variables here are for anything you add on top in HTML. */
+:root { --cp-cream: #f3eee0; --cp-ink: #232323; --cp-petrol: #17434a; --cp-night: #10313b; --cp-teal: #2f7270; --cp-sage: #93b3a4; --cp-tomato: #dc4a2e; --cp-rust: #96321f; --cp-sand: #d9d2bf; --cp-accent: #ffd03d; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--cp-night); }
+.cp-stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--cp-night); }

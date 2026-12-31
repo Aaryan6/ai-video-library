@@ -1,0 +1,39 @@
+{
+  "id": "starter-cut-paper-16x9",
+  "slug": "cut-paper-16x9",
+  "title": "Cut Paper Film",
+  "file": "index.html",
+  "poster": "poster.jpg",
+  "duration": 29,
+  "posterAt": 16.9,
+  "audio": true,
+  "theme": "theme-style-cut-paper",
+  "bestFor": "A handmade-looking 29 second film for a product, project, course or idea, with or without a voice",
+  "desc": "Twelve scenes cut from painted paper on a 110 beats per minute track: a scissor-cut title, a dull result, a shelf of books that spells a word, prints, a film strip, a sound wave, a wall with one tile per item, a prompt the camera flies through, a moon, a rocket with a counter, a landing, and a logo. Every word is in one CONFIG block and shrinks to fit. Music and sound effects are placed. The sample is about this library.",
+  "ask": "ask me for my product or project name, what it does in one line, my link, one real number with its source, the request or problem to show twice, and three examples as images, then put them in CONFIG. The sample is about AI Video Library, so leave none of its names, numbers or links in. Keep scene starts on the beat, because the sound file has every effect at its scene. If I want a voice, use the line times in starters/README.md",
+  "palette": [
+    "#17434a",
+    "#f3eee0",
+    "#dc4a2e",
+    "#ffd03d",
+    "#2f7270",
+    "#232323"
+  ],
+  "tags": [
+    "paper",
+    "cut-out",
+    "stop-motion",
+    "handmade",
+    "launch",
+    "explainer",
+    "typography",
+    "rocket",
+    "moon",
+    "no voice",
+    "16:9",
+    "film",
+    "starter",
+    "music",
+    "sound"
+  ]
+}

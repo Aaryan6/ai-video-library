@@ -174,3 +174,51 @@ python starters/playwright-ffmpeg/render.py starters/vox-explainer-16x9/index.ht
 ```
 
 The page sets the size, so the MP4 comes out at 1920x1080. The sample portrait, stills and clipping are generated. Replace them, or keep their labels.
+
+---
+
+<a id="starter-cut-paper-169"></a>
+
+## The 16:9 Cut Paper film
+
+[`cut-paper-16x9/index.html`](cut-paper-16x9/index.html) is a 29-second film in cut and painted paper at 1920x1080, with music and sound effects in one file. It works without a voice.
+
+```bash
+npx ai-video-library add starter-cut-paper-16x9 ./my-film
+# or
+python skill/scripts/lib.py use starter-cut-paper-16x9 ./my-film
+
+python starters/playwright-ffmpeg/render.py ./my-film/starters/cut-paper-16x9/index.html film.mp4 --jpeg
+```
+
+Open `./my-film/starters/cut-paper-16x9/index.html` and change the words in `CONFIG`. Each scene is one line:
+
+| Scene | Starts | `type` | What you change |
+|---|---:|---|---|
+| Title | 0.0 s | `title` | `lines` |
+| The dull result | 2.2 s | `desk` | `prompt`, `slides`, `label` |
+| Books | 5.3 s | `shelf` | `word`, `labels` |
+| Three examples | 7.6, 8.7, 9.8 s | `prints`, `strip`, `wave` | `word`, `prints`, `bars` |
+| The number | 10.9 s | `wall` | `count`, `suffix`, `label`, `tiles` |
+| The same request | 12.8 s | `prompt` | `text`, `key` |
+| The good result, on the drop | 15.3 s | `launch` | `word`, `moonAt`, `climb` |
+| Landing | 19.6 s | `landing` | `note`, `flag` |
+| Back to the request | 21.8 s | `desk` | `prompt`, `inner` |
+| Logo | 24.0 s | `logo` | `name`, `line`, `link` |
+
+- **Your pictures:** `prints` and `tiles` take a plain list of image files.
+- **Timing:** the sound file is made for these scene starts. If you move them, swap it for `music/kitchen-groove.mp3` and place sounds from `sfx/synth/` on your cuts.
+- **Preview or render:** the browser preview uses light motion blur so it plays smoothly. A copy made with `add` or `use` renders with the full blur. Keep `--jpeg`: paper grain makes PNG frames several times slower.
+- **Adding a voice:** this script fits the picture. Start each line at the time shown and lower the music under it.
+
+| Starts | Line |
+|---:|---|
+| 0.1 s | Fade in. |
+| 2.2 s | That's the only move my AI knew. |
+| 5.1 s | So I gave it a library. |
+| 7.6, 8.7, 9.8 s | Captions. Motion. Sound. |
+| 10.9 s | Over five hundred parts. |
+| 12.6 s | Then I asked again. |
+| 22.3 s | Same prompt. |
+| 24.3 s | AI Video Library. |
+| 26.1 s | Free, and open source. |

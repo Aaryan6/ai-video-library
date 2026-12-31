@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Cut Paper: Scissor Title</title>
+<script>window.__timelines = window.__timelines || {};</script>
+<link rel="stylesheet" href="../../../themes/styles/cut-paper/theme.css" />
+</head>
+<body>
+<div id="stage" class="cp-stage" data-composition-id="cp-scissor-title" data-start="0" data-duration="2.6" data-fps="30" data-width="1920" data-height="1080"></div>
+<script src="../../../assets/vendor/gsap.min.js"></script>
+<script src="../../../themes/styles/cut-paper/glyphs.js"></script>
+<script src="../../../themes/styles/cut-paper/cut-paper.js"></script>
+<script>
+(function () {
+  /* Two huge words, each letter arriving as two cut halves, then a full stop drops in and bounces. Every option is listed at the top of themes/styles/cut-paper/cut-paper.js. */
+  const CONFIG = {
+    duration: 2.6,
+    colors: { petrol: "#17434a", cream: "#f3eee0", accent: "#ffd03d" },
+    scenes: [
+      { at: 0, type: "title", lines: ["FADE", "IN"], dot: true, strips: true },   // strips needs a short last line, it fills the space beside it
+    ],
+  };
+  const tl = gsap.timeline({ paused: true });
+  CP.run(document.getElementById("stage"), tl, CONFIG);
+  window.__timelines["cp-scissor-title"] = tl;
+})();
+</script>
+<script src="../../../animations/embed.js"></script>
+</body>
+</html>

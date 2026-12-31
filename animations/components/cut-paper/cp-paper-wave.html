@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Cut Paper: Paper Sound Wave</title>
+<script>window.__timelines = window.__timelines || {};</script>
+<link rel="stylesheet" href="../../../themes/styles/cut-paper/theme.css" />
+</head>
+<body>
+<div id="stage" class="cp-stage" data-composition-id="cp-paper-wave" data-start="0" data-duration="2.4" data-fps="30" data-width="1920" data-height="1080"></div>
+<script src="../../../assets/vendor/gsap.min.js"></script>
+<script src="../../../themes/styles/cut-paper/glyphs.js"></script>
+<script src="../../../themes/styles/cut-paper/cut-paper.js"></script>
+<script>
+(function () {
+  /* Bars are 0 to 100, one per slice of your sound. About 30 to 60 bars look right. Every option is listed at the top of themes/styles/cut-paper/cut-paper.js. */
+  const CONFIG = {
+    duration: 2.4,
+    scenes: [
+      { at: 0, type: "wave", word: "SOUND", run: 2.4,   // run = seconds the dot takes to cross
+        bars: [1, 4, 12, 22, 64, 90, 16, 8, 18, 36, 100, 82, 14, 1, 0, 0, 100, 66, 83, 30, 39, 47, 90, 65, 64, 64, 84, 46, 3, 0, 0, 0, 1, 3, 6, 12, 22, 29, 39, 43, 64, 100, 35, 22, 26, 1, 0, 0] },
+    ],
+  };
+  const tl = gsap.timeline({ paused: true });
+  CP.run(document.getElementById("stage"), tl, CONFIG);
+  window.__timelines["cp-paper-wave"] = tl;
+})();
+</script>
+<script src="../../../animations/embed.js"></script>
+</body>
+</html>
