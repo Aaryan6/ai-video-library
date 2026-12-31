@@ -1,0 +1,48 @@
+{
+  "id": "theme-style-timecode",
+  "group": "styles",
+  "slug": "timecode",
+  "title": "Timecode",
+  "channels": [
+    "all"
+  ],
+  "status": "approved",
+  "default": false,
+  "bestFor": "Tech investigations, privacy and security stories, and any faceless documentary short of 15 to 75 seconds that proves its point with real documents",
+  "desc": "A cyber-thriller cut to a drum. Obsidian photo plates lit cyan and crimson, giant crimson words standing in the room behind the person's head, a tunnel of words rushing to a lit doorway, a macro eye wearing true-scale data rings, and evidence on tilted dark glass with highlights that wipe across the exact words.",
+  "palette": [
+    "#04070c",
+    "#0c1420",
+    "#38bdf8",
+    "#e11d48",
+    "#ff3d5e",
+    "#f8fafc"
+  ],
+  "how": "Link themes/styles/timecode/theme.css and themes/styles/timecode/theme.js, then edit the CONFIG block in preview.html or in any component from animations/components/timecode.",
+  "spec": "themes/styles/timecode/THEME.md",
+  "preview": "themes/styles/timecode/preview.html",
+  "sample": null,
+  "previews": [
+    "themes/styles/timecode/previews/01-behind-the-head.jpg",
+    "themes/styles/timecode/previews/02-word-tunnel.jpg",
+    "themes/styles/timecode/previews/03-iris-rings.jpg",
+    "themes/styles/timecode/previews/04-dark-glass-receipt.jpg"
+  ],
+  "tags": [
+    "cyber-thriller",
+    "investigation",
+    "documentary",
+    "dark",
+    "crimson",
+    "cyan",
+    "behind-subject",
+    "parallax",
+    "tunnel",
+    "macro-eye",
+    "glass",
+    "receipts",
+    "beat-motion",
+    "faceless",
+    "cinematic"
+  ]
+}

@@ -1,0 +1,95 @@
+/* Timecode: a cyber-thriller cut to a drum. Every shot is a photographed place, the big words stand inside it,
+   and the proof floats in front on dark glass. 1080x1920 stage. Helpers for the moves are in theme.js. */
+@font-face { font-family: "TC Archivo"; src: url("../../../assets/fonts/archivo-latin-var.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+@font-face { font-family: "TC Anton"; src: url("../../../assets/fonts/anton-regular.woff2") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "TC Inter"; src: url("../../../assets/fonts/inter-latin-var.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+@font-face { font-family: "TC Mono"; src: url("../../../assets/fonts/JetBrainsMono-500.woff2") format("woff2"); font-weight: 500; font-display: block; }
+
+:root {
+  --tc-void: #04070c;       /* ground, always behind a photo */
+  --tc-night: #0c1420;      /* lifted dark, glass */
+  --tc-cyan: #38bdf8;       /* machines, screens, the subject's own claim */
+  --tc-pale: #8be9ff;       /* thin cyan lines and ticks */
+  --tc-crimson: #e11d48;    /* the accusation, highlights */
+  --tc-red: #ff3d5e;        /* crimson for thin lines and numbers on dark */
+  --tc-ice: #f8fafc;        /* reading text */
+  --tc-mist: #a9bccd;       /* second line of text */
+  --tc-word: "TC Archivo", "Arial Black", sans-serif;
+  --tc-num: "TC Anton", Impact, sans-serif;
+  --tc-text: "TC Inter", Arial, sans-serif;
+  --tc-mono: "TC Mono", Consolas, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--tc-void); }
+
+/* ---------- stage and shots ---------- */
+.tc-stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--tc-void); color: var(--tc-ice); font-family: var(--tc-text); }
+.tc-scene { position: absolute; inset: 0; overflow: hidden; isolation: isolate; }
+.tc-knock { position: absolute; inset: 0; }
+
+/* A photographed place. Put anything pinned to the photo inside .tc-cam and it moves with the camera. */
+.tc-plate { position: absolute; inset: 0; overflow: hidden; }
+.tc-cam { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+.tc-cam > img { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; max-width: none; display: block; }
+
+/* Light falloff on every shot, and a soft dark floor for the subtitle. */
+.tc-lens { position: absolute; inset: 0; pointer-events: none; background:
+  radial-gradient(ellipse 900px 1300px at 50% 44%, rgba(2, 4, 8, 0) 55%, rgba(2, 4, 8, .72) 100%),
+  linear-gradient(rgba(2, 4, 8, .45), rgba(2, 4, 8, 0) 240px, rgba(2, 4, 8, 0) 1215px, rgba(2, 4, 8, .6) 1375px, rgba(2, 4, 8, .8)); }
+.tc-flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 42%, rgba(214, 244, 255, .9), rgba(120, 200, 240, .35)); }
+
+/* ---------- words inside the room ---------- */
+/* On a bright window use multiply. Over a dark or red place drop .tc-ink and use ice. */
+.tc-room-line { position: absolute; font: 800 200px/1 var(--tc-word); text-transform: uppercase; letter-spacing: -.035em; white-space: nowrap; color: #e3142f; }
+.tc-room-line > span { position: absolute; left: 0; top: 0; display: block; line-height: 1; transform-origin: 0 0; }
+.tc-ink { mix-blend-mode: multiply; }
+
+/* ---------- dark glass ---------- */
+.tc-3d { position: absolute; inset: 0; perspective: 1300px; perspective-origin: 540px 800px; }
+.tc-glass { position: absolute; border-radius: 14px; transform-origin: 50% 50%;
+  background: linear-gradient(152deg, rgba(62, 104, 142, .42), rgba(12, 22, 37, .74) 38%, rgba(5, 10, 19, .86));
+  -webkit-backdrop-filter: blur(22px) saturate(1.25); backdrop-filter: blur(22px) saturate(1.25);
+  box-shadow: inset 0 0 0 1.6px rgba(160, 222, 255, .36), inset 0 2px 0 rgba(236, 250, 255, .62), 0 0 80px rgba(56, 189, 248, .17), 0 50px 90px rgba(0, 0, 0, .6); }
+.tc-glass.is-red { box-shadow: inset 0 0 0 1.6px rgba(255, 186, 198, .34), inset 0 2px 0 rgba(255, 238, 242, .6), 0 0 80px rgba(239, 35, 60, .2), 0 50px 90px rgba(0, 0, 0, .6); }
+.tc-glass::after { content: ""; position: absolute; inset: 0; border-radius: 14px; pointer-events: none;
+  background: linear-gradient(118deg, rgba(255, 255, 255, .13) 0, rgba(255, 255, 255, .03) 22%, rgba(255, 255, 255, 0) 22.4%, rgba(255, 255, 255, 0) 66%, rgba(255, 255, 255, .05) 66.4%, rgba(255, 255, 255, 0) 84%); }
+
+/* Corner reticles: four <i> children, .a .b .c .d */
+.tc-ret { position: absolute; width: 40px; height: 40px; border: 0 solid var(--tc-cyan); }
+.is-red > .tc-ret { border-color: var(--tc-red); }
+.tc-ret.a { left: -16px; top: -16px; border-width: 4px 0 0 4px; }
+.tc-ret.b { right: -16px; top: -16px; border-width: 4px 4px 0 0; }
+.tc-ret.c { left: -16px; bottom: -16px; border-width: 0 0 4px 4px; }
+.tc-ret.d { right: -16px; bottom: -16px; border-width: 0 4px 4px 0; }
+
+/* Source chip on its own small dark plate */
+.tc-chip { position: absolute; left: 18px; top: -64px; padding: 3px 13px; border-radius: 5px; background: rgba(3, 7, 13, .78); font: 500 28px/38px var(--tc-mono); color: #e6f4fd; white-space: nowrap; }
+
+/* Highlight that wipes in behind exact words: <span class="tc-hl"><i></i><b>words</b></span> */
+.tc-hl { position: relative; display: inline-block; margin: 0 .07em; white-space: nowrap; }
+.tc-hl > i { position: absolute; left: -.12em; right: -.1em; top: .06em; bottom: .02em; border-radius: 4px; transform: scaleX(0); transform-origin: 0 50%;
+  background: linear-gradient(90deg, rgba(225, 29, 72, .95), rgba(239, 35, 60, .85)); box-shadow: 0 0 26px rgba(239, 35, 60, .6); }
+.tc-hl.is-cyan > i { background: linear-gradient(90deg, rgba(2, 132, 199, .92), rgba(14, 165, 233, .8)); box-shadow: 0 0 26px rgba(56, 189, 248, .55); }
+.tc-hl > b { position: relative; font-weight: inherit; }
+
+.tc-num { font: 400 170px/1 var(--tc-num); letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tc-label { font: 500 32px/1.25 var(--tc-mono); letter-spacing: .02em; white-space: nowrap; color: var(--tc-ice); }
+
+/* ---------- iris instrument ---------- */
+.tc-iris { position: absolute; width: 0; height: 0; }
+.tc-iris > svg { position: absolute; left: -500px; top: -500px; width: 1000px; height: 1000px; overflow: visible; }
+.tc-iris g { transform-origin: 0 0; }
+.tc-scan { position: absolute; height: 3px; background: #d9f7ff; box-shadow: 0 0 16px 4px rgba(56, 189, 248, .9); }
+
+/* ---------- word tunnel ---------- */
+.tc-tunnel, .tc-tunnel-view { position: absolute; inset: 0; }
+.tc-tunnel-ring { position: absolute; inset: 0; transform-style: preserve-3d; }
+.tc-tunnel-wall { position: absolute; background-repeat: no-repeat, repeat-x; }
+
+/* ---------- subtitle and drop-out timecode ---------- */
+/* 584 px wide keeps a centred line clear of the button column that vertical apps draw on the right. */
+.tc-sub { position: absolute; left: 248px; top: 1322px; width: 584px; height: 132px; display: flex; align-items: center; justify-content: center; text-align: center;
+  font: 600 49px/1.27 var(--tc-text); letter-spacing: -.012em; color: var(--tc-ice); text-shadow: 0 2px 14px rgba(0, 0, 0, .95), 0 0 3px rgba(0, 0, 0, .8); }
+.tc-sub > p { text-wrap: balance; }
+.tc-sub b { font-weight: 600; color: #ff5a72; }
+.tc-clock { position: absolute; left: 0; top: 1478px; width: 1080px; text-align: center; font: 500 30px/1 var(--tc-mono); letter-spacing: .06em; color: #ff5a72; white-space: nowrap; }

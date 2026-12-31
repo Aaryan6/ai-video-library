@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Timecode: Iris Telemetry Compare</title>
+<script>window.__timelines = window.__timelines || {};</script>
+<link rel="stylesheet" href="../../../themes/styles/timecode/theme.css" />
+<style>
+  .read { top: 1196px; width: 424px; height: 296px; }
+  #pa { left: 84px; }
+  #pb { left: 572px; }
+  .read > div { position: absolute; left: 34px; }
+  .read > .tc-num { top: 24px; }
+  .read > .tc-label { top: 216px; }
+</style>
+</head>
+<body>
+<!-- The photo is an AI-generated stand-in and the copy is made up. Swap both in CONFIG. -->
+<div id="stage" class="tc-stage" data-composition-id="tc-iris-telemetry-compare" data-start="0" data-duration="4.2" data-fps="30" data-width="1080" data-height="1920">
+  <div class="tc-knock" id="knock">
+    <div class="tc-plate"><div class="tc-cam" id="eye"><img id="eye-img" alt="" /><div id="rings"></div></div></div>
+  </div>
+  <div class="tc-lens"></div>
+  <div class="tc-3d">
+    <div class="tc-glass read" id="pa"><div class="tc-num" style="color:#8be9ff"></div><div class="tc-label"></div></div>
+    <div class="tc-glass read is-red" id="pb"><div class="tc-num" style="color:#ff5a72"></div><div class="tc-label"></div></div>
+  </div>
+</div>
+<script src="../../../assets/vendor/gsap.min.js"></script>
+<script src="../../../themes/styles/timecode/theme.js"></script>
+<script>
+(function () {
+  const CONFIG = {
+    duration: 4.2,
+    photo: "../../../themes/styles/timecode/assets/macro-eye.jpg",
+    iris: { x: 537, y: 950, r: 231 },                                    // the iris in the photo
+    a: { value: 24, label: "LIVE" },                                     // inner ring, cyan
+    b: { value: 142, label: "QUERIES" },                                 // outer ring, crimson
+    full: 142,                                                           // units in a whole circle. Use the bigger number, or 100 for percentages
+    count: [0.55, 2.5],                                                  // both rings fill at the same speed, one tick per unit
+  };
+  const T = window.Timecode, $ = (s) => document.querySelector(s), { x, y, r } = CONFIG.iris, D = CONFIG.duration;
+  $("#eye-img").src = CONFIG.photo;
+  $("#rings").style.cssText = `left:${x}px;top:${y}px`;
+  const rings = T.rings($("#rings"), {
+    r, max: CONFIG.full,
+    a: { value: CONFIG.a.value, color: "#8be9ff", r: r * 1.05, len: 36, width: 5.5 },
+    b: { value: CONFIG.b.value, color: "#ff3d5e", r: r * 1.27, len: 36, width: 5 },
+  });
+  const reticles = T.reticles, pads = { a: $("#pa"), b: $("#pb") };
+  for (const k of ["a", "b"]) { pads[k].insertAdjacentHTML("beforeend", reticles); pads[k].children[1].textContent = CONFIG[k].label; }
+  const tl = gsap.timeline({ paused: true });
+
+  const shot = (z, py) => T.cam(z, x, y, 540, py);
+  T.path(tl, "#eye", [[0, shot(1.95, 760)], [0.5, shot(1.46, 690), "expo.out"], [D, shot(1.36, 690), "sine.inOut"]]);
+  rings.live(tl, 0, D, 2);
+  const top = Math.max(CONFIG.a.value, CONFIG.b.value);
+  T.drive(tl, [[0, 0], [CONFIG.count[0], 0], [CONFIG.count[1], top, "power1.inOut"]], (n) => {
+    rings.show(n);
+    for (const k of ["a", "b"]) pads[k].children[0].textContent = Math.round(Math.min(n, CONFIG[k].value));
+  });
+  T.glide(tl, "#pa", 0.2, D, { rotationY: 9, rotationX: 3 });
+  T.glide(tl, "#pb", 0.36, D, { rotationY: -9, rotationX: 3 });
+  // each number lands when its own ring stops
+  tl.fromTo("#pb .tc-num", { scale: 1.16 }, { scale: 1, duration: 0.35, ease: "expo.out", transformOrigin: "0 60%", immediateRender: false }, CONFIG.count[1]);
+  T.knock(tl, "#knock", CONFIG.count[1], 22, 0.5);
+
+  tl.set({}, {}, CONFIG.duration);
+  window.__timelines["tc-iris-telemetry-compare"] = tl;
+})();
+</script>
+<script src="../../embed.js"></script>
+</body>
+</html>

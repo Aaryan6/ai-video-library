@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Timecode: live preview</title>
+<script>window.__timelines = window.__timelines || {};</script>
+<link rel="stylesheet" href="theme.css" />
+<style>
+  #stage img { user-select: none; }
+  .words { position: absolute; inset: 0; mix-blend-mode: multiply; }
+  .read { top: 1046px; width: 352px; height: 238px; }
+  .read > div { position: absolute; left: 30px; }
+  .read > .tc-num { top: 22px; font-size: 128px; }
+  .read > .tc-label { top: 170px; }
+  #pa { left: 156px; }
+  #pb { left: 572px; }
+  .haze { position: absolute; inset: 0; background: radial-gradient(circle at 540px 760px, rgba(150, 235, 255, .22), rgba(150, 235, 255, 0) 360px); }
+  #reach { left: 300px; top: 986px; width: 480px; height: 282px; }
+  #reach > .tc-num, #reach > .tc-label { position: absolute; left: 0; width: 100%; text-align: center; }
+  #reach > .tc-num { top: 26px; color: #ff5a72; }
+  #reach > .tc-label { top: 212px; }
+  #light { position: absolute; inset: 0; opacity: 0; background: radial-gradient(circle at 540px 760px, #f3fdff 0%, #c9f3ff 45%, #8fdcf6 100%); }
+  #sheet { left: 140px; top: 356px; width: 800px; padding: 40px 46px 48px; }
+  #head { display: flex; justify-content: space-between; padding-bottom: 20px; border-bottom: 2px solid rgba(190, 228, 250, .28); font: 500 27px/1.2 var(--tc-mono); color: var(--tc-mist); }
+  #title { margin: 32px 0 24px; font: 700 70px/1.04 var(--tc-text); letter-spacing: -.035em; }
+  #body p { font: 500 43px/1.42 var(--tc-text); letter-spacing: -.018em; color: #dbe8f2; }
+  #body p + p { margin-top: 24px; }
+</style>
+</head>
+<body>
+<!-- Every photo in assets/ is an AI-generated stand-in. No real person or place is shown.
+     The investigation, the module name, the document and all numbers are made up. Swap them in CONFIG. -->
+<div id="stage" class="tc-stage" data-composition-id="theme-timecode" data-start="0" data-duration="14.182" data-fps="30" data-width="1080" data-height="1920">
+  <div class="tc-knock" id="knock">
+    <div class="tc-scene" id="s1">
+      <div class="tc-plate"><div class="tc-cam" id="eye"><img data-src="eye" alt="" /><div id="rings"></div></div></div>
+      <div class="tc-lens"></div>
+      <div class="tc-3d">
+        <div class="tc-glass read" id="pa"><div class="tc-num" style="color:#8be9ff"></div><div class="tc-label"></div></div>
+        <div class="tc-glass read is-red" id="pb"><div class="tc-num" style="color:#ff5a72"></div><div class="tc-label"></div></div>
+      </div>
+    </div>
+    <div class="tc-scene" id="s2">
+      <div class="tc-plate"><div class="tc-cam" id="desk"><img data-src="desk" alt="" /><div class="words" id="words"></div></div></div>
+      <div class="tc-plate"><div class="tc-cam" id="person"><img data-src="person" alt="" /></div></div>
+      <div class="tc-lens"></div>
+    </div>
+    <div class="tc-scene" id="s3">
+      <div class="tc-plate"><div class="tc-cam" id="hall"><img data-src="hall" alt="" /></div></div>
+      <div id="tunnel"></div>
+      <div class="haze"></div>
+      <div class="tc-lens"></div>
+      <div class="tc-3d"><div class="tc-glass is-red" id="reach"><div class="tc-num"></div><div class="tc-label"></div></div></div>
+    </div>
+    <div class="tc-scene" id="s4">
+      <div class="tc-plate"><div class="tc-cam" id="aisle"><img data-src="aisle" alt="" /></div></div>
+      <div class="tc-lens"></div>
+      <div class="tc-3d">
+        <div class="tc-glass is-red" id="sheet">
+          <div class="tc-chip" id="chip"></div>
+          <div id="head"><span></span><span></span></div>
+          <h1 id="title"></h1>
+          <div id="body"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="light"></div>
+  <div class="tc-flash" id="flash"></div>
+  <div id="subs"></div>
+  <div class="tc-clock" id="clock"></div>
+</div>
+<script src="../../../assets/vendor/gsap.min.js"></script>
+<script src="theme.js"></script>
+<script>
+(function () {
+  // All times are counts of the beat. 26 counts at 110 BPM is 14.18 s, and the last frame is the first one again.
+  const CONFIG = {
+    bpm: 110,
+    counts: 26,
+    photos: { eye: "assets/macro-eye.jpg", desk: "assets/desk-back.jpg", person: "assets/desk-back-fg.webp", hall: "assets/server-corridor.jpg", aisle: "assets/archive.jpg" },
+    // 1. counts 0 to 6: claimed against found, round an iris
+    iris: { x: 537, y: 950, r: 231, full: 142, a: { value: 24, label: "LIVE" }, b: { value: 142, label: "QUERIES" } },
+    // 2. counts 6 to 12: words in the room, behind the person
+    words: [
+      { text: "Zero", x: 172, y: 150, w: 740, h: 262, blur: 3.2, at: 7 },
+      { text: "Notice", x: 172, y: 452, w: 740, h: 424, blur: 0.8, at: 8 },
+    ],
+    // 3. counts 12 to 18: the word tunnel, always toward a place
+    tunnel: [{ text: "NIGHTJAR", color: "#e81c38" }, { text: "NIGHTJAR", color: "#e81c38" }, { text: "ZERO NOTICE", color: "#f0f8ff" }],
+    reach: { value: 10, suffix: "%", label: "REACH" },
+    // 4. counts 18 to 24: the receipt. *crimson highlight*, ~cyan highlight~
+    sheet: {
+      chip: "Audit Dossier, sheet 4", head: ["FILE 07", "SAMPLE"], title: "Module NIGHTJAR",
+      body: ["The module can run *142 queries* on each machine. The last release had ~24 live~.", "It reached 10% of installs, and people got *zero notice*."],
+      sweeps: [19.5, 20.5, 21.5],
+    },
+    // [from, to, line]. *word* is crimson
+    subs: [
+      [0, 2.5, "They said it ran *24* checks."], [2.5, 5, "The audit counted *142.*"],
+      [6.5, 11.4, "And *nobody* was told."],
+      [12, 14.5, "Its name was *Nightjar.*"], [14.5, 17.4, "One in *ten* machines had it."],
+      [18.5, 21.25, "It was all in the *dossier.*"], [21.25, 23.75, "Sheet *four.*"],
+    ],
+    clock: [9, 11.5],                                    // the drop-out: drums stop, the frame settles, a small timecode runs
+  };
+
+  const T = window.Timecode, $ = (s) => document.querySelector(s), C = 60 / CONFIG.bpm, N = CONFIG.counts, at = (c) => c * C;
+  const beats = (keys) => keys.map(([c, ...rest]) => [at(c), ...rest]);
+  document.querySelectorAll("[data-src]").forEach((i) => { i.src = CONFIG.photos[i.dataset.src]; });
+  const tl = gsap.timeline({ paused: true });
+  const cut = (el, on, off) => { if (on > 0) tl.set(el, { autoAlpha: 0 }, 0); tl.set(el, { autoAlpha: 1 }, at(on)); if (off < N) tl.set(el, { autoAlpha: 0 }, at(off)); };
+
+  // ---- 1. into the eye ----
+  const { x: ix, y: iy, r } = CONFIG.iris, eye = (z, y) => T.cam(z, ix, iy, 540, y);
+  $("#rings").style.cssText = `left:${ix}px;top:${iy}px`;
+  const rings = T.rings($("#rings"), { r, max: CONFIG.iris.full,
+    a: { value: CONFIG.iris.a.value, color: "#8be9ff", r: r * 1.05, len: 34, width: 5.5 },
+    b: { value: CONFIG.iris.b.value, color: "#ff3d5e", r: r * 1.26, len: 34, width: 5 } });
+  const pads = { a: $("#pa"), b: $("#pb") }, top = Math.max(CONFIG.iris.a.value, CONFIG.iris.b.value);
+  for (const k of ["a", "b"]) { pads[k].insertAdjacentHTML("beforeend", T.reticles); pads[k].children[1].textContent = CONFIG.iris[k].label; }
+  tl.set("#s1", { autoAlpha: 1 }, 0).set("#s1", { autoAlpha: 0 }, at(7)).set("#s1", { autoAlpha: 1 }, at(23));
+  T.path(tl, "#eye", beats([[0, eye(1.5, 640)], [1, eye(1.42, 600), "expo.out"], [4.75, eye(1.36, 600), "none"], [6.4, eye(7, 760), "power3.in"], [23, eye(5, 760)], [N, eye(1.5, 640), "expo.out"]]));
+  rings.live(tl, 0, at(N), 10, 360);
+  T.drive(tl, beats([[0, 0], [0.75, 0], [3.5, top, "power1.inOut"], [23, top], [23.02, 0]]), (n) => {
+    rings.show(n);
+    for (const k of ["a", "b"]) pads[k].children[0].textContent = Math.round(Math.min(n, CONFIG.iris[k].value));
+  });
+  T.glide(tl, "#pa", at(0.25), at(5), { rotationY: 9 });
+  T.glide(tl, "#pb", at(0.5), at(5), { rotationY: -9 });
+  tl.to(["#pa", "#pb"], { z: 620, y: 260, autoAlpha: 0, duration: at(0.5), ease: "power2.in" }, at(5));
+  T.knock(tl, "#knock", at(3.5), 22, 0.5);
+
+  // ---- 2. behind the head, seen first through the pupil ----
+  cut("#s2", 5.4, 12);
+  T.wipe(tl, $("#s2"), 540, 760, beats([[5.4, 0], [6.6, 2500, "power2.in"]]));
+  const words = T.roomWords($("#words"), CONFIG.words, "");
+  T.sandwich(tl, "#desk", "#person", 543, 960, beats([[5.4, [1.5, 540, 960]], [7, [1.16, 540, 1000], "expo.out"], [11, [1.04, 540, 975], "sine.out"], [12, [3.6, 540, 1090], "power3.in"]]));
+  words.els.forEach((el, i) => {
+    const c = CONFIG.words[i].at;
+    tl.fromTo(el, { opacity: 0, y: 200, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "expo.out" }, at(c));
+    T.knock(tl, "#knock", at(c) + 0.05, i ? 24 : 16, i ? -0.5 : 0.4);
+  });
+
+  // ---- 3. the tunnel ----
+  cut("#s3", 12, 18);
+  const tun = T.tunnel($("#tunnel"), { words: CONFIG.tunnel, x: 540, y: 760 }), s = { v: 0, r: -8 }, draw = () => tun.at(s.v, s.r);
+  T.drive(tl, beats([[12, 0], [14.5, 5200, "power2.out"], [16.5, 6100, "none"], [18, 10200, "power2.in"]]), (v) => { s.v = v; draw(); });
+  T.drive(tl, beats([[12, -8], [18, 8, "sine.inOut"]]), (v) => { s.r = v; draw(); });
+  const hall = (z) => T.cam(z, 543, 962, 540, 760);
+  T.path(tl, "#hall", beats([[12, hall(1.05)], [14.5, hall(1.4), "power2.out"], [16.5, hall(1.5), "none"], [18, hall(6), "power3.in"]]));
+  $("#reach").insertAdjacentHTML("beforeend", T.reticles);
+  $("#reach .tc-label").textContent = CONFIG.reach.label;
+  T.glide(tl, "#reach", at(14.5), at(16.75), { rotationY: 0, rotationX: 10 });
+  T.drive(tl, beats([[14.5, 0], [15.5, CONFIG.reach.value, "power2.out"]]), (n) => { $("#reach .tc-num").textContent = Math.round(n) + CONFIG.reach.suffix; });
+  T.knock(tl, "#knock", at(14.75), 24, -0.5);
+  tl.to("#reach", { z: 620, y: 240, autoAlpha: 0, duration: at(0.5), ease: "power2.in" }, at(16.75));
+  tl.to("#tunnel", { opacity: 0, duration: at(0.5), ease: "power1.in" }, at(17.4));
+  tl.to("#light", { opacity: 1, duration: at(0.7), ease: "power2.in" }, at(17.3)).to("#light", { opacity: 0, duration: at(0.9), ease: "power2.out" }, at(18));
+
+  // ---- 4. the receipt ----
+  cut("#s4", 18, 24.5);
+  const aisle = (z) => T.cam(z, 560, 960, 540, 1230);
+  T.path(tl, "#aisle", beats([[18, aisle(1.9)], [19.5, aisle(1.34), "expo.out"], [23, aisle(1.44), "none"], [24.5, aisle(1.9), "power2.in"]]));
+  $("#chip").textContent = CONFIG.sheet.chip;
+  CONFIG.sheet.head.forEach((h, i) => { $("#head").children[i].textContent = h; });
+  $("#title").textContent = CONFIG.sheet.title;
+  $("#body").innerHTML = CONFIG.sheet.body.map((p) => `<p>${T.mark(p)}</p>`).join("");
+  $("#sheet").insertAdjacentHTML("beforeend", T.reticles);
+  T.glide(tl, "#sheet", at(18.35), at(23), { rotationY: -13, rotationX: 5 });
+  T.knock(tl, "#knock", at(18.75), 26, 0.5);
+  tl.fromTo("#sheet .tc-ret", { scale: 2.1, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.24, ease: "back.out(1.7)", stagger: 0.04 }, at(19));
+  document.querySelectorAll("#sheet .tc-hl > i").forEach((el, i) => tl.fromTo(el, { scaleX: 0 }, { scaleX: 1, duration: at(0.6), ease: "power3.inOut" }, at(CONFIG.sheet.sweeps[i])));
+  tl.to("#sheet", { z: 640, y: -140, autoAlpha: 0, duration: at(0.6), ease: "power2.in" }, at(23));
+  // the aisle closes into the pupil, and the eye pulls back to the first frame
+  T.wipe(tl, $("#s4"), 540, 760, beats([[18, 2500], [23.1, 2500], [24.4, 0, "power2.out"]]));
+
+  // ---- cuts, subtitle, timecode ----
+  [12].forEach((c) => tl.fromTo("#flash", { opacity: 0.42 }, { opacity: 0, duration: 0.16, ease: "power2.out", immediateRender: false }, at(c)));
+  CONFIG.subs.forEach(([a, b, text]) => {
+    const d = document.createElement("div");
+    d.className = "tc-sub";
+    d.innerHTML = `<p>${text.replace(/\*([^*]+)\*/g, "<b>$1</b>")}</p>`;
+    $("#subs").appendChild(d);
+    cut(d, a, b);
+  });
+  cut("#clock", ...CONFIG.clock);
+  const two = (n) => String(n).padStart(2, "0");
+  T.drive(tl, [[0, 0], [at(N), at(N)]], (t) => { const f = Math.floor(t * 30 + 1e-4); $("#clock").textContent = `00:00:${two(Math.floor(f / 30))}:${two(f % 30)}`; });
+
+  tl.set({}, {}, at(N));
+  window.__timelines["theme-timecode"] = tl;
+})();
+</script>
+<script src="../../../animations/embed.js"></script>
+</body>
+</html>

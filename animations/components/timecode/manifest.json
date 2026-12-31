@@ -1,0 +1,103 @@
+{
+  "pack": "Timecode",
+  "theme": "theme-style-timecode",
+  "channels": [
+    "all"
+  ],
+  "components": [
+    {
+      "slug": "tc-behind-head-sandwich",
+      "title": "Behind-the-Head Room Title",
+      "file": "tc-behind-head-sandwich.html",
+      "type": "words",
+      "where": "full",
+      "duration": 3.8,
+      "posterAt": 2.6,
+      "status": "approved",
+      "whenToUse": "The line that hurts, on a person seen from behind: two huge crimson words rise inside a bright window while the head and headphones stay in front of them, with room and person moving at different speeds. Needs one photo plus a transparent cut-out of the person. Works best when the wall or window behind them is bright.",
+      "tags": [
+        "typography",
+        "behind-subject",
+        "parallax",
+        "2.5d",
+        "cutout",
+        "crimson",
+        "window",
+        "thriller",
+        "dark",
+        "timecode"
+      ]
+    },
+    {
+      "slug": "tc-3d-word-tunnel",
+      "title": "3D Word Tunnel",
+      "file": "tc-3d-word-tunnel.html",
+      "type": "transition",
+      "where": "full",
+      "duration": 3.4,
+      "posterAt": 1.75,
+      "status": "approved",
+      "whenToUse": "Rush from one place to the next: walls papered with a crimson and white word fly past toward a lit doorway, and the light fills the frame for the cut. Use it once or twice per film, always with a place to arrive at. Set exit to hold to keep it as a beat of its own.",
+      "tags": [
+        "transition",
+        "tunnel",
+        "3d",
+        "typography",
+        "corridor",
+        "perspective",
+        "crimson",
+        "cyan",
+        "thriller",
+        "timecode"
+      ]
+    },
+    {
+      "slug": "tc-iris-telemetry-compare",
+      "title": "Iris Telemetry Compare",
+      "file": "tc-iris-telemetry-compare.html",
+      "type": "compare",
+      "where": "full",
+      "duration": 4.2,
+      "posterAt": 3.1,
+      "status": "approved",
+      "whenToUse": "Two numbers where the gap is the story, such as claimed against found: a macro eye wears two rings with one tick per unit, both fill at the same speed, the cyan one stops early and the crimson one keeps going. The arcs are true to scale. Best for whole numbers from about 5 to 200.",
+      "tags": [
+        "comparison",
+        "eye",
+        "iris",
+        "rings",
+        "number",
+        "data-viz",
+        "surveillance",
+        "macro",
+        "cyan",
+        "crimson",
+        "timecode"
+      ]
+    },
+    {
+      "slug": "tc-dark-glass-receipt",
+      "title": "Dark-Glass Forensic Receipt",
+      "file": "tc-dark-glass-receipt.html",
+      "type": "proof",
+      "where": "full",
+      "duration": 4.2,
+      "posterAt": 3.35,
+      "status": "approved",
+      "whenToUse": "Showing the line in a report that proves the point: a tilted dark-glass sheet flies into an archive aisle, corner reticles snap on, and highlights wipe left to right behind the exact words, crimson for the accusation and cyan for the other side's claim. Name the source on the chip.",
+      "tags": [
+        "proof",
+        "document",
+        "receipt",
+        "source",
+        "glass",
+        "highlight",
+        "3d",
+        "dossier",
+        "crimson",
+        "thriller",
+        "timecode"
+      ]
+    }
+  ]
+}
