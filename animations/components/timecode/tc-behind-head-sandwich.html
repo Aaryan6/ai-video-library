@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Timecode: Behind-the-Head Room Title</title>
+<script>window.__timelines = window.__timelines || {};</script>
+<link rel="stylesheet" href="../../../themes/styles/timecode/theme.css" />
+<style>
+  #words { position: absolute; inset: 0; mix-blend-mode: multiply; }
+</style>
+</head>
+<body>
+<!-- The photo is an AI-generated stand-in and the copy is made up. Swap both in CONFIG. -->
+<div id="stage" class="tc-stage" data-composition-id="tc-behind-head-sandwich" data-start="0" data-duration="3.8" data-fps="30" data-width="1080" data-height="1920">
+  <div class="tc-knock" id="knock">
+    <div class="tc-plate"><div class="tc-cam" id="room"><img id="room-img" alt="" /><div id="words"></div></div></div>
+    <div class="tc-plate"><div class="tc-cam" id="front"><img id="front-img" alt="" /></div></div>
+  </div>
+  <div class="tc-lens"></div>
+</div>
+<script src="../../../assets/vendor/gsap.min.js"></script>
+<script src="../../../themes/styles/timecode/theme.js"></script>
+<script>
+(function () {
+  const CONFIG = {
+    duration: 3.8,
+    room: "../../../themes/styles/timecode/assets/desk-back.jpg",        // the whole photo
+    front: "../../../themes/styles/timecode/assets/desk-back-fg.webp",   // the same photo with only the person, transparent around them
+    hold: [543, 960],                                                    // point of the photo the camera holds
+    lift: 0.07,                                                          // how much closer the person is than the room
+    // x, y, w, h in photo pixels. Let the head cut into the last line. The further line is the blurrier one.
+    lines: [
+      { text: "Zero", x: 172, y: 150, w: 740, h: 262, blur: 3.2, at: 0.16 },
+      { text: "Notice", x: 172, y: 452, w: 740, h: 424, blur: 0.8, at: 0.7 },
+    ],
+  };
+  const T = window.Timecode, $ = (s) => document.querySelector(s);
+  $("#room-img").src = CONFIG.room;
+  $("#front-img").src = CONFIG.front;
+  const words = T.roomWords($("#words"), CONFIG.lines, "");
+  const tl = gsap.timeline({ paused: true });
+
+  T.sandwich(tl, "#room", "#front", ...CONFIG.hold, [
+    [0, [1.3, 540, 985]],
+    [0.7, [1.12, 540, 1000], "expo.out"],
+    [CONFIG.duration, [1.0, 540, 965], "sine.inOut"],
+  ], CONFIG.lift);
+  words.els.forEach((el, i) => {
+    const t = CONFIG.lines[i].at;
+    tl.fromTo(el, { opacity: 0, y: 200, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "expo.out" }, t);
+    T.knock(tl, "#knock", t + 0.06, i ? 20 : 14, i ? -0.4 : 0.4);
+  });
+
+  tl.set({}, {}, CONFIG.duration);
+  window.__timelines["tc-behind-head-sandwich"] = tl;
+})();
+</script>
+<script src="../../embed.js"></script>
+</body>
+</html>

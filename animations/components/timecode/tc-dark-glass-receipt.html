@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Timecode: Dark-Glass Forensic Receipt</title>
+<script>window.__timelines = window.__timelines || {};</script>
+<link rel="stylesheet" href="../../../themes/styles/timecode/theme.css" />
+<style>
+  #sheet { left: 120px; top: 430px; width: 840px; padding: 44px 48px 52px; }
+  #head { display: flex; justify-content: space-between; padding-bottom: 22px; border-bottom: 2px solid rgba(190, 228, 250, .28); font: 500 27px/1.2 var(--tc-mono); color: var(--tc-mist); }
+  #title { margin: 34px 0 26px; font: 700 74px/1.04 var(--tc-text); letter-spacing: -.035em; }
+  #body p { font: 500 45px/1.42 var(--tc-text); letter-spacing: -.018em; color: #dbe8f2; }
+  #body p + p { margin-top: 26px; }
+</style>
+</head>
+<body>
+<!-- The photo is an AI-generated stand-in and the copy is made up. Swap both in CONFIG. -->
+<div id="stage" class="tc-stage" data-composition-id="tc-dark-glass-receipt" data-start="0" data-duration="4.2" data-fps="30" data-width="1080" data-height="1920">
+  <div class="tc-knock" id="knock">
+    <div class="tc-plate"><div class="tc-cam" id="room"><img id="room-img" alt="" /></div></div>
+  </div>
+  <div class="tc-lens"></div>
+  <div class="tc-3d">
+    <div class="tc-glass is-red" id="sheet">
+      <div class="tc-chip" id="chip"></div>
+      <div id="head"><span></span><span></span></div>
+      <h1 id="title"></h1>
+      <div id="body"></div>
+    </div>
+  </div>
+</div>
+<script src="../../../assets/vendor/gsap.min.js"></script>
+<script src="../../../themes/styles/timecode/theme.js"></script>
+<script>
+(function () {
+  const CONFIG = {
+    duration: 4.2,
+    room: "../../../themes/styles/timecode/assets/archive.jpg",
+    chip: "Audit Dossier, sheet 4",                                      // always name the source
+    head: ["FILE 07", "SAMPLE"],
+    title: "Module NIGHTJAR",
+    // *crimson highlight*, ~cyan highlight~. Keep the words of a real source exactly as they were written.
+    body: ["The module can run *142 queries* on each machine. The last release had ~24 live~.", "It reached 10% of installs, and people got *zero notice*."],
+    sweeps: [1.15, 1.75, 2.45],                                          // when each highlight starts
+  };
+  const T = window.Timecode, $ = (s) => document.querySelector(s), D = CONFIG.duration;
+  $("#room-img").src = CONFIG.room;
+  $("#chip").textContent = CONFIG.chip;
+  CONFIG.head.forEach((h, i) => { $("#head").children[i].textContent = h; });
+  $("#title").textContent = CONFIG.title;
+  $("#body").innerHTML = CONFIG.body.map((p) => `<p>${T.mark(p)}</p>`).join("");
+  $("#sheet").insertAdjacentHTML("beforeend", T.reticles);
+  const tl = gsap.timeline({ paused: true });
+
+  T.path(tl, "#room", [[0, T.cam(1.62, 560, 960, 540, 1300)], [0.6, T.cam(1.34, 560, 960, 540, 1290), "expo.out"], [D, T.cam(1.46, 560, 960, 540, 1290), "none"]]);
+  T.glide(tl, "#sheet", 0.1, D, { rotationY: -13, rotationX: 5 });
+  T.knock(tl, "#knock", 0.3, 24, 0.5);
+  tl.fromTo("#sheet .tc-ret", { scale: 2.1, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.24, ease: "back.out(1.7)", stagger: 0.04 }, 0.5);
+  document.querySelectorAll("#sheet .tc-hl > i").forEach((el, i) => {
+    tl.fromTo(el, { scaleX: 0 }, { scaleX: 1, duration: 0.36, ease: "power3.inOut" }, CONFIG.sweeps[i] ?? 1.15 + i * 0.6);
+  });
+
+  tl.set({}, {}, CONFIG.duration);
+  window.__timelines["tc-dark-glass-receipt"] = tl;
+})();
+</script>
+<script src="../../embed.js"></script>
+</body>
+</html>

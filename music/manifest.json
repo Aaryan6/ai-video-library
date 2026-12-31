@@ -611,5 +611,27 @@
       "talking-head",
       "trailer"
     ]
+  },
+  "music/cyber-thriller-pulse.mp3": {
+    "id": "mus-cyber-thriller-pulse",
+    "slug": "cyber-thriller-pulse",
+    "title": "Cyber Thriller Pulse",
+    "mood": "tension",
+    "prompt": "Instrumental only, no vocals. Dark cyber thriller score at 112 BPM in D minor. Driving dry low kick on every beat, menacing pulsing analog sub bass in eighth notes, cold tense minor synth pulse, metallic clock ticks, one low felt piano note every few bars. Ominous surveillance and hacking investigation mood, tight and urgent, full groove from the first second, steady energy, no melody, no fills, no jazz, no lo-fi, no electric piano. Made with Lyria 3.5. The prompt asked for 112 BPM and the track measures 110, so one beat is 0.545 s. The low end is lighter until about 0:17, then fuller and heavier from about 0:43 and 1:43. Full uninterrupted take with a fade in the last 3.5 s. Cut it to silence for a beat or two under the line that matters.",
+    "tags": [
+      "110bpm",
+      "ai-generated",
+      "cyber",
+      "d minor",
+      "dark",
+      "documentary",
+      "electronic",
+      "instrumental",
+      "investigation",
+      "lyria",
+      "sub bass",
+      "tension",
+      "thriller"
+    ]
   }
 }
