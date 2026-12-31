@@ -1,0 +1,53 @@
+{
+  "id": "theme-style-evidence-board",
+  "slug": "evidence-board",
+  "title": "Evidence Board",
+  "width": 1920,
+  "height": 1080,
+  "aspect": "16:9",
+  "added": "2026-12-31 18:00",
+  "bestFor": "The opening of a YouTube documentary: scandals, court cases, disappearances, company collapses, politics and history. 16:9 only",
+  "desc": "One camera move that never stops. A dated sheet unrolls on a pinned investigation wall, the camera pushes into one photo until it becomes the real place, dives through a window into the hall and ends on the document that matters. Every note, photo and tree sits at its own depth, with a soft lens, light sweeps and dust on the glass. The story in the sample film is fiction.",
+  "palette": [
+    "#18242b",
+    "#3d4e58",
+    "#dfe6e6",
+    "#8e1f1c",
+    "#22566b",
+    "#8c3d10"
+  ],
+  "tags": [
+    "16:9",
+    "long-form",
+    "youtube",
+    "faceless",
+    "documentary",
+    "investigative",
+    "true crime",
+    "intro",
+    "evidence",
+    "board",
+    "parallax",
+    "2.5d",
+    "camera move",
+    "document",
+    "cinematic",
+    "voiceover"
+  ],
+  "pro": true,
+  "duration": 15.3,
+  "video": {
+    "film": "https://media.byap.dev/pro/evidence-board.mp4",
+    "loop": "https://media.byap.dev/pro/evidence-board-loop.mp4"
+  },
+  "includes": [
+    "Dated sheet that unrolls as the camera pulls back",
+    "Pinned board with notes, photos and headlines at real depth",
+    "Photo that opens into the real place",
+    "Dive through a window into the next scene",
+    "Document that turns in and stops on its biggest line",
+    "Lens look: soft focus, colour fringes, mist, dust and grain",
+    "Code that builds the whole move from your own pictures and words"
+  ],
+  "audio": true
+}
