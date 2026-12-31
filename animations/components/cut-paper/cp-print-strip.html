@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Cut Paper: Prints and Film Strip</title>
+<script>window.__timelines = window.__timelines || {};</script>
+<link rel="stylesheet" href="../../../themes/styles/cut-paper/theme.css" />
+</head>
+<body>
+<div id="stage" class="cp-stage" data-composition-id="cp-print-strip" data-start="0" data-duration="3.4" data-fps="30" data-width="1920" data-height="1080"></div>
+<script src="../../../assets/vendor/gsap.min.js"></script>
+<script src="../../../themes/styles/cut-paper/glyphs.js"></script>
+<script src="../../../themes/styles/cut-paper/cut-paper.js"></script>
+<script>
+(function () {
+  /* Five prints slam in behind a word, then a film strip runs past behind the next one. Cut `at` to your beat. Every option is listed at the top of themes/styles/cut-paper/cut-paper.js. */
+  // sample pictures: frames of pieces from this library. Swap in your own, or give a plain list: ["a.jpg", "b.jpg"]
+  const PRINTS = { src: "../../../themes/styles/cut-paper/assets/sample-prints.webp", cols: 8, rows: 12, each: 8 };
+  const CONFIG = {
+    duration: 3.4,
+    scenes: [
+      { at: 0, type: "prints", word: "CAPTIONS", prints: { ...PRINTS, pick: [0, 1, 2, 3, 4] } },
+      { at: 1.7, type: "strip", word: "MOTION", prints: { ...PRINTS, pick: [5, 6, 7, 8, 9, 10, 11] } },
+    ],
+  };
+  const tl = gsap.timeline({ paused: true });
+  CP.run(document.getElementById("stage"), tl, CONFIG);
+  window.__timelines["cp-print-strip"] = tl;
+})();
+</script>
+<script src="../../../animations/embed.js"></script>
+</body>
+</html>

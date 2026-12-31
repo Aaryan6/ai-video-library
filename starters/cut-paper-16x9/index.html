@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Cut Paper Film</title>
+<script>window.__timelines = window.__timelines || {};</script>
+<link rel="stylesheet" href="../../themes/styles/cut-paper/theme.css" />
+</head>
+<body>
+<div id="stage" class="cp-stage" data-composition-id="starter-cut-paper-16x9" data-start="0" data-duration="29" data-fps="30" data-width="1920" data-height="1080">
+  <audio id="mix" src="../../themes/styles/cut-paper/assets/cut-paper-score.mp3" data-start="0" data-duration="29" data-track-index="1" data-volume="1"></audio>
+</div>
+<script src="../../assets/vendor/gsap.min.js"></script>
+<script src="../../themes/styles/cut-paper/glyphs.js"></script>
+<script src="../../themes/styles/cut-paper/cut-paper.js"></script>
+<script>
+(function () {
+  /* The whole film. Every word is here. Letters, layouts and counters resize to fit yours. Every option is listed at the top of themes/styles/cut-paper/cut-paper.js. */
+  const ASK = "make a video about the moon";                // typed twice: once with a dull result, once with a good one
+  // sample pictures: frames of pieces from this library. Swap in your own, or give a plain list: ["a.jpg", "b.jpg"]
+  const PRINTS = { src: "../../themes/styles/cut-paper/assets/sample-prints.webp", cols: 8, rows: 12, each: 8 };
+  const TILES = { src: "../../themes/styles/cut-paper/assets/sample-tiles.webp", cols: 12, rows: 8 };
+  const CONFIG = {
+    duration: 29,
+    beat: 0.545454,                                        // the music runs at 110 beats per minute. Scene starts below are beats x 0.545454
+    scenes: [
+      { at: 0, type: "title", lines: ["FADE", "IN"], dot: true, strips: true },
+      { at: 2.182, enter: "sheet", type: "desk", prompt: ASK, slides: ["The Moon", "Craters", "Thank You"], label: "fade in" },
+      { at: 5.345, enter: "pan", type: "shelf", word: "LIBRARY", labels: ["captions", "animations", "themes", "backgrounds", "assets", "sounds", "music"] },
+      { at: 7.636, type: "prints", word: "CAPTIONS", prints: { ...PRINTS, pick: [0, 1, 2, 3, 4] } },
+      { at: 8.727, type: "strip", word: "MOTION", prints: { ...PRINTS, pick: [5, 6, 7, 8, 9, 10, 11] } },
+      { at: 9.818, type: "wave", word: "SOUND", bars: [1, 4, 12, 22, 64, 90, 16, 8, 18, 36, 100, 82, 14, 1, 0, 0, 100, 66, 83, 30, 39, 47, 90, 65, 64, 64, 84, 46, 3, 0, 0, 0, 1, 3, 6, 12, 22, 29, 39, 43, 64, 100, 35, 22, 26, 1, 0, 0] },
+      { at: 10.909, type: "wall", count: 500, suffix: "+", label: "ready-made parts", tiles: TILES },
+      { at: 12.764, enter: "sheet", type: "prompt", text: ASK, key: "return" },                                     // flies through the last o into the next scene
+      { at: 15.273, type: "launch", word: "MOON", moonAt: 1, climb: { to: 384400, label: "kilometres away" } },     // the drop in the music
+      { at: 19.636, type: "landing", note: "3 days by rocket", flag: true },
+      { at: 21.818, type: "desk", prompt: ASK, inner: { type: "landing", note: "3 days by rocket", from: 2.18 }, pull: true, highlight: true, finish: "dot" },
+      { at: 24, type: "logo", name: "AI Video Library", line: "Free and open source", link: "video.byap.dev", lineAt: 4.1, linkAt: 6.2 },
+    ],
+  };
+  const tl = gsap.timeline({ paused: true });
+  CP.run(document.getElementById("stage"), tl, CONFIG);
+  window.__timelines["starter-cut-paper-16x9"] = tl;
+})();
+</script>
+<script src="../../animations/embed.js"></script>
+</body>
+</html>

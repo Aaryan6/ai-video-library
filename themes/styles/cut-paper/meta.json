@@ -1,0 +1,50 @@
+{
+  "id": "theme-style-cut-paper",
+  "group": "styles",
+  "slug": "cut-paper",
+  "title": "Cut Paper",
+  "channels": [
+    "all"
+  ],
+  "status": "approved",
+  "default": false,
+  "aspect": "16:9",
+  "bestFor": "A 15 to 40 second product, launch or explainer film that should feel handmade: open source projects, books and courses, studios, apps, science and space stories",
+  "desc": "Painted paper, cut with scissors. Huge Caslon letters arrive as two halves, books spell a word, a wall shows one tile for every item, a rocket climbs past paper clouds, and one yellow dot travels through every scene until it becomes the end card. Paper moves like stop-motion while the camera stays smooth.",
+  "palette": [
+    "#17434a",
+    "#f3eee0",
+    "#dc4a2e",
+    "#ffd03d",
+    "#2f7270",
+    "#232323"
+  ],
+  "how": "Copy starters/cut-paper-16x9 for the whole film, or any piece from animations/components/cut-paper for one shot, and change the words in CONFIG. All eleven scene types and their options are listed at the top of themes/styles/cut-paper/cut-paper.js.",
+  "spec": "themes/styles/cut-paper/THEME.md",
+  "preview": "themes/styles/cut-paper/preview.html",
+  "sample": null,
+  "previews": [
+    "themes/styles/cut-paper/previews/01-moon-word.jpg",
+    "themes/styles/cut-paper/previews/02-scissor-title.jpg",
+    "themes/styles/cut-paper/previews/03-book-spines.jpg",
+    "themes/styles/cut-paper/previews/04-rocket-landing.jpg"
+  ],
+  "tags": [
+    "paper",
+    "cut-out",
+    "collage",
+    "stop-motion",
+    "handmade",
+    "typography",
+    "storybook",
+    "launch",
+    "explainer",
+    "moon",
+    "rocket",
+    "books",
+    "16:9",
+    "no voice",
+    "beat-motion",
+    "yellow"
+  ]
+}

@@ -23,7 +23,7 @@ npx ai-video-library add cap-amber-skewed-glow ./my-video
 
 ### Or paste a setup prompt into your AI coding agent
 
-> Set up AI Video Library so you can use its 539 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos (zero-clone mode):
+> Set up AI Video Library so you can use its 549 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos (zero-clone mode):
 > 1. Fastest: run `npx skills add Aaryan6/skills --skill ai-video-library` (auto-installs the skill in ~2 seconds without cloning the media repo).
 > 2. Or copy `skill/` from https://github.com/Aaryan6/ai-video-library into your agent's skills folder:
 >    - Claude Code: `~/.claude/skills/ai-video-library/`
@@ -48,13 +48,13 @@ npx ai-video-library add cap-amber-skewed-glow ./my-video
 | Section | Count | Folder |
 |---|---:|---|
 | **Captions** | 31 | `captions/<slug>/` |
-| **Animations** | 271 | `animations/components/<pack>/` (239 upright 9:16, 32 wide 16:9) |
-| **Themes** | 35 | `themes/styles/<slug>/` (32 ready to use, 3 coming soon: film and stills only, code not included) |
+| **Animations** | 279 | `animations/components/<pack>/` (239 upright 9:16, 40 wide 16:9) |
+| **Themes** | 36 | `themes/styles/<slug>/` (33 ready to use, 3 coming soon: film and stills only, code not included) |
 | **Backgrounds** | 10 | `backgrounds/<slug>/` |
 | **Assets** | 100 | `assets/<pack>/` (collage cutouts, cartoon people, 84 round photos for match cuts) |
 | **Sound effects** | 43 | `sfx/synth/` (+ `make_sfx.py` generator) |
 | **Music** | 46 | `music/` (AI-generated instrumentals + prompts) |
-| **Starters** | 3 | `starters/<slug>/` (whole 16:9 films with music and sound: a 30-second SaaS launch video, a 38-second collage explainer and a 28-second 3D launch film with no voice) |
+| **Starters** | 4 | `starters/<slug>/` (whole 16:9 films with music and sound: a 30-second SaaS launch video, a 38-second collage explainer, a 28-second 3D launch film with no voice and a 29-second cut-paper film) |
 | **AI Skill** | 1 | `skill/` (`SKILL.md`, `DESIGN-TIPS.md` + `scripts/lib.py` CLI) |
 | **Skills that make videos** | 26 | 8 by Aaryan in [Aaryan6/skills](https://github.com/Aaryan6/skills) + 18 community skills linked in `skills/skills.json` |
 

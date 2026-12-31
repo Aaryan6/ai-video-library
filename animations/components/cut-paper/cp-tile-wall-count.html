@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Cut Paper: Tile Wall Count</title>
+<script>window.__timelines = window.__timelines || {};</script>
+<link rel="stylesheet" href="../../../themes/styles/cut-paper/theme.css" />
+</head>
+<body>
+<div id="stage" class="cp-stage" data-composition-id="cp-tile-wall-count" data-start="0" data-duration="3.0" data-fps="30" data-width="1920" data-height="1080"></div>
+<script src="../../../assets/vendor/gsap.min.js"></script>
+<script src="../../../themes/styles/cut-paper/glyphs.js"></script>
+<script src="../../../themes/styles/cut-paper/cut-paper.js"></script>
+<script>
+(function () {
+  /* The wall really holds `count` tiles (900 at most), so the number is what you see. Every option is listed at the top of themes/styles/cut-paper/cut-paper.js. */
+  const TILES = { src: "../../../themes/styles/cut-paper/assets/sample-tiles.webp", cols: 12, rows: 8 };
+  const CONFIG = {
+    duration: 3,
+    scenes: [
+      { at: 0, type: "wall", count: 500, suffix: "+", label: "ready-made parts", tiles: TILES },   // one tile per item. Leave tiles out for plain paper squares
+    ],
+  };
+  const tl = gsap.timeline({ paused: true });
+  CP.run(document.getElementById("stage"), tl, CONFIG);
+  window.__timelines["cp-tile-wall-count"] = tl;
+})();
+</script>
+<script src="../../../animations/embed.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Cut Paper: Fly Through the Prompt</title>
+<script>window.__timelines = window.__timelines || {};</script>
+<link rel="stylesheet" href="../../../themes/styles/cut-paper/theme.css" />
+</head>
+<body>
+<div id="stage" class="cp-stage" data-composition-id="cp-prompt-fly-through" data-start="0" data-duration="4.6" data-fps="30" data-width="1920" data-height="1080"></div>
+<script src="../../../assets/vendor/gsap.min.js"></script>
+<script src="../../../themes/styles/cut-paper/glyphs.js"></script>
+<script src="../../../themes/styles/cut-paper/cut-paper.js"></script>
+<script>
+(function () {
+  /* The letter must have a closed hole (o, a, e, d, b, p, q, g, 0, 6, 8, 9). The launch scene picks the camera up on the other side. Every option is listed at the top of themes/styles/cut-paper/cut-paper.js. */
+  const CONFIG = {
+    duration: 4.6,
+    scenes: [
+      { at: 0, type: "prompt", text: "make a video about the moon", key: "return" },   // flies through the last o. into: 5 picks another letter
+      { at: 2.727, type: "launch", word: "MOON", moonAt: 1, climb: false },            // moonAt = which letter the moon stands in for
+    ],
+  };
+  const tl = gsap.timeline({ paused: true });
+  CP.run(document.getElementById("stage"), tl, CONFIG);
+  window.__timelines["cp-prompt-fly-through"] = tl;
+})();
+</script>
+<script src="../../../animations/embed.js"></script>
+</body>
+</html>
