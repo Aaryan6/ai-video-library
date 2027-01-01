@@ -4,6 +4,8 @@ Every caption, animation, and background in AI Video Library is a plain HTML fil
 
 That means any tool that can open a browser page and call `window.__timelines[id].seek(t)` can render it frame-by-frame into a crisp MP4. Pick whichever stack you already use.
 
+**Want a square short?** Try [Under One Hat](#under-one-hat).
+
 **Want a finished 16:9 film?** Pick one of the four starters below: [SaaS launch](#the-169-saas-launch-film), [Vox explainer](#starter-vox-explainer-169-long-form), [Transfusion launch](#starter-transfusion-169), or [Cut Paper](#starter-cut-paper-169).
 
 ---
@@ -23,6 +25,28 @@ python skill/scripts/lib.py use cap-amber-skewed-glow ./my-video
 Open `./my-video/captions/amber-skewed-glow/caption.html` and edit the `CONFIG` block at the top with your own words, timestamps, or colors.
 
 ---
+
+## Under One Hat
+
+[Watch the film](https://video.byap.dev/#item=starter-under-one-hat) or [browse its source](under-one-hat/). A detective lends his hat to a kitten in the rain. Then a crow steals it. The two chapters run for 24 and 66 seconds in one square film at 1080 × 1080 and 24 fps.
+
+```bash
+npx ai-video-library add starter-under-one-hat ./my-story
+# From a library checkout with the Playwright and FFmpeg dependencies installed
+python starters/playwright-ffmpeg/render.py ./my-story/starters/under-one-hat/index.html story.mp4 --fps 24
+```
+
+Edit `CONFIG` in the HTML for the palette, edge roughness, rain density and effects volume. In [story.js](under-one-hat/story.js), the two shot lists at the end link each cut time to a drawing function. The coordinate system is a 500-unit square. Keep the cuts in sync with the effects track.
+
+The repository also includes the [original Python animation and synthesis code](under-one-hat/python/). This is a separate renderer with its own palette and paper texture. To run it, clone the repository or download the four Python files together. Install FFmpeg on PATH, then run these commands from the repository root.
+
+```bash
+python -m pip install numpy scipy opencv-python skia-python
+python starters/under-one-hat/python/render.py story-python.mp4
+python starters/under-one-hat/python/render.py --audio-only new-effects.mp3
+```
+
+The effects include footsteps, rain, meows, wingbeats and chirps. To change them, edit `sound.py` and replace `effects.mp3` with the new mix. No recordings or music are needed.
 
 ## The 16:9 SaaS launch film
 

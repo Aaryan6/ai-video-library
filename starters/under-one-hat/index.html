@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Under One Hat</title>
+  <style>
+    body { margin: 0; }
+    canvas { display: block; filter: url(#paper); }
+  </style>
+</head>
+<body>
+  <main data-composition-id="starter-under-one-hat" data-start="0" data-duration="90"
+        data-width="1080" data-height="1080" data-fps="24">
+    <canvas width="1080" height="1080" aria-label="A detective lends his hat to a kitten in the rain. Then a crow steals it."></canvas>
+    <audio src="effects.mp3" data-start="0" data-duration="90" data-volume="1"
+           data-media-start="0" data-track-index="1"></audio>
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <filter id="paper" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.21" numOctaves="2" seed="396" result="grain"/>
+        <feDisplacementMap id="edge" in="SourceGraphic" in2="grain" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </svg>
+  </main>
+  <script src="../../assets/vendor/gsap.min.js"></script>
+  <script src="story.js"></script>
+  <script>
+    const CONFIG = {
+      colors: { ink: "#000000", sky: "#ff9934", eyes: "#ffffff", city: "#e2701f", moon: "#ffcc6d" },
+      roughness: 6,   // Set to 0 for clean edges
+      rain: 1,        // Density from 0 to 1
+      volume: 1       // Effects from 0 to 1
+    };
+    const canvas = document.querySelector("canvas");
+    canvas.parentElement.style.background = CONFIG.colors.sky;
+    document.querySelector("#edge").setAttribute("scale", CONFIG.roughness);
+    document.querySelector("audio").dataset.volume = CONFIG.volume;
+    const draw = createStory(canvas, CONFIG);
+    const clock = { seconds: 0 };
+    const timeline = gsap.timeline({ paused: true, onUpdate: () => draw(clock.seconds) });
+    timeline.to(clock, { seconds: 24, duration: 24, ease: "none" })
+            .to(clock, { seconds: 90, duration: 66, ease: "none" });
+    window.__timelines = window.__timelines || {};
+    window.__timelines["starter-under-one-hat"] = timeline;
+    draw(0);
+  </script>
+  <script src="../../animations/embed.js"></script>
+</body>
+</html>

@@ -205,9 +205,10 @@ select option{background:#1a1a1a}
 .themes-home{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 20px}
 .themes-home .card:first-child{grid-column:span 2;grid-row:span 2}
 .themes-home .card:first-child .t{font:700 30px/1.1 var(--display)}
-.films{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 20px}
+.films{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,.5625fr);gap:26px 20px}
 .films.soon{grid-template-columns:repeat(3,minmax(0,1fr))}
 .films .card .shot{aspect-ratio:16/9}
+.films .card.square .shot{aspect-ratio:1}
 .films .ar{display:none}
 .home>.hire{margin-top:76px;border-bottom:0;padding-bottom:0}
 .rail.bgs{gap:0}.bgs .shot{border-radius:0}.bgs .shot::after{display:none}
@@ -341,7 +342,8 @@ select option{background:#1a1a1a}
 .stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:28px;padding:20px;overflow:hidden}
 .live{position:relative;height:100%;max-width:100%;aspect-ratio:9/16;border-radius:4px;overflow:hidden;background:#000;flex:none}
 .live iframe,.live>img{width:100%;height:100%;border:0;object-fit:contain;display:block}
-.stage.hd{container-type:size}
+.stage.hd,.stage.square{container-type:size}
+.live.square{height:auto;width:min(100cqw,100cqh);aspect-ratio:1}
 .live.hd{height:auto;width:min(100cqw,100cqh*16/9);aspect-ratio:16/9}
 .live.auto{height:100%;width:100%;aspect-ratio:auto;background:none}
 .live.asset{height:min(100%,100vw - 24px)}
@@ -380,6 +382,7 @@ select option{background:#1a1a1a}
 .bd[data-v=check]{background:repeating-conic-gradient(#8f8f8f 0% 25%,#c9c9c9 0% 50%) 0 0/12px 12px}
 .bd[data-v=plate]{background:linear-gradient(165deg,#7390a5,#2b3340)}
 .bd[aria-pressed=true]{outline:2px solid var(--paper);outline-offset:2px;border-radius:50%}
+.szb[hidden]{display:none}
 .szb{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:99px;border:1px solid var(--line);font-size:13px;color:var(--ash)}
 .szb svg{width:15px;height:15px}
 .szb:hover{color:var(--paper);border-color:var(--line2)}
@@ -715,7 +718,7 @@ const pref = (k, x) => { P[k] = x; store.set("avl-view2", P); };
 function hay(it){
   if (it._hay) return it._hay;
   const t = typeOf(it), film = it.section === "themes" && filmOf(it);
-  return it._hay = [film || it.pro ? "full film video" : "", film ? `${film.title} ${film.desc} ${film.tags.join(" ")}` : "", it.title, it.slug, it.category, it.pack, it.from, it.bestFor, it.desc, it.motion, it.prompt, it.author, isWide(it) ? "16:9 wide widescreen landscape" : it.width ? "9:16 upright vertical" : "", it.section === "skills" ? `skill ${it.needs} ${it.types.map(t => SKTYPE[t].label).join(" ")}` : "", (it.fonts||[]).join(" "), (it.tags||[]).join(" "), t && t.label + " " + t.search].join(" ").toLowerCase();
+  return it._hay = [film || it.pro ? "full film video" : "", film ? `${film.title} ${film.desc} ${film.tags.join(" ")}` : "", it.title, it.slug, it.category, it.pack, it.from, it.bestFor, it.desc, it.motion, it.prompt, it.author, isWide(it) ? "16:9 wide widescreen landscape" : it.aspect === "1:1" ? "1:1 square" : it.width ? "9:16 upright vertical" : "", it.section === "skills" ? `skill ${it.needs} ${it.types.map(t => SKTYPE[t].label).join(" ")}` : "", (it.fonts||[]).join(" "), (it.tags||[]).join(" "), t && t.label + " " + t.search].join(" ").toLowerCase();
 }
 const qOk = it => !S.q || S.q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay(it).includes(w));
 const base = sec => (sec === "skills" ? SKILLS : L.sections[sec] || []).filter(qOk);
@@ -877,7 +880,7 @@ function card(it){
   const p = thumb(it), th = it.section === "themes", hasLive = !!(it.pro || it.live && !th), film = it.pro ? it : th && filmOf(it);
   const n = th ? movesOf(it).length + capsOf(it).length : 0;
   const meta = [film ? `<span class="film">Full film, ${len(film.dur)}</span>` : "", it.section === "animations" || it.section === "captions" || it.section === "assets" ? `<span>${esc(it.from || it.pack)}</span>` : it.section === "starters" ? `<span>${len(it.dur)}${it.audio ? ", with sound" : ""}</span>` : "", swatch(th || it.section === "backgrounds" ? it.palette : null), n ? `<span>${plural(n, "matching piece")}</span>` : ""].join("");
-  return `<article class="card ${it.section === "assets" ? (isPhoto(it) ? "photo" : "asset") : th ? "th" : isWide(it) ? "hd" : ""}" data-card="${it.id}" ${hasLive ? `data-live="${esc(liveSrc(it))}"` : ""}>
+  return `<article class="card ${it.section === "assets" ? (isPhoto(it) ? "photo" : "asset") : th ? "th" : isWide(it) ? "hd" : it.aspect === "1:1" ? "square" : ""}" data-card="${it.id}" ${hasLive ? `data-live="${esc(liveSrc(it))}"` : ""}>
     <div class="frame"><div class="shot">${p ? `<img loading="lazy" src="${esc(p)}" alt="">` : it.palette?.length ? `<div class="pal">${it.palette.map(h => `<i style="background:${esc(h)}"></i>`).join("")}</div>` : `<div class="none">No preview</div>`}<span class="run"></span></div>${it.pro ? `<span class="pro">Coming soon</span>` : ""}${isWide(it) ? `<span class="ar">16:9</span>` : ""}${hasLive ? `<button class="fbtn play-card" data-act="togglecard" data-id="${it.id}" aria-label="Play preview: ${esc(it.title)}" title="Play / stop live preview">${I.play}</button>` : ""}</div>
     <button class="t" data-act="open" data-id="${it.id}">${esc(it.title)}</button>${meta ? `<div class="m">${meta}</div>` : ""}</article>`;
 }
@@ -1143,7 +1146,7 @@ function guidePage(){
 /* Hand-picked to show range: photo, comic, type, 3D, drawing. Missing slugs are skipped. */
 const REEL = ["sg-price-in-gold","rc-loose-papers","echo-trail-box","sw-push-versus","mc-half-and-half","lt-split-flap-board","cn-behind-head-giant","paper-cutout","td-growing-shop","ec-dive-through-o","bp-exploded-layers","crg-laser-eye-beam","cartoon-laughing-fit","taped-labels","wb-bars-grow"];
 const HOMECAPS = ["marigold-mixed-lockup","footage-letters","taped-labels","sliced-word","scribble-circle","parchment-difference-script"];
-const HOMEFILMS = ["saas-launch-16x9","cut-paper-16x9","transfusion-16x9","vox-explainer-16x9"];
+const HOMEFILMS = ["saas-launch-16x9","cut-paper-16x9","transfusion-16x9","vox-explainer-16x9","under-one-hat"];
 const HOMESOON = ["bright-science","living-atlas","screenlife"];
 const HOMETHEMES = ["crimson-noir","stone-gold","amber-studio","vox-collage","swiss-type","romance-comic"];
 const HOMEPADS = ["whoosh-big","ka-ching","pop-up","riser","glitch","typing","stone-shatter","sparkle","record-scratch"];
@@ -1176,7 +1179,7 @@ function home(){
       <div class="setup-do"><button class="setup-cmd" data-act="copy" data-text="${esc(SKILLS_CMD)}" data-said="Install command copied" title="Copy the install command">${I.term}<span>${esc(SKILLS_CMD)}</span>${I.copy}</button>
         <div class="setup-btns"><button class="agent-btn" data-act="setupai" data-agent="claude">${I.claude}<span>Claude</span></button><button class="agent-btn" data-act="setupai" data-agent="chatgpt">${I.chatgpt}<span>Codex</span></button><button class="agent-btn" data-act="setupai" data-agent="cursor">${I.code}<span>Cursor / Windsurf</span></button><button class="agent-btn" data-act="setupai" data-agent="antigravity">${I.antigravity}<span>Antigravity</span></button></div></div>
       <button class="ic hide" data-act="hidesetup" aria-label="Hide this" title="Hide this">${I.x}</button></div>`}
-    ${films.length ? group("Full films", "Free, with music and sound. Copy a prompt, or start SaaS Launch from your product URL.", `<button class="quiet" data-act="wide">See all ${X.animations.filter(isWide).length} 16:9 pieces</button>`) + `<div class="films">${films.map(card).join("")}</div>` : ""}
+    ${films.length ? group("Full films", "Free, with sound. Copy a prompt, or start SaaS Launch from your product URL.", `<button class="quiet" data-act="wide">See all ${X.animations.filter(isWide).length} 16:9 pieces</button>`) + `<div class="films">${films.map(card).join("")}</div>` : ""}
     ${soon.length ? group("Coming soon: 16:9 film packs", "Themes for YouTube videos. Watch the sample film and leave your email to get early access.", soonAll > soon.length ? `<button class="quiet" data-act="soon">See all ${soonAll}</button>` : "") + `<div class="films soon">${soon.map(card).join("")}</div>` : ""}
     ${group("Captions", "Word-timed styles to lay over a speaker", see("captions", `See all ${X.captions.length}`))}<div class="rail">${caps.map(card).join("")}</div>
     ${group("Animations", "Pick the job the shot has to do", see("animations", `See all ${X.animations.length}`))}
@@ -1444,11 +1447,12 @@ function stageHtml(it){
   if (isSound(it)) return `<div class="viz" id="viz"><canvas></canvas><input type="range" id="ascrub" min="0" max="1000" value="0" aria-label="Seek in ${esc(it.title)}"></div>
     <div class="deck"><div class="ctrl"><div class="set"><button class="ic" data-act="arestart" aria-label="Restart" title="Restart">${I.restart}</button>${playBtn(it)}<button class="ic" data-act="aloop" aria-pressed="${V.aloop}" aria-label="Loop" title="Loop">${I.loop}</button></div><span class="tm" id="au-time">0.0s / ${len(it.dur)}</span>${rateSeg()}<label class="vol push">${I.vol}<span class="sr">Volume</span><input type="range" id="vol" min="0" max="1" step=".02" value="${V.vol}"></label></div></div>`;
   if (it.pro) return `<div class="stage hd"><div class="live hd"><video id="film" src="${esc(it.video.film)}" poster="${esc(thumb(it))}" controls controlslist="nodownload" playsinline preload="metadata" aria-label="Sample film of ${esc(it.title)}"></video></div></div>`;
-  const hd = isWide(it), side = (x, by) => hd ? "" : peek(x, by);
-  if (it.live) return `<div class="stage ${hd ? "hd" : ""}">${side(shown[at - 1], -1)}<div class="live ${hd ? "hd " : ""}${safeZone ? "safe-on" : ""}" data-bd="${bdNow(it)}"><iframe id="live" src="${esc(it.live.page)}${hasTl(it) && calm.matches ? "#play=0" : ""}" title="Live preview of ${esc(it.title)}" allow="autoplay"></iframe>${hd ? SAFE_WIDE : SAFE_SVG}</div>${side(at < 0 ? null : shown[at + 1], 1)}</div>
+  const hd = isWide(it), square = it.aspect === "1:1", stageClass = hd ? "hd" : square ? "square" : "";
+  const side = (x, by) => stageClass ? "" : peek(x, by);
+  if (it.live) return `<div class="stage ${stageClass}">${side(shown[at - 1], -1)}<div class="live ${stageClass} ${safeZone ? "safe-on" : ""}" data-bd="${bdNow(it)}"><iframe id="live" src="${esc(it.live.page)}${hasTl(it) && calm.matches ? "#play=0" : ""}" title="Live preview of ${esc(it.title)}" allow="autoplay"></iframe>${square ? "" : hd ? SAFE_WIDE : SAFE_SVG}</div>${side(at < 0 ? null : shown[at + 1], 1)}</div>
     <div class="deck">${hasTl(it) ? `<div class="lanes" id="lanes" title="Each bar is one move in the timeline"><canvas></canvas><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Scrub the timeline"></div>` : ""}
     <div class="ctrl">${hasTl(it) ? `<div class="set"><button class="ic" data-act="restart" aria-label="Restart" title="Restart">${I.restart}</button><button class="ic" data-act="nudge" data-by="-1" aria-label="Back one frame" title="Back one frame ( , )">${I.prevf}</button><button class="play" id="tl-play" data-act="tlplay" aria-label="Pause">${I.pause}</button><button class="ic" data-act="nudge" data-by="1" aria-label="Forward one frame" title="Forward one frame ( . )">${I.nextf}</button><button class="ic" data-act="loop" aria-pressed="${V.loop}" aria-label="Loop" title="Loop ( L )">${I.loop}</button></div><span class="tm" id="tl-time"></span>${rateSeg()}` : ""}
-      <div class="set push" style="gap:14px;flex-wrap:wrap">${canCut(it) ? bdSeg(it) : ""}${it.audio ? `<button class="szb" data-act="sound" aria-pressed="${soundOn}">${soundOn ? I.vol : I.mute}<span>Sound</span></button>` : ""}<button class="szb" data-act="safezone" aria-pressed="${safeZone}" title="${hd ? "Show where video players put their controls" : "Show where Reels, TikTok and Shorts put their buttons"}">${I.safe}<span>Safe zone</span></button></div></div></div>`;
+      <div class="set push" style="gap:14px;flex-wrap:wrap">${canCut(it) ? bdSeg(it) : ""}${it.audio ? `<button class="szb" data-act="sound" aria-pressed="${soundOn}">${soundOn ? I.vol : I.mute}<span>Sound</span></button>` : ""}<button class="szb" ${square ? "hidden" : ""} data-act="safezone" aria-pressed="${safeZone}" title="${hd ? "Show where video players put their controls" : "Show where Reels, TikTok and Shorts put their buttons"}">${I.safe}<span>Safe zone</span></button></div></div></div>`;
   if (isPhoto(it)) return `<div class="stage">${peek(shown[at - 1], -1)}<div class="live"><img src="${esc(it.url)}" alt="${esc(it.title)}"></div>${peek(at < 0 ? null : shown[at + 1], 1)}</div>`;
   if (s === "assets") return `<div class="stage"><div class="live asset" data-bd="${bdNow(it)}"><img src="${esc(it.url)}" alt="${esc(it.title)}"></div></div><div class="deck"><div class="ctrl">${bdSeg(it)}</div></div>`;
   return `<div class="stage">${thumb(it) ? `<div class="live auto"><img src="${esc(thumb(it))}" alt=""></div>` : `<div class="tryit">${SKICON[it.slug] || SKICON[it.types?.[0]] || I.skills}<p>${esc(it.try)}</p><span>What you ask your agent once it is installed</span></div>`}</div>`;
@@ -1468,7 +1472,7 @@ function itemPanel(it){
   const kv = [];
   if (s === "captions") kv.push(["Style", CAPSTYLE[it.style]?.label || it.style], ["Motion", it.motion], ["Layout", it.where === "full" ? "Full screen" : "With a speaker"], ["Theme", it.from], ["Shape", shape(it)], ["Length", len(it.dur || 0)]);
   if (s === "animations") kv.push(["Job", TYPE[it.type]?.label || it.type], ["Layout", it.where === "full" ? "Full screen" : "With a speaker"], ["Theme", it.from], ["Shape", shape(it)], ["Length", len(it.dur || 0)]);
-  if (s === "starters") kv.push(["Best for", it.bestFor], ["Shape", shape(it)], ["Length", len(it.dur)], ["Sound", it.audio ? "Music and sound effects, on the page" : "None"]);
+  if (s === "starters") kv.push(["Best for", it.bestFor], ["Shape", shape(it)], ["Length", len(it.dur)], ["Sound", it.audio ? (it.tags.includes("music") ? "Music and sound effects, on the page" : "Sound effects") : "None"]);
   if (s === "backgrounds") kv.push(["Motion", it.kind === "animated" ? "Moving" : "Still"], ["Aspect", it.aspect], ["Best for", it.bestFor]);
   if (s === "assets") kv.push(["Pack", it.pack], ["Best for", it.bestFor]);
   if (s === "sfx") kv.push(["Category", words(it.category)], ["Length", len(it.dur)], ["Peak", it.peak != null ? it.peak + " dB" : ""], ["Source", "Synthesized with Python (sfx/synth/make_sfx.py)"]);
