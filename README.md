@@ -56,7 +56,7 @@ npx ai-video-library add cap-amber-skewed-glow ./my-video
 | **Assets** | `assets/<pack>/` | Collage cutouts, cartoon people, and round photos for match cuts |
 | **Sound effects** | `sfx/synth/` | Code-synthesized MP3 effects (+ `make_sfx.py` generator) |
 | **Music** | `music/` | AI-generated instrumental tracks + generation prompts |
-| **Starters** | `starters/<slug>/` | Complete 16:9 films with music and sound (SaaS launch, Vox collage explainer, Transfusion 3D launch, and Cut Paper) |
+| **Starters** | `starters/<slug>/` | Five complete films with sound, including the square animated short [Under One Hat](starters/under-one-hat/) |
 | **AI Skill** | `skill/` | Portable `SKILL.md`, `DESIGN-TIPS.md`, and `scripts/lib.py` CLI |
 | **Skills that make videos** | `skills/skills.json` | Links to skills in [Aaryan6/skills](https://github.com/Aaryan6/skills) and tested community skills |
 
@@ -86,11 +86,12 @@ npx ai-video-library add cap-amber-skewed-glow ./my-video-project
 
 ## Render your first MP4 in 2 minutes
 
-Every component exposes a single paused GSAP timeline on `window.__timelines[id]` and a `CONFIG` object at the top. See [`starters/README.md`](starters/README.md) for three minimal copy-paste render recipes and all four 16:9 starter films:
+Every component exposes a single paused GSAP timeline on `window.__timelines[id]` and a `CONFIG` object at the top. See [`starters/README.md`](starters/README.md) for three minimal copy-paste render recipes and all five starter films:
 
 - **HyperFrames** — native single-command render (`npx hyperframes render caption.html -o out.mp4`)
 - **Remotion** — drop-in [`starters/remotion/LibraryComponent.tsx`](starters/remotion/LibraryComponent.tsx) wrapper that seeks `window.__timelines[id]` per frame
 - **Playwright + FFmpeg** — standalone [`starters/playwright-ffmpeg/render.py`](starters/playwright-ffmpeg/render.py) script (supports `--audio` and `--transparent` overlays for CapCut, Premiere, and DaVinci)
+- **Square animated short** — [Under One Hat](starters/under-one-hat/) tells a 90-second story in silhouettes. Remix the Canvas animation or render the original Python version with synthesized effects.
 - **16:9 starter films** — four complete films driven by one `CONFIG` block each ([SaaS launch](starters/saas-launch-16x9/index.html), [Vox collage explainer](starters/vox-explainer-16x9/index.html), [Transfusion launch](starters/transfusion-16x9/index.html), and [Cut Paper](starters/cut-paper-16x9/index.html))
 
 ## Start from a whole video

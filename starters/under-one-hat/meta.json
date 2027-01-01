@@ -1,0 +1,35 @@
+{
+  "id": "starter-under-one-hat",
+  "slug": "under-one-hat",
+  "title": "Under One Hat",
+  "file": "index.html",
+  "poster": "poster.jpg",
+  "duration": 90,
+  "posterAt": 21.83,
+  "audio": true,
+  "bestFor": "Wordless shorts, silhouette animation and expressive character acting",
+  "desc": "A detective lends his hat to a kitten in the rain. When a crow steals it, the kitten gives chase across the rooftops. A 90-second square film with procedural animation and synthesized sound effects.",
+  "ask": "ask which colors and weather I want, then edit CONFIG. Keep the 24 fps timing so the sound effects stay in sync. For changes to poses or the action, edit the scene functions in story.js",
+  "palette": [
+    "#ff9934",
+    "#000000",
+    "#ffffff",
+    "#e2701f",
+    "#ffcc6d"
+  ],
+  "tags": [
+    "1:1",
+    "square",
+    "film",
+    "starter",
+    "kitten",
+    "detective",
+    "silhouette",
+    "shadow animation",
+    "story",
+    "wordless",
+    "rain",
+    "sound effects",
+    "canvas"
+  ]
+}
