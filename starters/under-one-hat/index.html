@@ -34,7 +34,23 @@
     const canvas = document.querySelector("canvas");
     canvas.parentElement.style.background = CONFIG.colors.sky;
     document.querySelector("#edge").setAttribute("scale", CONFIG.roughness);
-    document.querySelector("audio").dataset.volume = CONFIG.volume;
+    const effects = document.querySelector("audio");
+    effects.dataset.volume = CONFIG.volume;
+    // Some CDNs serve the MP3 as a stream with no seekable range. The player
+    // seeks on every drift correction, so give it a local, seekable copy.
+    if (location.protocol === "https:" || location.protocol === "http:") {
+      effects.addEventListener("loadedmetadata", async () => {
+        if (effects.seekable.length && effects.seekable.end(0) > 0) return;
+        try {
+          const response = await fetch(effects.src);
+          if (!response.ok) return;
+          const blob = await response.blob();
+          effects.src = URL.createObjectURL(blob);
+        } catch (error) {
+          console.warn("Could not buffer the effects track", error);
+        }
+      }, { once: true });
+    }
     const draw = createStory(canvas, CONFIG);
     const clock = { seconds: 0 };
     const timeline = gsap.timeline({ paused: true, onUpdate: () => draw(clock.seconds) });
