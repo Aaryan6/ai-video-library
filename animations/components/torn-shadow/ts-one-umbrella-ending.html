@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Torn Shadow: Under One Umbrella</title>
+<script>window.__timelines = window.__timelines || {};</script>
+<style>body { margin: 0; }</style>
+</head>
+<body>
+<div id="stage" data-composition-id="ts-one-umbrella-ending" data-start="0" data-duration="5.6" data-fps="24" data-width="1080" data-height="1920"></div>
+<script src="../../../assets/vendor/gsap.min.js"></script>
+<script src="../../../themes/styles/torn-shadow/torn-shadow.js"></script>
+<script>
+(function () {
+  /* Everyone walks home under one umbrella, then the circle closes. The pose words are explained at the top of themes/styles/torn-shadow/torn-shadow.js. */
+  const CONFIG = {
+    duration: 5.6,
+    colors: { ink: "#000000", sky: "#ff9934", eyes: "#ffffff", city: "#e2701f", moon: "#ffcc6d" },
+    smile: 1.9,       // when the eyes turn happy, in seconds
+    close: 4.3,       // when the circle closes. Use 99 to keep it open
+    heart: true,
+    crow: true
+  };
+  const kit = TornShadow.mount(document.getElementById("stage"), CONFIG);
+  const { ease, pulse, blink, tr, restore, path, line, sky, street, rain, man, step, rider, umbrella, crow, heart, iris, H } = kit;
+  function draw(t) {
+    const ground = H - 150, TAU = Math.PI * 2, size = 1.14;
+    const beat = (t + 0.05) / 0.8034, dip = 0.5 + 0.5 * Math.cos(TAU * 2 * beat), sway = Math.sin(TAU * beat), joy = ease(t, CONFIG.smile, CONFIG.smile + 0.14);
+    tr(0, ground - 440);
+    sky(t, t * 40, true, { n: 0, low: 20 });
+    restore();
+    rain(t, 52, false, (x, y) => x > 40 && x < 470 && y > ground - 400);
+    street(t, ground - 3);
+    const left = step(beat, 0, 0.55, 17, 0, 0), right = step(beat + 0.5, 0, 0.55, 17, 0, 0);
+    const x = 226 + 6 * sway, top = ground - 440 + 4 * dip + 4 * Math.sin(t * 4), grip = [92, -206], pole = x + (grip[0] + 2) * size;
+    const cat = rider(t, { hd: [0, 2 - 2 * dip], tilt: -4 * sway, lean: -2 * sway, c: 0.05, face: { op: blink(t, 0.8), happy: joy } });
+    man(x, ground, size, 1, {
+      front: true, hip: [1.5 * sway, -126 + 4 * dip], lean: 1.6 * sway, feet: [[-17, left[1], left[1] > 3], [17, right[1], right[1] > 3]],
+      arms: [[-60 - 7 * sway, -116, 1, "relax", null], [...grip, 1, "fist", null]], sway: 6 * Math.sin(TAU * beat - 1), flare: 2 + 2 * dip,
+      face: { op: blink(t, 0.9), happy: joy, flat: 1, rider: cat, tilt: -2 * sway },
+    });
+    const hand = ground + grip[1] * size;
+    line(pole, top - 54, pole, hand + 24, 7);
+    path([pole, hand + 22, [pole, hand + 46, pole + 16, hand + 46], [pole + 30, hand + 44, pole + 30, hand + 28]], undefined, 7);
+    tr(pole - 60, top, 1, 2 + 1.5 * Math.sin(t * 3));
+    umbrella(0, 0, 1.06);
+    restore();
+    if (CONFIG.crow) crow(pole - 62, top - 134, 0.74, -1, { claws: "grip", cry: pulse(t, 1.2, 0.34), happy: joy, head: [0, 3 * joy], tilt: 10 * joy });
+    if (CONFIG.heart) heart(84, ground - 330, (t - CONFIG.smile - 0.05) / 1.6, 1.4);
+    const close = ease(t, CONFIG.close, CONFIG.close + 1.1);
+    if (close > 0) iris(x + 6, ground - 330, 620 * (1 - close));
+  }
+  const tl = gsap.timeline({ paused: true });
+  TornShadow.play(kit, tl, CONFIG.duration, draw);
+  window.__timelines["ts-one-umbrella-ending"] = tl;
+})();
+</script>
+<script src="../../../animations/embed.js"></script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+/* Torn Shadow: black paper silhouettes, white eyes, one flat orange. Any stage size.
+   The picture is drawn on a canvas by torn-shadow.js, which takes its colours from CONFIG.colors. The variables here are for anything you add on top in HTML. */
+:root { --ts-ink: #000000; --ts-sky: #ff9934; --ts-eyes: #ffffff; --ts-city: #e2701f; --ts-moon: #ffcc6d; }

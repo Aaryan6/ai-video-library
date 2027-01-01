@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Torn Shadow: One Face, Five Reactions</title>
+<script>window.__timelines = window.__timelines || {};</script>
+<style>body { margin: 0; }</style>
+</head>
+<body>
+<div id="stage" data-composition-id="ts-face-reactions" data-start="0" data-duration="5.0" data-fps="24" data-width="1080" data-height="1920"></div>
+<script src="../../../assets/vendor/gsap.min.js"></script>
+<script src="../../../themes/styles/torn-shadow/torn-shadow.js"></script>
+<script>
+(function () {
+  /* A close-up that changes mood on cue. The pose words are explained at the top of themes/styles/torn-shadow/torn-shadow.js. */
+  const CONFIG = {
+    duration: 5.0,
+    colors: { ink: "#000000", sky: "#ff9934", eyes: "#ffffff", city: "#e2701f", moon: "#ffcc6d" },
+    hat: true,
+    moods: [[0, "bored"], [1, "surprised"], [2, "angry"], [3, "worried"], [4, "happy"]]   // [second, mood]
+  };
+  const kit = TornShadow.mount(document.getElementById("stage"), CONFIG);
+  const { blend, back, hit, blink, clear, rain, bust, bang, H } = kit;
+  const MOODS = {
+    bored: { look: [16, 10], lid: 0.45, ang: -4, tilt: 5, hat: [4, -33, 1, 3], up: -4, neck: 8 },
+    surprised: { look: [0, -4], lid: 0, ang: 0, tilt: 0, shock: 1, hat: [0, -58, 1, -3], up: 16, neck: -16, mark: true },
+    angry: { look: [0, 6], lid: 0.38, ang: 22, tilt: 0, hat: [0, -25, 1, 0], up: 20, neck: 12 },
+    worried: { look: [-14, 8], lid: 0.26, ang: -22, tilt: -7, hat: [-3, -40, 1, -6], up: 10, neck: 4 },
+    happy: { look: [0, 0], lid: 0, ang: 0, tilt: -4, happy: 1, hat: [0, -44, 1, -4], up: 14, neck: 0 },
+  };
+  const BASE = { shock: 0, happy: 0 };
+  function draw(t) {
+    const i = CONFIG.moods.findLastIndex(([at]) => at <= t), [at, name] = CONFIG.moods[Math.max(0, i)];
+    const next = { ...BASE, ...MOODS[name] }, last = { ...BASE, ...MOODS[CONFIG.moods[Math.max(0, i - 1)][1]] };
+    const m = i > 0 ? blend(last, next, Math.min(1, back(t, at, 0.22, 1.2))) : next, kick = i > 0 ? hit(t, at, 0.45, 18) : 0;
+    const y = H / 2 + 60, tremble = name === "angry" ? 1.6 * Math.sin(t * 50) : 0;
+    clear();
+    rain(t, 46);
+    bust(250 + tremble, y - 10 * kick, 1.12, 0, m.up, m.up, {
+      look: m.look, lid: m.lid, ang: m.ang, tilt: m.tilt, shock: m.shock, happy: m.happy, op: blink(t, at + 0.03, at + 0.72),
+      hat_at: CONFIG.hat ? [m.hat[0], m.hat[1] - 12 * kick, 1, m.hat[3] + 3 * kick] : null,
+    }, { neck: m.neck });
+    if (next.mark) bang(422, y - 130, t - at, 1.3);
+    kit.path([-10, y + 380, [510, y + 380], [510, H + 10], [-10, H + 10]]);
+    rain(t, 6, true, (px, py) => px > 110 && px < 390 && py > y - 170);
+  }
+  const tl = gsap.timeline({ paused: true });
+  TornShadow.play(kit, tl, CONFIG.duration, draw);
+  window.__timelines["ts-face-reactions"] = tl;
+})();
+</script>
+<script src="../../../animations/embed.js"></script>
+</body>
+</html>

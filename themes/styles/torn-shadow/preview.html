@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Torn Shadow preview</title>
+  <link rel="stylesheet" href="theme.css">
+  <style>body { margin: 0; }</style>
+</head>
+<body>
+  <main data-composition-id="torn-shadow-preview" data-start="0" data-duration="90"
+        data-width="1080" data-height="1080" data-fps="24">
+    <audio src="../../../starters/under-one-hat/effects.mp3" data-start="0" data-duration="90" data-volume="1"
+           data-media-start="0" data-track-index="1"></audio>
+  </main>
+  <script src="../../../assets/vendor/gsap.min.js"></script>
+  <script src="torn-shadow.js"></script>
+  <script src="../../../starters/under-one-hat/story.js"></script>
+  <script>
+    /* The theme's sample film. To make your own, start from starters/under-one-hat or from any ts- animation. */
+    const CONFIG = {
+      label: "A detective lends his hat to a kitten in the rain. Then a crow steals it.",
+      colors: { ink: "#000000", sky: "#ff9934", eyes: "#ffffff", city: "#e2701f", moon: "#ffcc6d" },
+      roughness: 8,   // Set to 0 for clean edges
+      boil: 3,        // Frames before the torn edge changes. 0 keeps it still
+      rain: 1,        // Density from 0 to 1
+      volume: 1       // Effects from 0 to 1
+    };
+    const stage = document.querySelector("main");
+    const effects = document.querySelector("audio");
+    effects.dataset.volume = CONFIG.volume;
+    // Some CDNs serve the MP3 as a stream with no seekable range. The player
+    // seeks on every drift correction, so give it a local, seekable copy.
+    if (location.protocol === "https:" || location.protocol === "http:") {
+      effects.addEventListener("loadedmetadata", async () => {
+        if (effects.seekable.length && effects.seekable.end(0) > 0) return;
+        try {
+          const response = await fetch(effects.src);
+          if (!response.ok) return;
+          const blob = await response.blob();
+          effects.src = URL.createObjectURL(blob);
+        } catch (error) {
+          console.warn("Could not buffer the effects track", error);
+        }
+      }, { once: true });
+    }
+    const kit = TornShadow.mount(stage, CONFIG);
+    const timeline = gsap.timeline({ paused: true });
+    TornShadow.play(kit, timeline, 90, underOneHat(kit));
+    window.__timelines = window.__timelines || {};
+    window.__timelines["torn-shadow-preview"] = timeline;
+  </script>
+  <script src="../../../animations/embed.js"></script>
+</body>
+</html>

@@ -1,12 +1,13 @@
-"""Render the original 90-second film. Requires FFmpeg on PATH."""
+"""Render the 90-second film. Requires FFmpeg on PATH."""
 import argparse
+from multiprocessing import Pool
+import os
 from pathlib import Path
 import subprocess
 import tempfile
 
 from scipy.io import wavfile
-import ink
-import chase
+import film
 import sound
 
 
@@ -16,31 +17,35 @@ def render(output, audio_only):
         chase_fx = Path(tmp) / "chase.wav"
         wavfile.write(rain, sound.S, sound.shelter())
         wavfile.write(chase_fx, sound.S, sound.chase())
+        sounds = ["-i", rain, "-i", chase_fx]
         mix = [
-            "-i", rain, "-i", chase_fx,
             "-filter_complex",
             "[0:a]volume=-1dB[a];[1:a]alimiter=limit=0.63:level=0:latency=1[b];"
-            "[a][b]concat=n=2:v=0:a=1[mix]",
+            "[a][b]concat=n=2:v=0:a=1,volume=2.6dB,"
+            "alimiter=limit=0.70:level=0:latency=1,volume=-0.5dB[mix]",
             "-map", "[mix]",
         ]
-        cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-n", *mix]
+        cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-n", *sounds]
         if audio_only:
-            subprocess.run([*cmd, "-c:a", "libmp3lame", "-b:a", "192k", output], check=True)
+            subprocess.run([*cmd, *mix, "-c:a", "libmp3lame", "-b:a", "192k", output], check=True)
             return
         cmd += [
-            "-f", "rawvideo", "-pix_fmt", "bgra", "-s", "1080x1080", "-r", "24",
-            "-i", "-", "-map", "2:v", "-vf", "scale=out_color_matrix=bt709,format=yuv420p",
+            "-f", "rawvideo", "-pix_fmt", "bgra", "-s", "1080x1080", "-r", "24", "-i", "-",
+            *mix, "-map", "2:v", "-vf", "scale=out_color_matrix=bt709,format=yuv420p",
             "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
-            "-c:v", "libx264", "-preset", "fast", "-crf", "14", "-c:a", "aac",
+            "-c:v", "libx264", "-preset", "fast", "-crf", "15", "-c:a", "aac",
             "-b:a", "224k", "-movflags", "+faststart", output,
         ]
-        with subprocess.Popen(cmd, stdin=subprocess.PIPE) as proc:
-            for draw, seconds in [(ink.frame, 24), (chase.frame, 66)]:
-                for i in range(seconds * 24):
-                    proc.stdin.write(draw(i).tobytes())
-            proc.stdin.close()
-            if proc.wait():
-                raise subprocess.CalledProcessError(proc.returncode, cmd)
+        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+        with Pool(max(1, (os.cpu_count() or 2) - 2)) as pool:
+            try:
+                for picture in pool.imap(film.frame, range(film.D * 24), chunksize=6):
+                    proc.stdin.write(picture)
+                proc.stdin.close()
+            except OSError:
+                pool.terminate()
+        if proc.wait():
+            raise subprocess.CalledProcessError(proc.returncode, "ffmpeg")
 
 
 if __name__ == "__main__":

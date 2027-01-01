@@ -1,0 +1,581 @@
+"""Under One Hat: 90 seconds, 20 shots, 24 fps. Run render.py to make the video."""
+from rig import *
+D=90
+# ------------------------------------------------------------------ shared staging
+def bust(x,y,s=1,r=0,l=0,rr=0,head=None,cu=0,neck=0,arm=None):
+    with tr(x,y,s,r):
+        shoulders(l,rr)
+        if arm:arm()
+        with tr(0,neck*.5):collar(cu)
+        with tr(0,neck):man_head(**(head or {}))
+def big_arm(S,P,ang,pose='grip',b=-1,s=1.75,flip=1,l=(185,175)):
+    """Sleeve, cuff and hand in close-up units."""
+    e=ik(S,P,l[0],l[1],b);q=atan2(P[1]-e[1],P[0]-e[0]);u=(cos(q),sin(q));w=(-u[1],u[0])
+    limb([S,e,(P[0]-u[0]*44,P[1]-u[1]*44)],[64,52,40])
+    A=lambda d,k,*z:(P[0]+u[0]*d+w[0]*k,P[1]+u[1]*d+w[1]*k)+z
+    shape([A(-78,46,1),A(-30,51,1),A(-34,0),A(-30,-51,1),A(-78,-46,1)])
+    hand(P[0],P[1],ang,s,pose,flip)
+def rider(t,tail=None,wide=0,**k):
+    """The kitten, sitting on the detective's head."""
+    tail=tail or [(40,-14),(84,-2),(122,-22),(120+7*sin(t*3),-62),(142+12*sin(t*3-1),-88)]
+    def f():
+        sit(0,-62,1.04,tail=tail,wide=wide+.20,**k)
+        for j in (-1,1):
+            with tr(j*21,-64,1,j*9):path([-15,3,(-11,15,9,16,15,4)],O,2.6);line(-4,6,-4,11,2,O);line(4,6,4,11,2,O)
+    return f
+def crowhat(x,y,s,f,dir=1,swing=0,hs=.62,**k):
+    """The crow with the hat in her claws. y is where the claws meet the crown."""
+    with tr(x,y,1,swing):hat(4*s*dir,133*hs*s,hs*s*dir,-dir*3,hs*s)
+    crow(x,y,s,dir,fly=f,claws='grip',**k)
+def bricks(k=1):
+    for x,y in ((38,96),(70,111),(54,126),(418,70),(450,85),(434,100),(402,250),(434,265),(32,300),(64,315),(470,330),(96,210)):
+        line(x,y,x+20*k,y,8,RUST)
+# ------------------------------------------------------------------ part one
+def portrait(t):
+    """He trudges towards us. Something cries."""
+    w=1-ease(t,1.45,1.75);p=(t-.06)/.48
+    dip=(.5+.5*cos(tau*p))*w;sw=sin(pi*p)*w
+    see=back(t,1.62,.3)if t>1.62 else 0;turn=ease(t,2.02,2.38);shock=hit(t,1.62,.5,15)
+    plop=hit(t,.27,.42,17)
+    with tr(250,250,1+.05*ease(t,1.6,3.5)),tr(-250,-250):
+        behind(t,22)
+        look=(3*sw+24*turn,14-10*see+15*turn)
+        bust(250+9*sw+12*turn,246+11*dip-16*shock+5*turn,1,1.6*sw+3.5*turn,16+12*sw-14*see+10*turn,16-12*sw-14*see-8*turn,
+             dict(look=look,tilt=-2.4*sw+9*turn,op=blink(t,.84,2.0,3.0),lid=.30*(1-clamp(see)),ang=4,shock=clamp(shock*1.5+.2*see,0,1),
+                  hat_at=(0,-37+6*plop-5*shock,1,-1.5*plop+2*shock)),neck=8*(1-see))
+        if t<.27:drop(364,31+t*500,1.1)
+        spray(364,160,t-.27,.9)
+        bang(372,158,t-1.66,1.05)
+    rain(t,4,True,lambda x,y:140<x<343 and 100<y<340)
+def pipe():
+    path([314,-5,(324,37),(336,38),(340,51),(219,51),(219,25),(245,24),(246,-5)]);path([213,44,(257,44),(258,64),(212,65)])
+def kitten(t):
+    """Under a broken gutter."""
+    a=t-3.5;behind(t,50);bricks();street(t,451);pipe()
+    for u in (1.20,2.62):
+        f=a-u
+        if -.91<=f<0:drop(235,67+14*ease(f,-.91,-.44)+173*ease(f,-.41,.10),key(f,(-.91,.25),(-.42,1.48),(0,1.15)))
+        spray(240,262,f,1.2,8)
+    h1=key(a,(1.17,0),(1.25,1),(1.5,.35),(1.75,0));h2=key(a,(2.59,0),(2.67,1),(2.95,.6),(3.25,0));h=max(h1,h2)
+    shake=sin((a-1.45)*44)*pulse(a,1.42,.46)
+    m=key(a,(1.85,0),(2.0,1),(2.22,.9),(2.42,0));m2=key(a,(3.30,0),(3.4,.6),(3.55,.5),(3.66,0))
+    up=ease(a,.72,1.0)*(1-ease(a,1.15,1.2));plea=ease(a,2.98,3.3)
+    cold=(1-h)*(1-.6*plea);sh=sin(a*58)*1.5*cold
+    sit(250+sh,452,1.08,c=.20+.34*h-.16*m-.14*plea,hd=(6*up-5*plea,-3*up-5*m),tilt=-4+15*shake-9*plea+5*m,stretch=1+.05*m,
+        tail=tail_wrap(a),wide=.03*sin(a*58)*cold,
+        face=dict(look=(-5*up-6*plea+5*m,-13*up-7*plea-8*m),ears=(.55+.45*h-.3*plea-.25*m,.62+.38*h-.22*plea-.25*m),
+                  op=(1-clamp(1.7*h))*blink(a,.45,3.86)*(1-.8*m),lid=.24*(1-up)*(1-plea*.6),ang=-15,meow=m+m2,wet=.4+.6*ease(a,1.2,1.6),
+                  eye=1+.14*plea))
+    if .1<a<.95 or 1.55<a<1.8 or 2.9<a<3.1:
+        for j in (-1,1):
+            for i in range(2):path([250+j*(118+13*i),296,(250+j*(127+13*i),309+7*sin(33*a),250+j*(120+13*i),326)],K,3)
+    for i in range(5):spray(250+(-1)**i*72,318,a-1.47-.07*i,.75,3)
+    rain(t,6,True,lambda x,y:164<x<350 and 230<y<455)
+def lift(t):
+    """A look at the hat. A look at the kitten. The hat comes off."""
+    a=t-7.5;behind(t,35)
+    down=1-ease(a,.58,.78);up=ease(a,.62,.8)*(1-ease(a,1.5,1.72));gr=ease(a,.92,1.48)
+    off=ease(a,1.62,2.16);away=ease(a,2.16,2.86);kind=ease(a,2.1,2.4)
+    sq=pulse(a,1.46,.32)
+    hx=-10*off-470*away;hy=-37+8*sq-142*off+230*away*away-40*pulse(a,2.05,.7);hr=-4*gr+8*sq-16*off-20*away
+    g=radians(hr);P=(hx-146*cos(g)-24*sin(g),hy-146*sin(g)+24*cos(g))
+    rest=(-420,470);P2=mix(rest,P,gr)
+    look=(26*down+1*up+24*kind,20*down-22*up+19*kind)
+    sp=back(a,1.66,.5,2.6) if a>1.66 else 0
+    with tr(262,272,.90-.05*off):
+        shoulders(20+34*gr+26*off-40*away,6)
+        collar(6*off);man_head(look=look,tilt=8*down-5*up+4*off+6*kind,op=blink(a,.60,1.52,2.52),lid=.12*down+.18*kind,ang=-13,
+                 wind=-.9*hit(a,1.7,.8,17),flat=1.5*(1-sp),hat_at=(0,hy,1,hr) if a<1.72 else None)
+        if a>=1.72:hat(hx,hy,1,hr+4)
+        if gr>.02:big_arm((-262,214),(P2[0]+2,P2[1]-4),key(a,(.9,-95),(1.45,-6),(2.16,-22),(2.8,-60)))
+        bang(138,-132,a-.86,.85)
+    rain(t,4,True,lambda x,y:100<x<400 and 60<y<340)
+def gift(t):
+    """One hat, lowered like a roof."""
+    a=t-10.5;behind(t,50);bricks();street(t,451)
+    see=ease(a,.15,.45);m=key(a,(1.14,0),(1.24,1),(1.4,.9),(1.52,0));touch=ease(a,.72,1.0)*(1-ease(a,1.5,1.72))
+    duck=key(a,(1.55,0),(1.9,.35),(2.06,.8),(2.2,1.02));peek=key(a,(2.98,0),(3.12,1),(3.3,.8),(4,.86))
+    hy=key(a,(0,10),(.98,168),(1.43,160),(1.6,150),(2.06,420),(2.16,408),(2.3,419),(2.98,419),(3.12,394),(3.3,402),(3.6,402),(3.68,399),(4,402))
+    hx=key(a,(0,-120),(.9,262),(4,262));hr=key(a,(0,26),(.96,-2),(1.5,2),(2.06,7),(2.18,11),(2.36,6),(2.98,6),(3.12,1),(3.3,5),(4,6))
+    if a<2.9:tl=tail_up(a*1.6,1-.9*duck,(50,-14))
+    else:tl=[(44,-10),(88,-4),(124,-10),(146,-34-8*sin(a*7)),(138+12*sin(a*7-1),-62)]
+    if a>2.3:limb([(262+x,451+y) for x,y in ([(44,-10),(132,-4),(196,-7),(220,-36-6*sin(a*6)),(206+15*sin(a*6-1),-72)])],[11,11,10,9,8.5])
+    sh=sin(a*58)*1.4*(1-see)
+    if a<2.3:
+        sit(250+sh,452,1.08,c=.12*(1-see)+.66*duck,hd=(3*see,-5*see),tilt=-7+6*see-3*m,stretch=1+.06*see*(1-duck)+.05*touch,tail=tl,
+            paws=(None,(50+44*touch+6*sin(a*13)*touch,-80-102*touch) if touch>.03 else None),sy=1-.25*max(0,duck-.6),
+            face=dict(look=(3*see,-15*see+10*duck),ears=(.6-.5*see+.5*duck,.6-.5*see+.5*duck),op=blink(a,.1,1.66)*(1-.75*m)*(1-ease(a,1.98,2.06)),
+                      lid=.2*(1-see),ang=-15,meow=m,wet=1-.6*see,eye=1+.1*see))
+    g=radians(hr);S=1.26
+    P=(hx-S*(150*cos(g)+26*sin(g)),hy-S*(150*sin(g)-26*cos(g)))
+    hat(hx,hy,S,hr)
+    if a<2.95:
+        out=ease(a,2.2,2.85)
+        big_arm((-190,hy-210-60*out),(P[0]+22-350*out,P[1]-8-46*pulse(a,2.16,.6)-90*out),key(a,(0,12),(2.1,16),(2.35,-14)),'grip' if a<2.13 else 'open',b=1,s=1.7)
+    if peek>0:
+        q=clamp(peek*1.2)
+        eyes(252,410-5*peek,27,19,21*q,blink(a,3.55),0,0,0,ease(a,3.74,3.8))
+    spray(420,444,a-2.05,.85);spray(104,444,a-2.05,.75)
+    rain(t,6,True,lambda x,y:140<x<370 and 200<y<455)
+def small_cat(x,y,s=.36,off=0,hr=3,face=None,**k):
+    sit(x,y,s,face=dict(hat_at=(6,-40+off,1.04,hr),**(face or {})),**k)
+def wide(t):
+    """A hat follows him home."""
+    a=t-14.5;sky(t,26*ease(a,0,2),n=56,low=70);lamp(446,425,300,.9);street(t,424)
+    M=.78;walk=1-ease(a,1.72,2.02)
+    x=330-98*min(a,1.84)-8*ease(a,1.84,2.1);p=a/.9
+    d=walking(p,1,66,9)
+    idle=dict(hip=(0,-128),lean=4,feet=((-13,0,0),(17,0,0)),arms=((-39,-112,1,None,0),(41,-112,-1,None,0)),tail=0,sway=0,hd=(0,0))
+    stoop=dict(hip=(-22,-116),lean=33,feet=((-17,0,0),(19,0,0)),arms=((6,-78,1,'relax',62),(46,-74,1,'relax',62)),tail=.12,sway=-6,hd=(8,6))
+    jolt=dict(hip=(-6,-124),lean=-9,feet=((-26,0,0),(22,0,0)),arms=((-104,-198,-1,'open',None),(108,-206,1,'open',None)),tail=0,sway=0,flare=9,hd=(-4,0))
+    brace=dict(hip=(-2,-100),lean=2,feet=((-28,0,0),(28,0,0)),arms=((-112,-166,-1,'open',None),(112,-168,1,'open',None)),tail=0,sway=0,flare=12,hd=(0,8))
+    cosy=dict(hip=(0,-127),lean=-2,feet=((-15,0,0),(17,0,0)),arms=((-58,-116,1,'relax',None),(60,-116,-1,'relax',None)),tail=0,sway=2*sin(a*4),hd=(0,0))
+    pose=blend(d,idle,1-walk);pose=blend(pose,stoop,ease(a,2.62,3.06));pose=blend(pose,jolt,ease(a,3.70,3.98));
+    pose=blend(pose,brace,ease(a,4.62,4.72));pose=blend(pose,cosy,ease(a,4.84,5.24))
+    dr=key(a,(2.24,-1),(2.38,1));dr=math.copysign(max(.66,abs(dr)),dr or 1)
+    land=4.66;joy=ease(a,5.12,5.22)
+    look=key(a,(0,(16,12)),(1.95,(16,10)),(2.14,(-14,0)),(2.22,(-14,0)),(2.42,(16,6)),(3.0,(20,16)),(3.6,(20,16)),(3.95,(18,-14)),(4.6,(2,-20)),(5.0,(0,-20)),(5.3,(0,-6)))
+    face=dict(look=look,tilt=key(a,(0,7),(1.9,5),(2.2,0),(3,4),(3.3,-7),(3.65,-7),(3.9,-6),(4.6,0)),lid=key(a,(0,.34),(1.9,.3),(2.1,0),(3,.1),(4,0)),ang=-6,
+              op=blink(a,1.3,3.3,4.7),shock=pulse(a,3.72,1.0),wind=.15*hit(a,2.2,.6)+.3*pulse(a,3.7,.4),flat=1 if a>=land else 0,happy=joy)
+    u=clamp((a-3.81)/.85)
+    if a>=land:
+        q=hit(a,land,.5,20)
+        face['rider']=rider(a,c=.34*max(0,q)+.08*(1-ease(a,4.7,5)),tilt=5*q,face=dict(hat_at=(6,-40-14*q,1.04,3+7*q),look=(0,7),op=blink(a,4.73),happy=joy))
+        pose['sq']=1-.06*q
+    if a<.0:return
+    man(x,424,M,dr,face=face,**pose)
+    # the hat gives chase
+    cx=key(a,(0,452),(.35,448),(.86,388),(.95,386),(1.46,326),(1.57,324),(2.08,270),(6,270))
+    hop=sum(4*q*(1-q) for q in [clamp((a-v)/.51) for v in (.35,.95,1.57)] if 0<q<1)
+    sqz=sum(pulse(a,v,.16) for v in (.25,.86,1.46,2.08))
+    rise=key(a,(2.46,0),(2.84,1.08),(3.0,1),(3.38,1),(3.55,.42),(3.79,.34),(3.86,1.2))
+    if a<2.46:
+        y=421-hop*34
+        if hop>.05:
+            for j in (-1,1):limb([(cx+j*13+4,y-12),(cx+j*15+5*hop,y+1+7*hop)],[6.5,5])
+            limb([(cx+18,y-8),(cx+44,y-9),(cx+62,y-22)],[4,3.5,3])
+        hat(cx,y-9*(1-.4*sqz),.44,6-9*hop*sin(a*11)-3,.44*(1-.16*sqz+.10*hop))
+        eyes(cx-9,y-13,10.5,7.4,8.2*(1-.5*sqz),blink(a,.24,2.3))
+    elif a<3.81:
+        w=sin(a*31)*pulse(a,3.5,.3)*3
+        small_cat(cx+w,425,.38,c=clamp(.92-rise*.95,0,.9),hd=(-5,0),tail=tail_up(a*1.5,clamp(rise)),tilt=-4,off=-6*pulse(a,2.6,.3),hr=3-5*ease(a,2.6,2.9),
+                  face=dict(look=(-9,-11+4*(1-rise)),op=blink(a,3.2)))
+    elif a<land:
+        hx,hy=x+6,424-M*292
+        X=lerp(cx,hx+18*(1-u),u);Y=lerp(424,hy+14,u)-4*u*(1-u)*78
+        g=leap(u);g['rot']=lerp(-52,8,u)
+        quad(X,Y,.62,-1,face=dict(hat_at=(6,-40-26*sin(pi*u),1.04,4-10*u),look=(16,-4)),**g)
+    bang(x+36,150,a-2.14,.62)
+    for v,px in ((.86,388),(1.46,326),(2.08,270),(3.81,270)):spray(px,418,a-v,.52)
+    for i in range(5):spray(330-98*i*.45-26,420,a-i*.45,.34)
+    spray(x,200,a-land,.69)
+    rain(t,8,True)
+def together(t):
+    """Both of them, under it."""
+    a=t-20.25;behind(t,29)
+    w=ease(a,1.42,1.8);p=(a-1.49)/.415;dip=(.5+.5*cos(tau*p))*w;sw=sin(pi*p)*w
+    joy=ease(a,.98,1.12);peer=ease(a,.18,.42)*(1-ease(a,.86,1.02));nz=pulse(a,.95,.5)
+    br=sin(a*3.4)
+    r=rider(t,hd=(0,3*peer+5*nz-2*dip),tilt=10*peer-7*nz-3*sw,c=.05+.10*nz+.03*dip,lean=-2*sw,
+            face=dict(hat_at=(8,-44-3*dip,1.0,3-2*sw+4*peer),look=(-4*peer,15*peer+3),op=blink(a,.33),happy=joy,ears=(.2,.2)))
+    bust(250+13*sw,352+9*dip+2*br,.70,1.8*sw,8+10*sw+10*nz,8-10*sw+10*nz,dict(look=(3*peer,-22*peer),tilt=-2*sw+3*nz,op=blink(a,.28),happy=joy,flat=1,rider=r))
+    heart(352,172,(a-1.2)/1.15,1.3)
+    rain(t,5,True,lambda x,y:150<x<343 and y<450)
+# ------------------------------------------------------------------ part two
+def theft(t):
+    """Hook: a crow wants that hat."""
+    a=t-24;behind(t,26)
+    tug=key(a,(.52,0),(.80,1),(1.02,0),(1.16,0),(1.28,-.25),(1.44,.2),(1.70,1.55));gone=ease(a,1.70,2.35)
+    if a>1.70:tug=0
+    jar=hit(a,.51,.35,20)+hit(a,1.05,.35,20)
+    slip=1.70;hold=ease(a,.62,.74)*(1-ease(a,slip,slip+.05))
+    fall=hit(a,slip+.03,.7,13);see=ease(a,.50,.62)
+    st=1+.22*max(0,tug)*(a<slip)+.05*jar
+    f=a*21;s=.60;bx,by=236,420+10*jar
+    hh=-122*st-46-6*jar  # hat height inside the cat's units
+    if a>=slip:hh=-122*(1+.22*1.55)-46
+    L=lambda j:(j*(112-6*tug),hh+30-4*tug)
+    body=dict(stretch=st,c=.05-.06*max(0,tug)+.34*max(0,fall),tail=[(40,-16),(74,-10+12*tug),(98,16-50*max(0,tug)),(92,44-96*max(0,tug)),(110,70-120*max(0,tug))],
+              paws=(L(-1),L(1)) if hold>.5 else (None,None),
+              face=dict(hat_at=(4,-46-6*jar,1,3+8*hit(a,.52,.5,26)+5*sin(a*36)*clamp(tug)) if a<slip else None,look=(2+10*ease(a,1.8,2.1),-6*see-9*ease(a,1.7,1.8)),ears=(.25+.5*max(0,tug),.25+.5*max(0,tug)),op=blink(a,2.6)*(1-.55*(.5<a<slip)*clamp(tug)),ang=0,
+                        lid=.0,happy=a<.44,eye=1+.18*ease(a,1.72,1.8)))
+    r=rider(a,**body)
+    bust(bx,by,s,0,8*max(0,tug),8*max(0,tug),dict(look=(1+12*ease(a,1.9,2.2),-22*ease(a,.56,.7)),op=blink(a,.53,1.1,2.75),happy=a<.44,tilt=3*jar+4*ease(a,1.9,2.2),flat=1-.6*gone,rider=r,shock=pulse(a,1.74,1.5)),neck=6*jar)
+    # hat and crow, in the same space
+    hx=bx+4+150*gone**2;hy=by+s*(-62+1.04*(hh))+7*jar-330*gone-14*(1-gone)*pulse(a,slip,.3)
+    hr=3+8*hit(a,.52,.5,26)+5*sin(a*36)*clamp(tug)*(a<slip)+10*gone
+    dive=1-ease(a,-.12,.5)
+    if a>=slip:hat(hx,hy,s*1.02,hr)
+    cr=radians(hr);crow(hx+133*s*sin(cr)+2-90*dive,hy-137*s*cos(cr)-150*dive,.98,1,fly=f,claws='grip',rot=-10*clamp(tug)-14*gone+14*dive,cry=pulse(a,1.87,.45),lid=.2,ang=16,head=(0,-4*tug))
+    bang(372,222,a-1.76,.97)
+    for j in (-1,1):spray(bx+j*50,by-170,a-.52,.6,4)
+    if a>1.88:
+        u=a-1.88;feather(352-46*u+24*sin(5*u),-28+215*u,.66,55*cos(5*u))
+    rain(t,3,True)
+def culprit(t):
+    """She has it."""
+    a=t-27.25;sky(t,a*237,True,low=40);rush(t)
+    s=1.32+.34*ease(a,.3,1.9);f=a*17
+    x=-120+372*ease(a,-.35,.5)+18*sin(a*2.2)-46*ease(a,1.86,2.16)+480*ease(a,2.2,2.85)
+    glance=ease(a,.84,1.02)*(1-ease(a,1.9,2.06));cw=pulse(a,1.13,.33)+pulse(a,1.6,.28)
+    crowhat(x,232-16*sin(f+.6)+8*sin(a*3),s,f,swing=-7+5*sin(f-.8),hs=.60,cry=cw,lid=.34,ang=20,head=(-8*glance,-4*glance-3*cw),tilt=-9*glance-10*cw,ruffle=cw,rot=-5+8*ease(a,2.1,2.3))
+    rain(t,8,True)
+def launch(t):
+    """Two hunters, one head."""
+    a=t-30;behind(t,32)
+    glum=1-ease(a,.40,.58);set_=ease(a,.44,.62);ready=ease(a,.62,1.0);u=clamp((a-1.28)/.55)
+    kick=pulse(a,1.27,.34);spring=hit(a,1.58,.7,13);wind_=ease(a,1.86,2.1)-ease(a,2.1,2.24);go=ease(a,2.12,2.5)
+    wig=sin(a*30)*pulse(a,.86,.42)
+    lk=(20*set_+4*glum*sin(0),-20*glum-2*set_)
+    r=None
+    if u<=0:
+        r=rider(a,c=.08+.50*ready,hd=(8*ready+3*wig,0),lean=5*ready+2*wig,tilt=5*set_,tail=[(38,-16),(66,-34),(74+8*wig,-70),(70+18*wig,-102),(86+24*wig,-122)],
+                face=dict(look=(2*glum+20*set_,17*glum-3*set_),ears=(.22*set_,.22*set_),lid=.34*set_,ang=18*set_,op=blink(a,.36)))
+    bust(212-26*wind_+520*go*go,372+44*kick-22*spring*(a<2.1)+6*ready,.80,5*set_-9*wind_+12*go,0,0,
+         dict(look=lk if a<1.6 else (22,-8),tilt=6*set_+6*kick-7*wind_+9*go,lid=.28*set_ if a<1.25 or a>1.85 else 0,ang=14*set_,op=blink(a,.34,1.84)*(1-.9*(kick>.25)*(a<1.5)),
+              flat=1.2*(a<1.5)+.9*max(0,kick),wind=-.7*spring-1.3*go,rider=r,shock=pulse(a,1.56,.3)),neck=30*kick-14*spring)
+    if 0<u<1:
+        g=leap(.05+.5*u);quad(lerp(238,640,u),lerp(330,205,u)-4*u*(1-u)*70,1.34,1,face=dict(look=(18,-3),lid=.3,ang=18),**g)
+    bang(318,250,a-1.62,.95)
+    for j in (-1,1):spray(212+j*40,290,a-1.28,.9,4)
+    if a>2.12:rush(t,ease(a,2.12,2.4))
+ALLEY=330
+def hurdle(u):
+    a=dict(hip=(0,-128),lean=8,feet=((-70,4,48),(34,62,-14)),arms=((34,-214,1,'open',None),(-26,-150,1,'fist',None)),tail=.7,hd=(8,0),sway=-4,flare=0)
+    b=dict(hip=(0,-122),lean=30,feet=((-84,76,58),(84,84,-24)),arms=((-58,-196,1,'open',None),(112,-176,1,'open',None)),tail=1.15,hd=(10,6),sway=-4,flare=8)
+    d=dict(hip=(0,-124),lean=12,feet=((-46,52,30),(50,2,-20)),arms=((-72,-206,-1,'open',None),(74,-214,1,'open',None)),tail=.85,hd=(4,2),sway=0,flare=14)
+    return blend(a,b,ease(u,0,.5)) if u<.5 else blend(b,d,ease(u,.5,1))
+def alley(t):
+    """Wet stones, two hurdles."""
+    a=t-32.5;off=a*ALLEY;sky(t,off*.8,n=45,low=34);street(t,424)
+    CX,MX=300,104
+    J=[1.24,3.83];dl=(CX-MX)/ALLEY
+    for i,j in enumerate(J):
+        xx=CX+ALLEY*(j+.47)-off
+        if -80<xx<600:
+            crate(xx,427,.80)
+            if i:crate(xx+3,354,.79)
+    for xx in (560,1480):
+        q=xx+200-off*1.0
+        if -60<q<560:lamp(q,425,318,.9)
+    jm=jc=0;um=uc=0
+    for i,j in enumerate(J):
+        q=clamp((a-j)/.95);v=clamp((a-j-dl)/.95)
+        if 0<q<1:uc=q;jc=4*q*(1-q)*(146,184)[i]
+        if 0<v<1:um=v;jm=4*v*(1-v)*(100,138)[i]
+    g=gallop(a/.414)
+    if uc:g=blend(g,leap(uc),min(1,8*uc,8*(1-uc)))
+    quad(CX,424-jc,.64,face=dict(look=(18,-4-4*sin(a*3)),ears=(.5,.5),op=blink(a,.9,3.2,5.1)),**g)
+    d=running(a/.618,.5+.5*sin(a*2.1-.4))
+    if um:d=blend(d,hurdle(um),min(1,7*um,7*(1-um)))
+    man(MX,424-jm,.74,1,face=dict(look=(20,-10),op=blink(a,1.4,4.0),wind=-1.0+.25*sin(a*23),shock=pulse(a,J[1]+dl-.25,.5),tilt=-5),**d)
+    f=a*19
+    crowhat(398+14*sin(a*2.3)+26*pulse(a,1.3,1)+22*pulse(a,3.9,1.1),88-7*sin(f+.6)+9*sin(a*1.9),.62,f,swing=-9+6*sin(f-.8),hs=.64,cry=pulse(a,4.17,.36),lid=.3,ang=18,rot=-4)
+    for b in [j+.95 for j in J]:spray(CX,423,a-b,.8)
+    for b in [j+.95+dl for j in J]:spray(MX,423,a-b,.95,8)
+    k=int(a/.309);spray(MX-12,424,a-k*.309,.34)if not um else None
+    rain(t,10,True)
+def plank(x,w,top,bot):
+    path([x-w/2,bot,(x-w/2,top),(x-w*.06,top-28),(x+w/2,top),(x+w/2,bot)],RUST);path([x-w/2,bot,(x-w/2,top),(x-w*.06,top-28),(x+w/2,top),(x+w/2,bot)],K,4)
+def star(x,y,s,r):
+    with tr(x,y,s,r):path([0,-28,(7,-6),(26,0),(6,6),(0,28),(-6,6),(-26,0),(-7,-6)],W)
+def gate(t):
+    """A hole made for kittens."""
+    a=t-38.5;imp=1.63;G=505
+    sh=15*sin((a-imp)*52)*pulse(a,imp,.51)
+    fall=clamp((a-4.36)/.48)**2.1;out=ease(a,4.22,4.80);zin=ease(a,2.45,3.3)
+    boom=hit(a,4.84,.5,30)
+    z=lerp(lerp(.98,1.22,zin),.545,out);cy=lerp(250,154,out)
+    sky(t,0,False,n=40,low=60*out)
+    with tr(250+sh,cy+sh*.5+7*boom,z):
+        path([-900,G,(900,G),(900,G+900),(-900,G+900)])
+        if a>4.2:
+            # the rest of him, still at attention
+            man(-4,G,2.0,1,front=True,hip=(0,-128+2*boom),lean=0,feet=((-17,0,0),(17,0,0)),
+                arms=((-62,-112,1,'open' if a<5.0 else 'relax',96),(62,-112,-1,'open' if a<5.0 else 'relax',84)),flare=5*pulse(a,4.5,.6),sway=6*sin(a*20)*pulse(a,4.7,.5),top=lambda:None)
+        with tr(0,G,1+.16*fall,0,max(.07,1-fall)),tr(0,-G):
+            gap=(-76,-76,76,76,True) if a<=4.3 else (-118,-118,118,112)
+            with hole(*gap):
+                for i in range(-6,7):plank(i*77,77,-236+14*sin(i*42),G)
+                for yy in (-150,140,400):line(-520,yy,520,yy,17)
+            if a<=4.3:ring(0,0,76,7)
+        if a>4.3:
+            r=3.5*boom
+            with tr(0,0,1,r):
+                B=[(-118,-118),(-96,-132,1),(-60,-114),(-20,-130,1),(22,-112),(60,-128,1),(92,-114),(120,-124,1),(116,0),(122,112,1),(84,100),(44,124,1),(4,106),(-40,126,1),(-72,106),(-120,118,1)]
+                shape(B,RUST);shape(B,K,5)
+                for x in (-38.5,38.5):line(x,-116,x,-74,4);line(x,70,x,108,4)
+        if a>imp-.15:
+            v=back(a,imp-.15,.3,2.2)
+            wob=8*sin((a-imp)*17)*pulse(a,imp,1.1)
+            tick=pulse(a,3.72,.5)
+            fx=key(a,(1.6,(0,0)),(2.7,(0,0)),(3.2,(20,-16)),(3.5,(6,2)),(3.78,(-4,14)),(4.1,(-24,4)),(4.3,(-20,8)),(4.45,(0,0)),(4.84,(0,-3)),(5.1,(0,3)))
+            op=blink(a,2.56,4.0,5.18)
+            if a<imp+.16:op=.12
+            with tr(0,2,.80*clamp(v,0,1.15)):
+                man_head(look=fx,tilt=wob*.6+4*tick-3*boom,op=op,lid=.5*ease(a,5.0,5.14)+.25*pulse(a,1.85,.8),ang=-4,wind=.9*hit(a,imp,.9,15)+.8*hit(a,4.84,.7,17),flat=.5*pulse(a,imp,.5),shock=pulse(a,4.35,.6))
+            if a<4.3:
+                for j in (-1,1):
+                    path([j*72,-25,(j*99,-67),(j*92,-72),(j*135,-121)],K,3.4);path([j*66,42,(j*98,71),(j*116,101)],K,3.4)
+        if 1.66<a<2.74:
+            for i in range(4):
+                f=a*5+i*pi/2;star(122*cos(f),-122+28*sin(f),.78*sin(pi*(a-1.66)/1.08),a*300)
+        # out comes the kitten, straight at us
+        if a<1.15:
+            e=ease(a,-.1,.5);f=clamp((a-.42)/.62);sc=.34+.55*e+.95*f
+            x=8+60*e+190*f*f;y=-4-30*e-130*4*f*(1-f)*.5+600*f*f;bx,by=x*.8*f,y*f**1.5*.8
+            limb([(4+bx,6+by),((x+bx)*.5,(y+by)*.5+8),(x,y+20*sc)],[24*e+8+26*f,34*sc,44*sc])
+            limb([(bx,4+by),(bx-24*e,by-26-30*f),(bx-46*e-6,by-58*e-60*f)],[9+6*f,9+5*f,7+4*f])
+            for j in (-1,1):
+                P=(x+j*56*sc,y+(64+14*f)*sc);limb([(x+j*26*sc,y+34*sc),P],[17*sc,14*sc]);oval(P[0],P[1]+4*sc,20*sc,16*sc)
+                for k in (-1,1):line(P[0]+k*6*sc,P[1]+6*sc,P[0]+k*6*sc,P[1]+15*sc,2.2*sc,O)
+            with tr(x,y,sc,10*f):cat_head(look=(4,8*f),ears=(.35,.35),op=blink(a,.2))
+        if 3.1<a<4.34:
+            u=(a-3.1)/1.24;feather(160-330*u,-120+176*u+16*sin(u*tau),1.15,-50+70*sin(u*5))
+        if a>4.84:
+            for i in range(8):
+                u=a-4.84;j=(-1)**i
+                if u<.5:oval(j*(120+60*i+300*u),G-4-60*u*(1+i%3)*.6,26*(1-u*2)*(1+.2*(i%3)),15*(1-u*2),W)
+    rain(t,6,True)
+def climb(t):
+    """Up, by whatever is there."""
+    a=t-44.25;sky(t,0,True);g=423+294*ease(a,.68,3.44)
+    path([0,g-342,(105,g-342),(108,700),(0,700)]);line(0,g-342,122,g-342,16)
+    path([386,g-469,(511,g-469),(511,780),(386,780)]);line(378,g-467,510,g-467,14);line(449,g-465,449,780,6,O)
+    path([0,g,(530,g),(530,g+100),(0,g+100)])
+    for j in range(3):crate(300,g-86*j,.96)
+    for j in range(2):crate(214,g-86*j,.96)
+    if a<1.5:crowhat(250+a*290,78+10*sin(a*9)-60*ease(a,.6,1.5),.56,a*19,swing=-8,hs=.64)
+    p=[(0,-48,0),(.39,83,0),(1.05,203,172),(1.49,298,258),(2.34,69,342),(3.54,432,469),(3.8,590,469)]
+    for (st,x,h),(en,y,k) in zip(p,p[1:]):
+        if a<en:
+            u=clamp((a-st)/(en-st));d=1 if y>x else -1;flat=k==h
+            if flat:quad(x+(y-x)*u,g-h,.56,d,face=dict(look=(18,-6)),**gallop(a/.36))
+            else:
+                # crouch, spring, sail, catch
+                w=clamp((u-.13)/.87);e=ease(w,0,1)*.35+w*.65;b=4*e*(1-e)*(88 if en<2 else 112)
+                X=x+(y-x)*e;Y=g-h-(k-h)*e-b
+                if u<.13:quad(x,g-h,.56,d,sy=1-.22*sin(pi*u/.13),face=dict(look=(20,-16)),**stand(a,.9))
+                else:
+                    q=leap(e);q['rot']-=16*(1-e);quad(X,Y,.56,d,face=dict(look=(18,-6)),**q)
+            break
+    for v,xx,hh in p[2:-1]:spray(xx,g-hh,a-v,.5)
+    rain(t,7,True)
+def roofs(t):
+    """Nearly."""
+    a=t-48.25;b=a-.82*max(0,min(2.18,a-1.83));off=b*232;slow=ease(a,1.75,2.0)*(1-ease(a,3.9,4.1))
+    with tr(250,60,1+.13*slow),tr(-250,-60):
+        sky(t,off,True)
+        for x,y in ((-490,367),(821,366)):
+            xx=x-off;path([xx,y,(xx+1040,y),(xx+1040,610),(xx,610)]);line(xx-10,y,xx+1050,y,13)
+            for j in range(7):line(xx+90+j*151,y+74,xx+90+j*151,y+112,46,O)
+        u=clamp((b-1.49)/1.68);j=4*u*(1-u);x=116+96*j;y=361-j*142
+        miss=ease(a,2.9,3.3)
+        f=b*18
+        hx,hy=374-34*j+10*miss*slow,138-36*j-24*miss*slow+8*sin(f*.7)
+        crowhat(hx,hy,.66,f,swing=-10+5*sin(f-.8),hs=.64,lid=.0 if slow>.3 else .3,ang=16,tilt=10*slow,cry=pulse(a,3.0,.5))
+        g=gallop(b/.40)
+        if 0<u<1:
+            q=leap(u);k=pulse(u,.18,.60);sw=sin(a*9)*8*slow
+            q['feet']=q['feet'][:2]+(mix(q['feet'][2],(104,96+sw),k),mix(q['feet'][3],(126,112-sw),k))
+            q['rot']=lerp(q['rot'],-20,k*.9);q['head']=mix(q['head'],(36,-34),k)
+            g=blend(g,q,min(1,9*u,9*(1-u)))
+        quad(x,y,.70,face=dict(look=(18,-12*slow),eye=1+.14*slow,op=blink(a,1.2,4.8),ears=(.35,.35)),**g)
+        if 1.92<a<3.95:
+            for i in range(4):
+                q=(i*.37+b*3)%1;oval(x-62-q*72,y-62+i*18,26*sin(pi*q),1.8,W)
+        if a>3.0:
+            v=(a-3.0)/2.3;feather(330-170*v+19*sin(v*9),120+236*v,.52,55+59*sin(v*8))
+        spray(214 if u<1 else 120,365,b-3.17,.85)
+        rain(b,8,True)
+def skid(t):
+    """Gone. Then, a sound."""
+    a=t-53.75;sky(t,30*a,n=24,low=20);path([0,426,(500,426),(500,509),(0,509)])
+    x=key(a,(-.22,-170),(.74,250),(.92,244),(2.75,244));br=ease(a,.16,.34)
+    hear=ease(a,1.55,1.72);h2=ease(a,1.98,2.14)
+    if a<.80:
+        b=dict(S=(40,-62),R=(-50,-50),arch=6,head=(28,-46),feet=((4,0),(18,0),(92,2),(104,6)),tail=[(-20,-10),(-44,-30),(-58,-62),(-50,-96)],rot=-9,tilt=-6,hock=(0,0))
+        quad(x-10,426,1.55,face=dict(look=(16,0),op=1,ears=(.5*br,.5*br),eye=1+.1*br),**blend(gallop(a/.36),b,br))
+    else:
+        q=hit(a,.80,.5,18)
+        sit(x,427,1.28,c=.26*max(0,q)+.04+.34*(1-ease(a,.80,.98)),hd=(3*hear+4*h2,-3*h2),tilt=-10*ease(a,.95,1.2)*(1-hear)+6*hear+7*h2,tail=tail_up(a*1.3,1-.3*hear),
+            face=dict(look=(-12*ease(a,.95,1.15)*(1-hear)+18*hear+4*h2,6*(1-hear)-12*hear),ears=(.2*(1-hear)+.35*pulse(a,1.58,.3),.2*(1-hear)+.4*pulse(a,1.5,.22)-.12*hear),op=blink(a,.86,1.5)))
+    for i in range(4):spray(170+i*34,420,a-.24-.12*i,1)
+    if a>.5:feather(118+30*cos(a*4),-20+min(414,(a-.5)*250),.74,a*109 if a<2.1 else 70)
+    if 1.5<a<2.5:
+        for j in range(3):
+            path([410+j*20,120-j*9,(424+j*22,142,410+j*20,164+j*9)],W,4*sin((a-1.5)*pi))
+    bang(352,196,a-2.02,.66)
+    rain(t,3,True)
+def ledge(t,low=0):
+    sky(t,84,n=38,low=low);path([0,384,(500,384),(500,605),(0,605)]);line(0,401,500,401,4,O)
+    for i in range(4):line(22+i*141,420,22+i*141,500,6,O)
+def family(t,x,y,s,pop=1,joy=0,wet=0,gape=.0,look=(0,0),ops=None):
+    """Three chicks in a nest."""
+    with tr(x,y,s):
+        for i in (-1,1,0):
+            w=.5+.5*sin(t*9+i*2.1);h=pop*(70-abs(i)*10)+5*w*(1-wet)
+            chick(i*77+wet*2.4*sin(t*44+i*2),24-h+9*wet,1,i*9-4*wet*i,op=blink(t,65.2+i*.17,72.75,78.42+i*.12),happy=joy,gape=gape*(.35+.65*w),shiver=wet,look=look)
+        nest(0,0,1)
+def stalk(t):
+    """Low, slow, certain."""
+    a=t-56.5;ledge(t);nest(376,322,.80);hat(386,306,.84,7+1.5*sin(a*8))
+    look=ease(a,1.15,1.3)*(1-ease(a,2.3,2.45))
+    crow(412,192+1.5*sin(4*a),.80,1 if look>.5 else -1,cry=pulse(a,.63,.27),claws='grip',op=blink(a,1.2,2.38),head=(0,-3+2*sin(a*3)),lid=.1,ang=10)
+    x=-84+118*ease(a,-.1,1.0)+68*ease(a,1.45,2.35)+16*ease(a,2.6,3.0);p=(x+84)/40
+    wig=pulse(a,3.0,.75)*sin(a*27)
+    d=prowl(p);d['R']=(d['R'][0]+2*wig,d['R'][1]-9*ease(a,2.8,3.1)+1.5*wig);d['S']=(d['S'][0],d['S'][1]+7*ease(a,2.8,3.1))
+    quad(x,384,.86,face=dict(look=(19,-5),lid=.38,ang=17,ears=(.45,.45),op=blink(a,1.0)),**d)
+    bang(228,250,a-2.45,.55);rain(t,4,True)
+def reveal(t):
+    """What the hat was for."""
+    a=t-60.25;pull=ease(a,1.9,3.5);rise=ease(a,1.9,3.2)
+    r=key(a,(0,0),(.38,0),(.51,-7),(.7,1),(1.3,1),(1.41,10),(1.63,0),(2.59,-6),(3.71,0))
+    with tr(247-57*pull,330+36*pull,1.20-.30*pull):
+        sky(t,0,n=43);path([-350,74,(480,74),(480,330),(-350,330)])
+        hy=-22-116*rise-15*pulse(a,.4,.33)-21*pulse(a,1.32,.33)+2*sin(a*6)
+        family(t,0,0,1,.15+.85*rise,wet=.25,gape=ease(a,3.0,3.2)*(1-ease(a,6.2,6.4))*.9,look=(0,-3*rise)) if a>1.8 else nest(0,0,1)
+        hat(13,hy,1.06,7+r)
+        if .73<a<2.25:
+            for j in (-1,1):
+                q=ease(a,.77+(j+1)*.34,.92+(j+1)*.34)*(1-ease(a,2.1,2.25));eyes(j*64,-26-20*rise,14,10,11*q,blink(a,1.26,1.95))
+        gy=hy-146
+        if a<3.9:crow(56,gy,.80,-1,fly=a*17 if a>2.5 else None,claws='grip',head=(0,6*pulse(a,2,.8)),op=blink(a,2.2))
+        else:
+            u=clamp((a-3.9)/.92);gl=u>=1
+            crow(56+164*ease(u),gy+(74-gy)*u-60*4*u*(1-u),.80,-1,fly=None if gl else a*17,claws='stand' if gl else 'grip',cry=pulse(a,5.28,.3),
+                 head=(-6*ease(a,5.0,5.2),5*ease(a,5.0,5.2)),op=blink(a,6.1),lid=.1,ang=-14)
+    rain(t,6,True)
+def softened(t):
+    """The anger goes out of her ears first."""
+    a=t-67;behind(t,54)
+    r=ease(a,.40,.95);z=ease(a,1.0,1.95);G=418
+    path([-10,G+2,(250,G-3,510,G+1),(510,510),(-10,510)])
+    with tr(lerp(250,336,z),G+2,lerp(1.62,1.14,z)):
+        sit(0,0,1,c=.16*(1-r),hd=(-3*z,0),tilt=3-5*r-5*z,tail=tail_up(a*(3-1.8*r),1),
+            face=dict(look=(9*r-20*ease(a,2.0,2.2),4*r+2),lid=.46*(1-r),ang=20-34*r,low=0,ears=(.78-.6*r+.2*pulse(a,.5,.4),.78-.6*r),op=blink(a,.42,1.72,2.4),eye=1+.12*r))
+    # two hands, then the rest of him
+    for j,v in ((-1,1.98),(1,2.16)):
+        q=ease(a,v-.13,v)
+        if q>0:
+            X=132+j*88;Y=G+34-30*q
+            limb([(X-j*16,G+70),(X,Y+8)],[24,20])
+            for k in range(4):limb([(X-15+k*10,Y+4),(X-17+k*11,Y-9+(k in(0,3))*3),(X-17+k*11,Y+6)],[6.5,6.5,5.5])
+    up=ease(a,2.12,2.52);pant=sin(a*13)*up
+    if up>0:
+        with window(-10,-10,510,G+4):bust(132,G+190-268*up+3*pant,.70,0,6*pant,6*pant,dict(look=(20*ease(a,2.5,2.66),8-4*up),tilt=-4+9*ease(a,2.5,2.66),lid=.36*(1-ease(a,2.6,2.75)),ang=-10,op=blink(a,2.45),wind=.3*pant*.3,flat=.15),neck=3*pant)
+    rain(t,6,True)
+def gust(t,amt):
+    for i in range(5):
+        y=67+62*i;x=800-(t*751+i*174)%1150;path([x,y,(x-83,y-16,x-173,y+23,x-260,y)],W,amt*(1+i%3))
+def choice(t):
+    """The wind gives the hat back. She gives it up."""
+    a=t-70;ledge(t)
+    if a<2.3:gust(a,1.13)
+    G=384;NX,NY,NS=316,322,.84
+    wet=ease(a,.57,1.45)-ease(a,6.5,6.9);happy=ease(a,7.06,7.25)
+    family(t,NX,NY,NS,1,happy,clamp(wet),gape=(1-happy)*(.4+.6*pulse(a,3.2,1.6)),look=(-7*ease(a,2.2,2.5),-3+3*wet))
+    for i in range(3):
+        f=a-1.48-i*1.37
+        if 0<f<.4 and a<6.4:drop(NX+4,20+226*(f/.4)**2,.81)
+        spray(NX+4,246,f-.4,.6)
+    # mother covers them with one wing until the roof is back
+    sh=ease(a,1.7,2.1)*(1-ease(a,6.5,6.8))
+    if a<8.48:crow(474,G,.74,-1,fly=None,shield=sh*.9,cry=pulse(a,2.43,.36)+pulse(a,4.04,.35),happy=happy,op=blink(a,1.6,5.2),lid=.14*sh,ang=-16,head=(0,3*sh),ruffle=pulse(a,.3,1.2))
+    else:
+        f=clamp((a-8.48)/1.7);crow(474-448*f**1.3,G-430*f,.74,-1,fly=a*17,claws='tuck',rot=-12,happy=0)
+    # the hat's own path
+    stand_=ease(a,5.0,5.42);place_=ease(a,6.2,6.62);back_=ease(a,6.78,7.08)
+    hx=key(a,(0,324),(.54,327),(1.91,88),(5.1,88));hy=key(a,(0,216),(.19,210),(.38,226),(.57,186),(1,120),(1.94,290),(2.1,281),(2.3,287))
+    hr=key(a,(0,7),(.19,17),(.43,-8),(.7,0),(1.41,-36),(1.87,12),(2.1,0),(2.4,5))
+    S=.58;cx=key(a,(0,84),(5.3,84),(6.25,178),(6.7,178),(7.1,108),(9,108))
+    sad=ease(a,3.3,3.7)*(1-ease(a,4.5,4.8));
+    wearing=a>=1.91;tot=sin((a-5.3)*15)*pulse(a,5.25,1.05)
+    if a<4.98 or a>6.98:
+        land=hit(a,1.92,.5,18);j2=hit(a,7.05,.45,18)
+        joy=happy
+        lk=key(a,(0,(14,-8)),(1.0,(10,-16)),(1.8,(0,-20)),(2.2,(0,-10)),(2.5,(0,4)),(2.9,(20,2)),(3.2,(20,4)),(4.2,(20,4)),(4.5,(0,-22)),(4.85,(18,2)),(7,(18,-4)))
+        sit(cx,G+1,S,c=.06+.3*max(0,land)+.2*max(0,j2)+.16*sad+.3*pulse(a,4.84,.3),hd=(2*ease(a,2.9,3.2),0),tilt=5*land+6*ease(a,2.9,3.2)+3*sad,tail=tail_up(a*1.4,1-.6*sad),
+            stretch=1+.05*pulse(a,2.3,.5),face=dict(look=lk,ears=(.2+.3*sad,.2+.3*sad),op=blink(a,1.95,2.84,4.42),lid=.16*sad,ang=-14,happy=joy or (2.2<a<2.72),eye=1+.1*pulse(a,.5,1.5),
+                      hat_at=(7,-38-22*max(0,land),1.34,hr) if wearing and a<4.98 else None))
+    else:
+        # upright on two legs, the roof over her head
+        k=stand_*(1-back_);hgt=lerp(.55,1.0,k);b=-42*hgt-22*place_*(1-back_);y0=G
+        sway=7*tot+8*place_*(1-back_)
+        hipx,hipy=cx-8+.3*sway,y0-44-10*place_*(1-back_);shx,shy=hipx+10*hgt+sway*.6,hipy-54*hgt
+        ph=(cx-84)/21
+        for i in (0,1):
+            f=paw(ph+i*.5,24,.55,9) if 5.3<a<6.25 else ((-13,13)[i],0);P=(cx-6+f[0],y0-4-f[1]);q=ik((hipx,hipy+6),(P[0]-4,P[1]-10),25,24,-1)
+            limb([(hipx,hipy+6),q,(P[0]-4,P[1]-10),P],[13,8,5,4.6]);oval(P[0]+4,P[1],9,4.6)
+        limb([(hipx-6,hipy+4),(hipx-36,hipy+6),(hipx-54,hipy-16-5*sin(a*9)),(hipx-50+6*sin(a*9-1),hipy-44)],[6,5.5,5,4.6])
+        limb([(hipx,hipy),((hipx+shx)/2-3,(hipy+shy)/2),(shx,shy)],[20,17,16])
+        HX,HY=shx+4,shy-30
+        Hx=lerp(HX+6+52*hgt*ease(a,5.1,5.5)*.35,NX+8,place_);Hy=lerp(HY-24-54*ease(a,5.02,5.4),NY-123*NS*1.0,place_)
+        if back_<=0:
+            for i,o in ((0,-34),(1,42)):
+                o=(-54,58)[i];P=(HX+o+(18,26)[i]*place_,lerp(Hy+24-9*i,NY-96*NS,place_));e=ik((shx+(-6,8)[i],shy),P,(62,lerp(62,46,place_))[i],(60,lerp(60,44,place_))[i],(-1,1)[i]);limb([(shx+(-6,8)[i],shy),e,P],[9.5,8,7]);oval(P[0],P[1],8.5,8)
+        with tr(HX,HY,S,4*tot+6*place_):cat_head(look=(17,-9-8*place_),ears=(.85,.85),op=blink(a,5.05),lid=.24*(1-place_),ang=13)
+        hx,hy,hr=Hx,Hy,lerp(3+5*tot,6,place_)
+    if not wearing or 4.98<=a<6.62:hat(hx,hy,.78,hr)
+    if 4.98<=a<5.34:
+        with tr(HX,HY,S):eyes(17,-9,28,22,24.5,blink(a,5.05),.24,13)
+    if a>=6.62:
+        q=hit(a,6.62,.5,17);hat(NX+8,NY-123*NS+7*q-4*happy*abs(sin(a*7)),.78,6+4*q)
+    if a>1.9:spray(92,272,a-1.92,.7)
+    if a>6.6:spray(NX+40,190,a-6.62,.78)
+    bang(150,214,a-2.9,.58)
+    heart(190,232,(a-7.26)/1.41,.85)
+    rain(t,7,True)
+def wetwalk(t):
+    """No hat now."""
+    a=t-80.5;behind(t,78)
+    p=(a-.01)/.4017;amt=1-ease(a,2.45,2.7)*.9;dip=(.5+.5*cos(tau*p))*amt;sw=sin(pi*p)*amt
+    hitd=key(a,(.94,0),(1.02,1),(1.25,.55),(1.55,0));m=key(a,(1.45,0),(1.58,1),(1.78,.8),(1.92,0))
+    dry=ease(a,2.52,3.0);up=ease(a,2.72,3.05);sad=1-dry
+    x=250+12*sw;y=366+10*dip
+    r=rider(a,c=.20*sad+.34*hitd-.10*m,hd=(0,-4*m-3*up),tilt=-3*sw-5*sad+4*m,lean=-2*sw,wide=.02*sin(a*55)*sad,
+            face=dict(look=(0,5*sad-15*up-6*m),ears=(.72*sad+.28*hitd+.06,.80*sad+.2*hitd+.06),op=(1-clamp(1.6*hitd))*(1-.8*m)*blink(a,2.66,3.55),lid=.26*sad,ang=-16,meow=m,wet=sad,eye=1+.12*up))
+    bust(x,y,.77,1.5*sw,-6*sad+9*sw,-6*sad-9*sw,dict(look=(0,9*sad-24*up),tilt=-2*sw+2*sad,lid=.34*sad,ang=-12,op=blink(a,.4,1.06,2.68,3.5),flat=1,rider=r),neck=9*sad)
+    if a<.96:drop(x-2,-20+134*(a/.96)**3,1.12)
+    spray(x-2,122,a-.95,.95,8)
+    if 1.2<a<1.5:
+        for j in (-1,1):
+            for i in range(2):path([x+j*(102+14*i),159,(x+j*(112+14*i),182+9*sin(a*40),x+j*(103+14*i),205)],K,3)
+    for i in range(3):
+        q=(a*1.5+i*.33)%1
+        if a<2.7:drop(x+(-84,86,62)[i],206+120*q*q,.34)
+    rain(t,12 if a<2.6 else 3,True,lambda x,y:165<x<330 and y>105)
+    if a>2.43:
+        u=ease(a,2.43,3.22);umbrella(251,-79+156*u+3*sin(a*5),1.52,.15+.85*u)
+def finale(t):
+    """Under one umbrella."""
+    a=t-84.5;q=ease(a,0,1.35);sky(t,a*64,True,n=0,low=44)
+    p=(a+.05)/.8034;dip=.5+.5*cos(tau*2*p);sw=sin(tau*p)
+    z=2.05-1.05*q
+    fx,fy=250,lerp(246,250,q)
+    with tr(250,250,z),tr(-fx,-fy):
+        rain(t,56,False,lambda x,y:86<x<414 and y>150)
+        street(t,475)
+        joy=ease(a,2.05,2.2);up=(1-ease(a,1.5,1.9))
+        L=step(p,0,.55,17,0,0);R_=step(p+.5,0,.55,17,0,0)
+        uy=164+3*dip+3*sin(a*4);S=.80;mx=250+5*sw
+        rr=rider(a,hd=(0,2-2*dip),tilt=-4*sw+5*up,lean=-2*sw,c=.05,paws=(None,None),face=dict(look=(6*up,-14*up),op=blink(a,.73,1.95),happy=joy))
+        # his hand on the handle, her claws on the tip
+        hnd=(92,-206)
+        man(mx,478,S,1,front=True,hip=(1.5*sw,-126+4*dip),lean=1.6*sw,feet=((-17,L[1],L[1]>3),(17,R_[1],R_[1]>3)),
+            arms=((-60-7*sw,-116,1,'relax',None),(hnd[0]-mx+250,hnd[1],1,'fist',None)),sway=6*sin(tau*p-1),flare=2+2*dip,
+            face=dict(look=(8*up,-20*up),op=blink(a,.78,1.9),happy=joy,flat=1,rider=rr,tilt=-2*sw))
+        ux=250+(hnd[0]+2)*S
+        line(ux,uy-44,ux,478+(hnd[1]+22)*S,5);path([ux,478+(hnd[1]+20)*S,(ux,478+(hnd[1]+40)*S,ux+12,478+(hnd[1]+40)*S),(ux+22,478+(hnd[1]+38)*S,ux+22,478+(hnd[1]+26)*S)],K,5)
+        with tr(ux-26,uy,1,2.5+1.5*sin(a*3)):umbrella(0,0,.80,1)
+        gl=ease(a,1.9,2.1)
+        crow(ux-30,uy-101,.50,-1,fly=a*13 if a<1.55 else None,claws='grip',cry=pulse(a,1.63,.34),happy=a>2.35,head=(0,3*gl),tilt=10*gl)
+        heart(108,262,(a-2.06)/1.5,1)
+    if a>4.26:
+        iris(250,262,390*(1-ease(a,4.26,5.42)))
+cuts=[(0,portrait),(3.5,kitten),(7.5,lift),(10.5,gift),(14.5,wide),(20.25,together),(24,theft),(27.25,culprit),(30,launch),(32.5,alley),(38.5,gate),
+      (44.25,climb),(48.25,roofs),(53.75,skid),(56.5,stalk),(60.25,reveal),(67,softened),(70,choice),(80.5,wetwalk),(84.5,finale)]
+def shot(t):
+    for s,f in reversed(cuts):
+        if t>=s-1e-6:f(t);return
+def frame(i):return render(shot,i).tobytes()

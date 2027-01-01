@@ -1,0 +1,49 @@
+{
+  "id": "theme-style-torn-shadow",
+  "group": "styles",
+  "slug": "torn-shadow",
+  "title": "Torn Shadow",
+  "channels": [
+    "all"
+  ],
+  "status": "approved",
+  "default": false,
+  "bestFor": "Short stories without words, mood pieces and b-roll for narration: kindness, loss, chase, friendship, mystery. Square or upright",
+  "desc": "Black paper silhouettes with big white eyes on flat orange. A detective, a kitten and a crow walk, run, leap and react on real joints, in the rain, under a pale moon. Torn edges change a few times a second like photographed paper. Drawn in code, with no images.",
+  "palette": [
+    "#ff9934",
+    "#000000",
+    "#ffffff",
+    "#e2701f",
+    "#ffcc6d"
+  ],
+  "how": "Copy starters/under-one-hat for the whole film, or any piece from animations/components/torn-shadow for one shot, and change CONFIG. For a new story, call the characters in themes/styles/torn-shadow/torn-shadow.js. THEME.md has a short example.",
+  "spec": "themes/styles/torn-shadow/THEME.md",
+  "preview": "themes/styles/torn-shadow/preview.html",
+  "sample": null,
+  "previews": [
+    "themes/styles/torn-shadow/previews/01-sheet.jpg",
+    "themes/styles/torn-shadow/previews/02-two-friends.jpg",
+    "themes/styles/torn-shadow/previews/03-chase.jpg",
+    "themes/styles/torn-shadow/previews/04-the-reason.jpg",
+    "themes/styles/torn-shadow/previews/05-umbrella.jpg"
+  ],
+  "tags": [
+    "silhouette",
+    "shadow animation",
+    "torn paper",
+    "orange",
+    "black",
+    "wordless",
+    "story",
+    "film noir",
+    "rain",
+    "detective",
+    "kitten",
+    "crow",
+    "character animation",
+    "faceless",
+    "canvas",
+    "no voice"
+  ]
+}

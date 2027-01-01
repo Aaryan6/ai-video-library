@@ -91,7 +91,7 @@ Every component exposes a single paused GSAP timeline on `window.__timelines[id]
 - **HyperFrames** — native single-command render (`npx hyperframes render caption.html -o out.mp4`)
 - **Remotion** — drop-in [`starters/remotion/LibraryComponent.tsx`](starters/remotion/LibraryComponent.tsx) wrapper that seeks `window.__timelines[id]` per frame
 - **Playwright + FFmpeg** — standalone [`starters/playwright-ffmpeg/render.py`](starters/playwright-ffmpeg/render.py) script (supports `--audio` and `--transparent` overlays for CapCut, Premiere, and DaVinci)
-- **Square animated short** — [Under One Hat](starters/under-one-hat/) tells a 90-second story in silhouettes. Remix the Canvas animation or render the original Python version with synthesized effects.
+- **Square animated short** — [Under One Hat](starters/under-one-hat/) tells a 90-second story in silhouettes. Remix the Canvas animation or render the Python version with synthesized effects. Its look is the [Torn Shadow theme](themes/styles/torn-shadow/THEME.md), which also has six 9:16 pieces (`find --in animations torn-shadow`).
 - **16:9 starter films** — four complete films driven by one `CONFIG` block each ([SaaS launch](starters/saas-launch-16x9/index.html), [Vox collage explainer](starters/vox-explainer-16x9/index.html), [Transfusion launch](starters/transfusion-16x9/index.html), and [Cut Paper](starters/cut-paper-16x9/index.html))
 
 ## Start from a whole video
