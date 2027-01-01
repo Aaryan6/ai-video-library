@@ -84,12 +84,12 @@ npx ai-video-library add cap-amber-skewed-glow ./my-video-project
 
 ## Render your first MP4 in 2 minutes
 
-Every component exposes a single paused GSAP timeline on `window.__timelines[id]` and a `CONFIG` object at the top. See [`starters/README.md`](starters/README.md) for three minimal copy-paste recipes:
+Every component exposes a single paused GSAP timeline on `window.__timelines[id]` and a `CONFIG` object at the top. See [`starters/README.md`](starters/README.md) for three minimal copy-paste render recipes and all four 16:9 starter films:
 
 - **HyperFrames** — native single-command render (`npx hyperframes render caption.html -o out.mp4`)
 - **Remotion** — drop-in [`starters/remotion/LibraryComponent.tsx`](starters/remotion/LibraryComponent.tsx) wrapper that seeks `window.__timelines[id]` per frame
 - **Playwright + FFmpeg** — standalone [`starters/playwright-ffmpeg/render.py`](starters/playwright-ffmpeg/render.py) script (supports `--audio` and `--transparent` overlays for CapCut, Premiere, and DaVinci)
-- **16:9 long-form starter** — [`starters/vox-explainer-16x9/`](starters/vox-explainer-16x9/index.html), a 38-second sample explainer driven by one `CONFIG` that you extend to 8 to 15 minutes
+- **16:9 starter films** — four complete films driven by one `CONFIG` block each ([SaaS launch](starters/saas-launch-16x9/index.html), [Vox collage explainer](starters/vox-explainer-16x9/index.html), [Transfusion launch](starters/transfusion-16x9/index.html), and [Cut Paper](starters/cut-paper-16x9/index.html))
 
 ## Start from a whole video
 
@@ -159,7 +159,7 @@ Leave out `folder` if the skill is the whole repo. Add `"branch"` if the default
 
 1. Open any `captions/<slug>/caption.html` or `animations/components/<pack>/<slug>.html`.
 2. Edit the `CONFIG` block at the top (words, timestamps, numbers, accent colors, or footage path).
-3. Render with [HyperFrames](https://github.com/hyperframes/hyperframes) or any Chromium/GSAP frame-capture renderer using `window.__timelines["<composition-id>"].seek(t)`.
+3. Render with [HyperFrames](https://github.com/heygen-com/hyperframes) or any Chromium/GSAP frame-capture renderer using `window.__timelines["<composition-id>"].seek(t)`.
 
 ## Rebuilding the index
 

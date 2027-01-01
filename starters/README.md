@@ -4,7 +4,7 @@ Every caption, animation, and background in AI Video Library is a plain HTML fil
 
 That means any tool that can open a browser page and call `window.__timelines[id].seek(t)` can render it frame-by-frame into a crisp MP4. Pick whichever stack you already use.
 
-**Making a long YouTube explainer?** Start from [`vox-explainer-16x9/`](#starter-vox-explainer-169-long-form) at the end of this page.
+**Want a finished 16:9 film?** Pick one of the four starters below: [SaaS launch](#the-169-saas-launch-film), [Vox explainer](#starter-vox-explainer-169-long-form), [Transfusion launch](#starter-transfusion-169), or [Cut Paper](#starter-cut-paper-169).
 
 ---
 
@@ -174,6 +174,41 @@ python starters/playwright-ffmpeg/render.py starters/vox-explainer-16x9/index.ht
 ```
 
 The page sets the size, so the MP4 comes out at 1920x1080. The sample portrait, stills and clipping are generated. Replace them, or keep their labels.
+
+---
+
+<a id="starter-transfusion-169"></a>
+
+## The 16:9 Transfusion launch film
+
+[`transfusion-16x9/index.html`](transfusion-16x9/index.html) is a 28-second 3D launch film at 1920x1080 with no voice, ten scenes cut on a 120 BPM score, and live text driven by one `CONFIG` block. It uses the [Transfusion theme](../themes/styles/transfusion/THEME.md).
+
+```bash
+npx ai-video-library add starter-transfusion-16x9 ./my-launch
+# or
+python skill/scripts/lib.py use starter-transfusion-16x9 ./my-launch
+
+python starters/playwright-ffmpeg/render.py ./my-launch/starters/transfusion-16x9/index.html launch.mp4 --jpeg
+```
+
+Open `./my-launch/starters/transfusion-16x9/index.html` and edit `CONFIG.shots` and `CONFIG.lines`:
+
+| Scene | Starts | `seq` | Role |
+|---|---:|---|---|
+| Drop falls and bursts | 0.0 s | `drop` | Hook |
+| Ride through a vessel | 4.0 s | `vessel` | Two fast claims |
+| Drop crushes the bin | 6.0 s | `bin` | The old way is gone |
+| Wave checks the code | 8.0 s | `lines` | The headline number |
+| Eye wakes and dives in | 10.0 s | `eye` | Reveal on the drop |
+| Values change the object | 14.0 s | `studio` | Product demo |
+| Pads play the beat | 18.0 s | `pads` | Audio-synced demo |
+| Eight-word recap | 20.0 s | `recap` | Rapid quarter-second cuts |
+| Source counted | 22.0 s | `null` | Plain dark proof scene |
+| End card | 25.0 s | `end` | Names, summary and link |
+
+- **Sample content:** the sample is an unofficial fan film about the Blood language and Bloodshot studio. Replace every name, claim, number and link before publishing.
+- **Baked-in 3D text:** `BLOOD` formed from cells is baked into the 3D frames in `drop` (after frame 57), `recap`, and `end`. Trim `drop` to frame 57 and swap `recap` / `end` to plain dark scenes (`seq: null`), or re-render the 3D shots following `themes/styles/transfusion/template/README.md`.
+- **Single scenes:** eight of the scenes are also available as separate 16:9 pieces (`lib.py find transfusion --in animations --aspect 16:9`).
 
 ---
 

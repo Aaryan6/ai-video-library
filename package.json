@@ -1,6 +1,6 @@
 {
   "name": "ai-video-library",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-clone CLI to search and install live HTML/CSS/GSAP captions, animations, themes, backgrounds, synth SFX, and AI music from AI Video Library.",
   "type": "module",
   "license": "MIT",
