@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Torn Shadow: Eyes Open in the Dark</title>
+<script>window.__timelines = window.__timelines || {};</script>
+<style>body { margin: 0; }</style>
+</head>
+<body>
+<div id="stage" data-composition-id="ts-eyes-in-the-dark" data-start="0" data-duration="4.0" data-fps="24" data-width="1080" data-height="1920"></div>
+<script src="../../../assets/vendor/gsap.min.js"></script>
+<script src="../../../themes/styles/torn-shadow/torn-shadow.js"></script>
+<script>
+(function () {
+  /* A black frame. Three pairs of eyes wake up, then the light opens. The pose words are explained at the top of themes/styles/torn-shadow/torn-shadow.js. */
+  const CONFIG = {
+    duration: 4.0,
+    colors: { ink: "#000000", sky: "#ff9934", eyes: "#ffffff", city: "#e2701f", moon: "#ffcc6d" },
+    wake: { man: 0.08, kitten: 0.6, crow: 1.3 },   // when each pair of eyes opens, in seconds
+    reveal: 2.1,                                    // when the circle of light opens
+  };
+  const kit = TornShadow.mount(document.getElementById("stage"), CONFIG);
+  const { ease, key, blink, hit, tr, restore, sky, rain, iris, line, oval, eyes, bust, rider, crow, colors, H } = kit;
+  function draw(t) {
+    const { wake, reveal } = CONFIG, a = t - reveal;
+    const open = (at) => ease(t, at, at + 0.16) * blink(t, at + 0.3, at + 2.5);
+    const man = { x: 250, y: 672 - 14 * hit(a, 0.02, 0.5, 14) }, shock = a > 0 ? 0.5 : 0;
+    const lookUp = [0, key(t, [0.75, 4], [0.9, -22], [1.85, -22], [2.05, 2])];
+    const lookDown = key(t, [1.0, [0, 9]], [1.35, [0, 9]], [1.5, [-7, -14]], [1.9, [-7, -14]], [2.05, [0, 2]]), nod = 4 * ease(t, 1.5, 1.8);
+    // the whole picture, hidden behind a closed circle
+    tr(0, H - 560);
+    sky(t, 0, true, { n: 0 });
+    restore();
+    rain(t, 34);
+    line(-10, 196, 510, 214, 5);
+    crow(182, 203, 0.95, 1, { op: open(wake.crow), head: [0, nod], ruffle: Math.max(0, hit(a, 0.02, 0.6, 14)), look: 1 });
+    const cat = rider(t, { c: 0.05, face: { op: open(wake.kitten), look: lookDown, ears: [0.1, 0.1], eye: 1.05 } });
+    bust(man.x, man.y, 1, 0, 8, 8, { op: open(wake.man), look: lookUp, flat: 1, rider: cat, shock });
+    const light = 660 * ease(a, 0, 0.8);
+    if (a < 0.8) {
+      iris(250, 470, light);
+      // only the eyes show in the dark
+      if (t > wake.crow) oval(225, 116 + 0.95 * nod, 7.8, Math.max(0.6, 8.4 * open(wake.crow)), colors.W);
+      if (t > wake.man) eyes(man.x + lookUp[0], man.y + lookUp[1], 36 + 2 * shock, 33.5 * (1 + 0.13 * shock), 33.5 * (1 + 0.13 * shock), open(wake.man));
+      if (t > wake.kitten) eyes(man.x + 1.04 * lookDown[0], man.y - 186 + 1.04 * lookDown[1], 30.2, 24, 26.7, open(wake.kitten));
+      rain(t, 34, false, (x, y) => Math.hypot(x - 250, y - 470) < light);
+    }
+  }
+  const tl = gsap.timeline({ paused: true });
+  TornShadow.play(kit, tl, CONFIG.duration, draw);
+  window.__timelines["ts-eyes-in-the-dark"] = tl;
+})();
+</script>
+<script src="../../../animations/embed.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Torn Shadow: Crow Snatches the Hat</title>
+<script>window.__timelines = window.__timelines || {};</script>
+<style>body { margin: 0; }</style>
+</head>
+<body>
+<div id="stage" data-composition-id="ts-hat-snatched" data-start="0" data-duration="3.8" data-fps="24" data-width="1080" data-height="1920"></div>
+<script src="../../../assets/vendor/gsap.min.js"></script>
+<script src="../../../themes/styles/torn-shadow/torn-shadow.js"></script>
+<script>
+(function () {
+  /* A crow drops in and takes his hat. The pose words are explained at the top of themes/styles/torn-shadow/torn-shadow.js. */
+  const CONFIG = {
+    duration: 3.8,
+    colors: { ink: "#000000", sky: "#ff9934", eyes: "#ffffff", city: "#e2701f", moon: "#ffcc6d" },
+    grab: 0.55,      // when the claws land, in seconds
+    away: 1.55,      // when the hat comes off
+    after: "angry"   // how he feels at the end: angry, worried or happy
+  };
+  const kit = TornShadow.mount(document.getElementById("stage"), CONFIG);
+  const { ease, key, pulse, hit, blink, back, tr, restore, clear, rain, bust, hat, crow, bang, spray, feather, H } = kit;
+  const AFTER = { angry: { lid: 0.34, ang: 18 }, worried: { lid: 0.2, ang: -18 }, happy: { happy: 1 } };
+  function draw(t) {
+    const { grab, away } = CONFIG, x = 250, y = H - 300;
+    const tug = t < away ? pulse(t, grab + 0.18, 0.34) + 1.3 * ease(t, away - 0.32, away) : 0, pull = t < away ? tug : 1.3;
+    const gone = ease(t, away, away + 0.75), jolt = hit(t, grab, 0.4, 20), snap = hit(t, away + 0.02, 0.6, 15);
+    const later = t > away + 1.15 ? AFTER[CONFIG.after] : {};
+    clear();
+    rain(t, 46);
+    const hy = -37 - 40 * pull + 8 * jolt, hr = t < away ? 5 * Math.sin(t * 36) * tug : 0;
+    const look = key(t, [grab - 0.15, [0, 6]], [grab + 0.05, [2, -24]], [away + 0.5, [14, -24]], [away + 1.05, [14, -20]], [away + 1.3, [0, 2]]);
+    bust(x, y + 10 * jolt - 16 * snap, 1.06, 0, 14 + 12 * tug - 14 * gone, 14 + 12 * tug - 14 * gone, {
+      look, op: blink(t, grab + 0.02, away + 1.16), shock: pulse(t, away, 1.3), wind: -0.9 * snap, flat: 1.2 * (1 - (t > away ? back(t, away, 0.5, 2.6) : 0)),
+      hat_at: t < away ? [0, hy, 1, hr] : null, ...later,
+    }, { neck: 7 * jolt - 16 * tug });
+    const drop = 1 - ease(t, grab - 0.5, grab), hx = x + 250 * gone ** 2, top = y + 1.06 * (hy - 16 * pull) - 560 * gone;
+    if (t >= away) hat(hx, top, 1.06, 12 * gone);
+    crow(hx - 6 - 130 * drop, top - 146 - 330 * drop, 1.5, 1, { fly: t * 21, claws: "grip", rot: -10 * tug - 14 * gone + 16 * drop, cry: pulse(t, away + 0.1, 0.45), lid: 0.2, ang: 16 });
+    for (const j of [-1, 1]) spray(x + j * 90, y - 170, t - grab, 1, 4);
+    bang(x + 178, y - 110, t - away - 0.1, 1.2);
+    const f = t - away - 0.3;
+    if (f > 0) feather(x + 120 - 60 * f + 34 * Math.sin(5 * f), y - 420 + 230 * f, 1, 55 * Math.cos(5 * f));
+    rain(t, 6, true, (px, py) => py > y - 190);
+  }
+  const tl = gsap.timeline({ paused: true });
+  TornShadow.play(kit, tl, CONFIG.duration, draw);
+  window.__timelines["ts-hat-snatched"] = tl;
+})();
+</script>
+<script src="../../../animations/embed.js"></script>
+</body>
+</html>

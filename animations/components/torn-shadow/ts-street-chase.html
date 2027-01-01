@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Torn Shadow: Chase Down the Street</title>
+<script>window.__timelines = window.__timelines || {};</script>
+<style>body { margin: 0; }</style>
+</head>
+<body>
+<div id="stage" data-composition-id="ts-street-chase" data-start="0" data-duration="4.2" data-fps="24" data-width="1080" data-height="1920"></div>
+<script src="../../../assets/vendor/gsap.min.js"></script>
+<script src="../../../themes/styles/torn-shadow/torn-shadow.js"></script>
+<script>
+(function () {
+  /* Two runners, one thief, one crate to jump. The pose words are explained at the top of themes/styles/torn-shadow/torn-shadow.js. */
+  const CONFIG = {
+    duration: 4.2,
+    colors: { ink: "#000000", sky: "#ff9934", eyes: "#ffffff", city: "#e2701f", moon: "#ffcc6d" },
+    speed: 460,                 // ground speed in units a second. The frame is 500 wide
+    crates: [1.25, 3.1],        // when the kitten reaches each crate, in seconds
+    kitten: true
+  };
+  const kit = TornShadow.mount(document.getElementById("stage"), CONFIG);
+  const { clamp, blend, blink, pulse, tr, restore, sky, street, rain, crate, lamp, spray, man, running, hurdle, quad, gallop, leap, crowhat, H } = kit;
+  function draw(t) {
+    const ground = H - 190, off = t * CONFIG.speed, catX = 318, manX = 118;
+    const gap = (catX - manX) / CONFIG.speed, air = 0.95;
+    tr(0, ground - 424);
+    sky(t, off * 0.8, true, { n: 0, low: 34 });
+    restore();
+    rain(t, 46);
+    street(t, ground);
+    for (const at of [640, 1950]) lamp(at - off, ground + 1, 440, 1.05);
+    let catJump = 0, manJump = 0;
+    for (const at of CONFIG.crates) {
+      const x = catX + CONFIG.speed * (at + air / 2) - off;
+      if (x > -80 && x < 600) crate(x, ground + 3, 0.95);
+      const q = clamp((t - at) / air), v = clamp((t - at - gap) / air);
+      if (q > 0 && q < 1) catJump = q;
+      if (v > 0 && v < 1) manJump = v;
+      spray(catX, ground - 1, t - at - air, 0.9);
+      spray(manX, ground - 1, t - at - gap - air, 1, 8);
+    }
+    const mixIn = (u) => Math.min(1, 7 * u, 7 * (1 - u)), up = (u) => 4 * u * (1 - u);
+    if (CONFIG.kitten) {
+      const run = gallop(t / 0.414);
+      quad(catX, ground - 165 * up(catJump), 0.82, 1, { ...(catJump ? blend(run, leap(catJump), mixIn(catJump)) : run), face: { look: [18, -6], ears: [0.5, 0.5], op: blink(t, 0.9, 3.2) } });
+    }
+    const run = running(t / 0.618, 0.5 + 0.5 * Math.sin(t * 2.1 - 0.4));
+    man(manX, ground - 112 * up(manJump), 0.98, 1, { ...(manJump ? blend(run, hurdle(manJump), mixIn(manJump)) : run), face: { look: [20, -10], op: blink(t, 1.4, 3.7), wind: -1 + 0.25 * Math.sin(t * 23), tilt: -5 } });
+    const f = t * 19;
+    crowhat(372 + 16 * Math.sin(t * 2.3), ground - 455 - 9 * Math.sin(f + 0.6) + 12 * Math.sin(t * 1.9), 0.92, f, { swing: -9 + 6 * Math.sin(f - 0.8), hs: 0.64, cry: pulse(t, 2.2, 0.36), lid: 0.3, ang: 18, rot: -4 });
+    rain(t, 9, true);
+  }
+  const tl = gsap.timeline({ paused: true });
+  TornShadow.play(kit, tl, CONFIG.duration, draw);
+  window.__timelines["ts-street-chase"] = tl;
+})();
+</script>
+<script src="../../../animations/embed.js"></script>
+</body>
+</html>

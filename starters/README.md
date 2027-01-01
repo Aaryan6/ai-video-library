@@ -36,9 +36,11 @@ npx ai-video-library add starter-under-one-hat ./my-story
 python starters/playwright-ffmpeg/render.py ./my-story/starters/under-one-hat/index.html story.mp4 --fps 24
 ```
 
-Edit `CONFIG` in the HTML for the palette, edge roughness, rain density and effects volume. In [story.js](under-one-hat/story.js), the two shot lists at the end link each cut time to a drawing function. The coordinate system is a 500-unit square. Keep the cuts in sync with the effects track.
+Edit `CONFIG` in the HTML for the palette, edge roughness, rain density and effects volume. In [story.js](under-one-hat/story.js), the list of cuts at the end links each start time to a drawing function. The coordinate system is a 500-unit square. Keep the cuts in sync with the effects track.
 
-The repository also includes the [original Python animation and synthesis code](under-one-hat/python/). This is a separate renderer with its own palette and paper texture. To run it, clone the repository or download the four Python files together. Install FFmpeg on PATH, then run these commands from the repository root.
+The detective, the kitten, the crow and the weather come from the [Torn Shadow theme](../themes/styles/torn-shadow/THEME.md). Use the same characters for your own story, or start from one of its six 9:16 pieces in [animations/components/torn-shadow](../animations/components/torn-shadow/).
+
+The repository also includes the [Python animation and synthesis code](under-one-hat/python/): `rig.py` has the characters, `film.py` the scenes and `sound.py` the effects. It draws the same film, with its own paper texture. To run it, clone the repository or download the four Python files together. Install FFmpeg on PATH, then run these commands from the repository root.
 
 ```bash
 python -m pip install numpy scipy opencv-python skia-python
