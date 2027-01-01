@@ -23,7 +23,7 @@ npx ai-video-library add cap-amber-skewed-glow ./my-video
 
 ### Or paste a setup prompt into your AI coding agent
 
-> Set up AI Video Library so you can use its 550 captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos (zero-clone mode):
+> Set up AI Video Library so you can use its 500+ captions, animations, themes, backgrounds, synthesized SFX, and AI music in my videos (zero-clone mode):
 > 1. Fastest: run `npx skills add Aaryan6/skills --skill ai-video-library` (auto-installs the skill in ~2 seconds without cloning the media repo).
 > 2. Or copy `skill/` from https://github.com/Aaryan6/ai-video-library into your agent's skills folder:
 >    - Claude Code: `~/.claude/skills/ai-video-library/`
@@ -45,18 +45,20 @@ npx ai-video-library add cap-amber-skewed-glow ./my-video
 
 ## What's inside
 
-| Section | Count | Folder |
-|---|---:|---|
-| **Captions** | 31 | `captions/<slug>/` |
-| **Animations** | 279 | `animations/components/<pack>/` (239 upright 9:16, 40 wide 16:9) |
-| **Themes** | 37 | `themes/styles/<slug>/` (33 ready to use, 4 coming soon: film and stills only, code not included) |
-| **Backgrounds** | 10 | `backgrounds/<slug>/` |
-| **Assets** | 100 | `assets/<pack>/` (collage cutouts, cartoon people, 84 round photos for match cuts) |
-| **Sound effects** | 43 | `sfx/synth/` (+ `make_sfx.py` generator) |
-| **Music** | 46 | `music/` (AI-generated instrumentals + prompts) |
-| **Starters** | 4 | `starters/<slug>/` (whole 16:9 films with music and sound: a 30-second SaaS launch video, a 38-second collage explainer, a 28-second 3D launch film with no voice and a 29-second cut-paper film) |
-| **AI Skill** | 1 | `skill/` (`SKILL.md`, `DESIGN-TIPS.md` + `scripts/lib.py` CLI) |
-| **Skills that make videos** | 26 | 8 by Aaryan in [Aaryan6/skills](https://github.com/Aaryan6/skills) + 18 community skills linked in `skills/skills.json` |
+500+ reusable pieces across eight sections, plus linked video skills. See live counts on [video.byap.dev](https://video.byap.dev/) or run `npx ai-video-library list`.
+
+| Section | Folder | What's in it |
+|---|---|---|
+| **Captions** | `captions/<slug>/` | Word-timed animated caption styles |
+| **Animations** | `animations/components/<pack>/` | Reusable motion pieces (9:16 vertical and 16:9 widescreen) |
+| **Themes** | `themes/styles/<slug>/` | Full visual systems (`THEME.md`, `theme.css`, `preview.html`; coming-soon themes include film and stills only) |
+| **Backgrounds** | `backgrounds/<slug>/` | Pure-code static and animated surfaces |
+| **Assets** | `assets/<pack>/` | Collage cutouts, cartoon people, and round photos for match cuts |
+| **Sound effects** | `sfx/synth/` | Code-synthesized MP3 effects (+ `make_sfx.py` generator) |
+| **Music** | `music/` | AI-generated instrumental tracks + generation prompts |
+| **Starters** | `starters/<slug>/` | Complete 16:9 films with music and sound (SaaS launch, Vox collage explainer, Transfusion 3D launch, and Cut Paper) |
+| **AI Skill** | `skill/` | Portable `SKILL.md`, `DESIGN-TIPS.md`, and `scripts/lib.py` CLI |
+| **Skills that make videos** | `skills/skills.json` | Links to skills in [Aaryan6/skills](https://github.com/Aaryan6/skills) and tested community skills |
 
 All presenters shown in previews are **generated fictional stand-ins** — replace their image paths with your own footage or cutout plates.
 
