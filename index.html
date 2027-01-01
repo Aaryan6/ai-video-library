@@ -205,15 +205,11 @@ select option{background:#1a1a1a}
 .themes-home{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 20px}
 .themes-home .card:first-child{grid-column:span 2;grid-row:span 2}
 .themes-home .card:first-child .t{font:700 30px/1.1 var(--display)}
-.wide-home{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 20px}
-.wide-home .card:first-child{grid-column:span 2;grid-row:span 2}
-.wide-home .card:first-child .t{font:700 30px/1.1 var(--display)}
-.wide-home .ar{display:none}
-.cuts{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:center}
-.cuts button{aspect-ratio:1;border-radius:50%}
-.cuts img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s}
-.cuts .ph{overflow:hidden}.cuts .ph img{object-fit:cover}
-.cuts button:hover img{transform:scale(1.09)}
+.films{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 20px}
+.films.soon{grid-template-columns:repeat(3,minmax(0,1fr))}
+.films .card .shot{aspect-ratio:16/9}
+.films .ar{display:none}
+.home>.hire{margin-top:76px;border-bottom:0;padding-bottom:0}
 .rail.bgs{gap:0}.bgs .shot{border-radius:0}.bgs .shot::after{display:none}
 .bgs .card .t{font-size:13px;padding-right:10px}.bgs .card .m{display:none}
 .soundhome{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 44px}
@@ -442,17 +438,35 @@ details[open]>summary{margin-bottom:12px}
 .work{display:grid;gap:6px;padding:18px;border:1px solid var(--line);border-radius:8px}
 .work h3{font-size:15px;font-weight:650}.work p{color:var(--ash);font-size:14px;text-wrap:pretty}
 .work div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.work .btn svg{width:13px;height:13px}
-/* custom work: the same form as "Get notified", in a dialog */
-.brief{width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:12px;background:var(--room);color:var(--paper);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+/* custom work: pick a package and send a brief, in a dialog */
+.brief{width:min(760px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:12px;background:var(--room);color:var(--paper);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .brief::backdrop{background:rgba(10,10,10,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 html:not(.locked):has(.brief[open]){overflow:hidden;scrollbar-gutter:stable}
 .brief-in{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:28px 24px 24px}
 .brief h2{font:700 32px/1.04 var(--display);text-wrap:balance;padding-right:40px}
-.brief .lead{color:var(--ash);text-wrap:pretty}
 .brief .ic{position:absolute;right:14px;top:16px}
 .brief .btn{min-height:46px;padding:0 10px;font-size:min(15px,4.2vw)}
-.or{display:flex;align-items:center;gap:14px;color:var(--smoke);font-size:13.5px}
-.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.packs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;border:0;min-width:0}
+.pack{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer}
+.pack:hover{border-color:var(--line2)}
+.pack:has(:checked){border-color:var(--paper);background:var(--desk);box-shadow:0 0 0 1px var(--paper)}
+.pack:has(:focus-visible){outline:2px solid var(--paper);outline-offset:3px}
+.pack .shot{aspect-ratio:16/9;border-radius:0;flex:none}
+.pack .looks{position:absolute;inset:0;display:flex}.pack .looks img{position:static;flex:1;min-width:0;width:0}
+.pack .time{position:absolute;z-index:3;left:8px;bottom:8px;padding:0 8px;border-radius:4px;background:rgba(16,16,16,.82);color:var(--paper);font-size:12px;line-height:21px}
+.pack-t{padding:12px 14px 14px;font-size:13.5px;line-height:1.4;color:var(--ash)}
+.pack-t b{display:block;margin-bottom:3px;font:700 21px/1.1 var(--display);color:var(--paper)}
+.ask .pack input{position:absolute;z-index:4;right:9px;top:9px;width:20px;height:20px;margin:0;padding:0;appearance:none;background:rgba(16,16,16,.7);border:1.5px solid #d8d8d5;border-radius:50%;cursor:pointer}
+.ask .pack input:checked{border:2px solid var(--paper);background:radial-gradient(circle,var(--paper) 0 4px,#161616 5px);box-shadow:0 0 0 2px #161616}.ask .pack input:focus-visible{outline:0}
+.egs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.eg{display:flex;align-items:center;gap:14px;padding:8px;border-radius:8px;background:var(--desk);min-width:0}
+.eg:hover{background:var(--lift)}
+.eg .shot{width:112px;flex:none;aspect-ratio:16/9}
+.eg .shot svg{position:absolute;inset:0;margin:auto;width:30px;height:30px;padding:8px;border-radius:50%;background:rgba(16,16,16,.82);color:var(--paper)}
+.eg b{display:block;font-weight:600;line-height:1.3}.eg small{display:block;margin-top:2px;font-size:13px;color:var(--smoke)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ask ::placeholder{color:var(--smoke)}
+.brief-end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;font-size:13.5px}
 
 .foot{border-top:1px solid var(--line);margin:0 var(--gut);padding:26px 0 40px;color:var(--smoke);display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px}
 .foot span{margin-right:auto}
@@ -475,13 +489,12 @@ html:not(.locked):has(.brief[open]){overflow:hidden;scrollbar-gutter:stable}
   .rail{grid-auto-columns:min(44vw,220px);overflow-x:auto;margin:0 calc(var(--gut)*-1);padding:4px var(--gut) 8px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 var(--gut)}
   .rail>*{scroll-snap-align:start}
   .rail.bgs{grid-auto-columns:min(30vw,150px)}
-  .cuts{grid-template-columns:repeat(6,minmax(0,1fr))}
   .peek{display:none}
   .panel.show{display:block;overflow:auto}
   .panel .ptop{position:sticky;top:0;z-index:6;height:52px;background:var(--room);padding:0 8px 0 16px}
   .stage{flex:none;height:min(58dvh,620px);padding:12px}
   .stage.hd{height:min(58dvh,(100vw - 24px)*9/16 + 24px)}
-  .wide-home{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .films{grid-template-columns:repeat(2,minmax(0,1fr))}
   .viz{flex:none;height:min(44dvh,380px)}
   .deck{padding:12px 16px}
   .pbody{border:0;padding:26px 16px calc(40px + env(safe-area-inset-bottom))}
@@ -499,8 +512,13 @@ html:not(.locked):has(.brief[open]){overflow:hidden;scrollbar-gutter:stable}
   .group h2{font-size:29px}
   .home>.group{margin-top:60px}
   .grid,.grid.square{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
-  .grid.wide,.grid.hd,.themes-home{grid-template-columns:minmax(0,1fr)}
-  .wide-home{gap:20px 12px}
+  .grid.wide,.grid.hd,.themes-home,.films,.films.soon{grid-template-columns:minmax(0,1fr)}
+  .tools .seg button{padding:0 11px}.seg .n{display:none}
+  .home>.hire{margin-top:60px}.hire .btn{width:100%}
+  .packs,.two{grid-template-columns:minmax(0,1fr)}
+  .pack{flex-direction:row;align-items:stretch}.pack .shot{width:138px;aspect-ratio:auto;min-height:88px}.pack .time{left:6px;bottom:6px}
+  .pack-t{flex:1;min-width:0;padding:12px 38px 12px 14px}.ask .pack input{right:11px;top:11px}
+  .eg{flex-direction:column;align-items:stretch;gap:8px}.eg .shot{width:100%}.eg>span:last-child{padding:0 4px 2px}
   .themes-home .card:first-child{grid-column:auto;grid-row:auto}
   .size{display:none}
   .filters .line:not(.tools){flex-wrap:nowrap;overflow-x:auto;margin:0 calc(var(--gut)*-1);padding:0 var(--gut);scrollbar-width:none}
@@ -707,6 +725,7 @@ function sorted(a, how = P.sort){
 }
 function pool(sec, skip){
   return base(sec).filter(it => {
+    if (S.aspect === "soon") return !!it.pro;
     if (S.aspect && (sec === "captions" || sec === "animations" || sec === "themes") && it.aspect !== S.aspect) return false;
     if (sec === "captions" && ((skip !== "type" && S.type && it.style !== S.type) || (skip !== "where" && S.where && it.where !== S.where) || (skip !== "theme" && S.theme && it.from !== S.theme))) return false;
     if (sec === "animations" && ((skip !== "type" && S.type && it.type !== S.type) || (skip !== "where" && S.where && it.where !== S.where) || (skip !== "theme" && S.theme && it.from !== S.theme))) return false;
@@ -736,29 +755,38 @@ const num = n => n.toLocaleString("en-GB"), plural = (n, w) => `${num(n)} ${w}${
 const len = d => d >= 60 ? `${Math.floor(d/60)}:${String(Math.round(d%60)).padStart(2,"0")}` : `${(+d).toFixed(d < 10 ? 1 : 0)}s`;
 const swatch = p => p?.length ? `<span class="sw">${p.slice(0,6).map(h => `<i style="background:${esc(h)}"></i>`).join("")}</span>` : "";
 const thumb = it => it.poster || it.previews?.[0];
-/* Coming-soon themes (pro in meta.json): a hosted film and stills only. "Get notified" opens this form, which worker.js saves. */
+/* Coming-soon themes (pro in meta.json): a hosted film and stills only. This form is open in their panel, and worker.js saves it. */
 const accessForm = id => `<form class="ask" data-id="${esc(id)}">
   <label><span class="lab">Email</span><input name="email" type="email" autocomplete="email" maxlength="200" required></label>
-  <label><span class="lab">Message (optional)</span><textarea name="note" rows="3" maxlength="1000"></textarea></label>
+  <label><span class="lab">What would you make with it? (optional)</span><textarea name="note" rows="2" maxlength="1000"></textarea></label>
   <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
   <button class="btn go" type="submit"><span>Notify me</span></button>
-  <p class="ask-note" role="status">You'll get an email when it's ready. Your address is only used for this.</p>
+  <p class="ask-note" role="status">You'll get early access and the founding price by email when it's ready. Your address is only used for this.</p>
 </form>`;
-/* Custom work: a small card on films and themes, and one dialog it shares with the footer. worker.js saves the brief. */
+/* Custom work: a small card on films and themes, and one dialog it shares with the home page and footer. worker.js saves the brief. */
 const CUSTOM = "custom-inquiry";
+const PACKS = [
+  {id:"launch-film", name:"Launch film", scope:"20–45s, 16:9, with music and sound", art:["themes/styles/cut-paper/previews/04-rocket-landing.jpg"], live:"starters/cut-paper-16x9/index.html", time:"3–5 days", ask:"What launches, when, and the one thing viewers should remember"},
+  {id:"brand-system", name:"Private brand system", scope:"Your theme, scenes and agent skill, for every release", art:["themes/styles/saas-launch/previews/01-sheet.jpg"], time:"1–2 weeks", ask:"How often you release, what you make today, and which AI agent your team uses"},
+  {id:"custom-theme", name:"Custom theme", scope:"A look built on your colours, type and motion", art:["themes/styles/romance-comic/previews/03-cover.jpg","themes/styles/swiss-type/previews/02-giant-words.jpg","themes/styles/stone-gold/previews/07-yours.jpg"], time:"5–7 days", ask:"Your colours and fonts, and a video or two whose look you like"},
+];
+const EXAMPLES = [["starter-saas-launch-16x9","SaaS Launch"],["starter-cut-paper-16x9","Cut Paper"]];
+const briefNote = it => `${it ? `Your brief will mention ${it.title}. ` : ""}Your address is only used to reply.`;
+/* the package and link travel inside the note, so worker.js needs no new fields. Its limit is 1000 characters */
+const packNote = (pack, url, note) => [`Package: ${pack.name}`, url && `URL: ${url}`, `\n${note}`].filter(Boolean).join("\n").slice(0, 1000);
 const workCard = it => `<div class="work"><h3>Custom launch film or private brand theme</h3><p>Want a bespoke 16:9 launch film or a private agent theme built for your product?</p>
       <div><a class="btn sm" href="${X_URL}" target="_blank" rel="noopener">${I.xlogo}<span>DM on X</span></a><button class="btn sm" data-act="custom" data-id="${it.id}"><span>Send a brief</span></button></div></div>`;
 const briefHtml = it => `<div class="brief-in"><h2 id="brief-title">Custom launch film or brand theme</h2><button class="ic" data-act="briefclose" aria-label="Close" title="Close (Esc)">${I.x}</button>
-  <p class="lead">Get a film or theme made for your product. Message me on X, or leave a short brief here and I'll reply by email.</p>
-  <a class="btn go" href="${X_URL}" target="_blank" rel="noopener">${I.xlogo}<span>Message @${X_HANDLE} on X</span></a>
-  <div class="or">or send a brief by email</div>
   <form class="ask" data-id="${CUSTOM}">
-    <label><span class="lab">Work email</span><input name="email" type="email" autocomplete="email" maxlength="200" required></label>
-    <label><span class="lab">Short note: product link, timeline, what to make</span><textarea name="note" rows="4" maxlength="1000" required></textarea></label>
+    <fieldset class="packs"><legend class="sr">Package</legend>${PACKS.map((p, i) => `<label class="pack"${p.live ? ` data-live="${p.live}"` : ""}><input type="radio" name="package" value="${p.id}"${i ? "" : " checked"}><span class="shot"><span class="looks">${p.art.map(a => `<img src="${a}" alt="">`).join("")}</span><span class="time">${p.time}</span><span class="run"></span></span><span class="pack-t"><b>${p.name}</b>${p.scope}</span></label>`).join("")}</fieldset>
+    <div class="egs" role="group" aria-label="Examples">${EXAMPLES.filter(([id]) => byId[id]).map(([id, l]) => `<button class="eg" type="button" data-act="example" data-id="${id}"><span class="shot"><img src="${esc(byId[id].poster)}" alt="">${I.play}</span><span><b>${l}</b><small>Watch example, ${len(byId[id].dur)}</small></span></button>`).join("")}</div>
+    <div class="two"><label><span class="lab">Work email</span><input name="email" type="email" autocomplete="email" maxlength="200" required></label>
+    <label><span class="lab">Product or channel URL (optional)</span><input name="url" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="200"></label></div>
+    <label><span class="lab">Short note</span><textarea name="note" rows="2" maxlength="700" placeholder="${esc(PACKS[0].ask)}" required></textarea></label>
     <input type="hidden" name="about" value="${esc(it?.id)}">
     <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <button class="btn" type="submit"><span>Send brief</span></button>
-    <p class="ask-note" role="status">${it ? `Your brief will mention ${esc(it.title)}. ` : ""}Your address is only used to reply.</p>
+    <button class="btn go" type="submit"><span>Send brief</span></button>
+    <div class="brief-end"><p class="ask-note" role="status">${esc(briefNote(it))}</p><a class="quiet" href="${X_URL}" target="_blank" rel="noopener">DM @${X_HANDLE} on X</a></div>
   </form></div>`;
 const liveSrc = it => it.pro ? it.video.loop : it.live.b > it.live.a ? `${it.live.page}#a=${it.live.a}&b=${it.live.b}` : it.live.page;
 const themeOf = it => it.theme && byId[it.theme];
@@ -912,8 +940,8 @@ function filters(sec){
     if (!flat(sec)) tools.push(menu("group", "Group by", [["job","Grouped by job"],["theme","Grouped by theme"],["none","Not grouped"]], P.group));
   }
   if (sec === "themes"){
-    const n = count(base(sec), it => it.aspect);
-    tools.push(seg("aspect", [["","All"],["9:16",`9:16 upright (${n["9:16"] || 0})`],["16:9",`16:9 wide (${n["16:9"] || 0})`]], "Shape"));
+    const n = count(base(sec), it => it.aspect), soon = base(sec).filter(it => it.pro).length, opt = (k, l, x) => [k, `${l}<span class="n"> (${x || 0})</span>`];
+    tools.push(seg("aspect", [["","All"], opt("9:16", "9:16 upright", n["9:16"]), opt("16:9", "16:9 wide", n["16:9"]), ...(soon || S.aspect === "soon" ? [opt("soon", "Coming soon", soon)] : [])], "Show"));
   }
   if (sec === "backgrounds") tools.push(seg("kind", [["","All"],["static","Still"],["animated","Moving"]], "Motion"));
   if (sec === "sfx" || sec === "music"){
@@ -1115,9 +1143,9 @@ function guidePage(){
 /* Hand-picked to show range: photo, comic, type, 3D, drawing. Missing slugs are skipped. */
 const REEL = ["sg-price-in-gold","rc-loose-papers","echo-trail-box","sw-push-versus","mc-half-and-half","lt-split-flap-board","cn-behind-head-giant","paper-cutout","td-growing-shop","ec-dive-through-o","bp-exploded-layers","crg-laser-eye-beam","cartoon-laughing-fit","taped-labels","wb-bars-grow"];
 const HOMECAPS = ["marigold-mixed-lockup","footage-letters","taped-labels","sliced-word","scribble-circle","parchment-difference-script"];
-const HOMETHEMES = ["stone-gold","romance-comic","swiss-type","ember-coin","match-cut","teal-dusk"];
-const HOMEWIDE = ["saas-launch-16x9","sl-message-pileup","sl-app-hero-tilt","sl-bento-grid","sl-workflow-nodes"];
-const HOMECUTS = ["round-passion-flower","round-iris-hazel","cartoon-cheering","round-full-moon","round-gold-clock","eye","round-mandala","round-earth-americas","cartoon-shocked","round-stained-glass-rose","planet","round-sun-gold","round-dandelion","hands-typing","round-galaxy-pinwheel","round-turkey-tail-fungus","cartoon-pointing","round-total-eclipse","round-gold-dome","round-iris-blue","round-sea-anemone","hand-point","round-ferris-wheel","round-supernova-violet"];
+const HOMEFILMS = ["saas-launch-16x9","cut-paper-16x9","transfusion-16x9","vox-explainer-16x9"];
+const HOMESOON = ["bright-science","living-atlas","screenlife"];
+const HOMETHEMES = ["crimson-noir","stone-gold","amber-studio","vox-collage","swiss-type","romance-comic"];
 const HOMEPADS = ["whoosh-big","ka-ching","pop-up","riser","glitch","typing","stone-shatter","sparkle","record-scratch"];
 const HOMETRACKS = ["afro-house-rhythm","dark-synthwave","heist-groove","chillhop-bed","triumphant-strings-horns"];
 const bySlug = (secs, slugs) => slugs.map(s => secs.flatMap(k => L.sections[k]).find(it => it.slug === s)).filter(Boolean);
@@ -1134,11 +1162,11 @@ function home(){
   if (S.q) return results();
   const X = L.sections, reel = bySlug(["captions","animations"], REEL), c = count(X.animations, it => it.type);
   const caps = fill(bySlug(["captions"], HOMECAPS), X.captions, 6), th = fill(bySlug(["themes"], HOMETHEMES), X.themes, 6);
-  const cuts = fill(bySlug(["assets"], HOMECUTS), X.assets, 24), pads = fill(bySlug(["sfx"], HOMEPADS), X.sfx, 9), trks = fill(bySlug(["music"], HOMETRACKS), X.music, 5);
-  const wides = bySlug(["starters","animations"], HOMEWIDE);
+  const pads = fill(bySlug(["sfx"], HOMEPADS), X.sfx, 9), trks = fill(bySlug(["music"], HOMETRACKS), X.music, 5);
+  const films = bySlug(["starters"], HOMEFILMS), soon = bySlug(["themes"], HOMESOON), soonAll = X.themes.filter(it => it.pro).length;
   const skShow = SKILLS.filter(it => it.poster).slice(0, 4), skMore = skillSample(8);
   const see = (s, t) => `<button class="quiet" data-act="sec" data-sec="${s}">${t}</button>`;
-  shown = [...reel, ...caps, ...jobPieces(), ...wides, ...th, ...X.backgrounds, ...cuts, ...pads, ...trks, ...skShow, ...skMore].filter((x, i, a) => a.indexOf(x) === i);
+  shown = [...reel, ...films, ...soon, ...caps, ...jobPieces(), ...th, ...pads, ...trks, ...X.backgrounds, ...skShow, ...skMore].filter((x, i, a) => a.indexOf(x) === i);
   return `<div class="home"><div class="intro"><h1>Moving parts for your next video</h1><div><p>${num(all.length)} captions, animations, themes, sounds and tracks. Each one is plain HTML or audio that your AI agent can pull in, reword and render.</p>
       <div class="cta"><button class="btn go" data-act="setupai" data-agent="any" data-cta>${I.copy}<span>Copy setup prompt</span></button><button class="btn" data-act="sec" data-sec="animations">Browse animations</button></div></div></div>
     <div class="reel" id="reel"><div class="reel-track">${reel.map(it => `<button class="cell" data-act="open" data-id="${it.id}" data-cell="${it.id}" aria-label="Open ${esc(it.title)}" style="--secs:${Math.max(1, it.dur)}"><span class="shot"><img src="${esc(it.poster)}" alt=""></span><span class="rule"><small>${len(it.dur)}</small></span><span class="needle"></span></button>`).join("")}</div></div>
@@ -1148,15 +1176,16 @@ function home(){
       <div class="setup-do"><button class="setup-cmd" data-act="copy" data-text="${esc(SKILLS_CMD)}" data-said="Install command copied" title="Copy the install command">${I.term}<span>${esc(SKILLS_CMD)}</span>${I.copy}</button>
         <div class="setup-btns"><button class="agent-btn" data-act="setupai" data-agent="claude">${I.claude}<span>Claude</span></button><button class="agent-btn" data-act="setupai" data-agent="chatgpt">${I.chatgpt}<span>Codex</span></button><button class="agent-btn" data-act="setupai" data-agent="cursor">${I.code}<span>Cursor / Windsurf</span></button><button class="agent-btn" data-act="setupai" data-agent="antigravity">${I.antigravity}<span>Antigravity</span></button></div></div>
       <button class="ic hide" data-act="hidesetup" aria-label="Hide this" title="Hide this">${I.x}</button></div>`}
+    ${films.length ? group("Full films", "Free, with music and sound. Copy a prompt, or start SaaS Launch from your product URL.", `<button class="quiet" data-act="wide">See all ${X.animations.filter(isWide).length} 16:9 pieces</button>`) + `<div class="films">${films.map(card).join("")}</div>` : ""}
+    ${soon.length ? group("Coming soon: 16:9 film packs", "Themes for YouTube videos. Watch the sample film and leave your email to get early access.", soonAll > soon.length ? `<button class="quiet" data-act="soon">See all ${soonAll}</button>` : "") + `<div class="films soon">${soon.map(card).join("")}</div>` : ""}
     ${group("Captions", "Word-timed styles to lay over a speaker", see("captions", `See all ${X.captions.length}`))}<div class="rail">${caps.map(card).join("")}</div>
     ${group("Animations", "Pick the job the shot has to do", see("animations", `See all ${X.animations.length}`))}
     <div class="jobs"><div class="joblist" role="group" aria-label="Job">${TYPES.filter(t => c[t.id]).map(t => `<button class="jobrow" data-act="homejob" data-type="${t.id}" aria-pressed="${homeJob === t.id}">${esc(t.label)}<i>${c[t.id]}</i></button>`).join("")}</div><div id="jobbody">${jobBody()}</div></div>
-    ${wides.length ? group("Widescreen", "A complete launch film and the 16:9 pieces it is built from", `<button class="quiet" data-act="wide">See all ${X.animations.filter(isWide).length} pieces</button>`) + `<div class="wide-home">${wides.map(card).join("")}</div>` : ""}
     ${group("Themes", "Whole looks, each with its own colours, type and matching pieces", see("themes", `See all ${X.themes.length}`))}<div class="themes-home">${th.map(card).join("")}</div>
     ${group("Sound", "", "")}<div class="soundhome"><div><h3>Effects${see("sfx", `See all ${X.sfx.length}`)}</h3><div class="pads">${pads.map(pad).join("")}</div></div><div><h3>Music${see("music", `See all ${X.music.length}`)}</h3><div>${trks.map(track).join("")}</div><div class="line">${Object.entries(count(X.music, it => it.category)).sort((a,b) => b[1]-a[1]).map(([k, n]) => `<button class="chip" data-act="mood" data-cat="${k}">${words(k)}<i>${n}</i></button>`).join("")}</div></div></div>
-    ${group("Cutouts and round photos", "Props to drop on any scene, and circles that line up for match cuts", see("assets", `See all ${X.assets.length}`))}<div class="cuts">${cuts.map(it => `<button class="${isPhoto(it) ? "ph" : ""}" data-act="open" data-id="${it.id}" aria-label="${esc(it.title)}" title="${esc(it.title)}"><img loading="lazy" src="${esc(it.poster)}" alt=""></button>`).join("")}</div>
     ${group("Backgrounds", "Drawn in code, still or moving", see("backgrounds", `See all ${X.backgrounds.length}`))}<div class="rail bgs">${X.backgrounds.map(card).join("")}</div>
-    ${SKILLS.length ? group("Skills", "Teach your agent to make a whole video, or a clip, image or voiceover for one", see("skills", `See all ${SKILLS.length}`)) + `<div class="sk-show">${skShow.map(skillCard).join("")}</div><div class="sk-minis">${skMore.map(skillMini).join("")}</div>` : ""}</div>`;
+    ${SKILLS.length ? group("Skills", "Teach your agent to make a whole video, or a clip, image or voiceover for one", see("skills", `See all ${SKILLS.length}`)) + `<div class="sk-show">${skShow.map(skillCard).join("")}</div><div class="sk-minis">${skMore.map(skillMini).join("")}</div>` : ""}
+    <div class="setup-bar hire"><div class="sb-txt"><b>Want one made for your product?</b><small>Launch films, custom themes, and private brand systems your agent can reuse for every release.</small></div><button class="btn" data-act="custom">See packages</button></div></div>`;
 }
 
 function results(){
@@ -1381,6 +1410,14 @@ function itemPrompt(it){
   if (it.section === "themes") return `Use the "${it.title}" theme (${it.id}) from ai-video-library for this video. Read ${it.spec || it.path} first, install it via ${addCmd}, and build with its palette, typography, and matching components.`;
   if (it.section === "captions") return `Use the "${it.title}" caption style (${it.id}) from ai-video-library in this video. Install it via ${addCmd} and adapt the words and timestamps in CONFIG.`;
   if (it.section === "animations") return `Use the "${it.title}" animation (${it.id}) from ai-video-library in this video. Install it via ${addCmd} and adapt the copy and numbers in CONFIG.`;
+  if (it.id === "starter-saas-launch-16x9") return `Make a 30-second launch film for my product from its URL, using the "${it.title}" starter (${it.id}) in ai-video-library. URL in, launch film out.
+
+Product URL: [paste it here. If this is still blank, ask me for it first]
+
+1. Open the URL and read the home, features, pricing and customers pages. Note the product name, tagline, brand colours, logo, main features, button text, and any real numbers and customer quotes. Save the logo and, if the product can be seen, a 3200x1800 screenshot of it.
+2. Install the starter via ${addCmd}.
+3. Fill every key in CONFIG from what you found: brand, colors, messages, question, tagline, app (put the screenshot in app.shot), prompt, workflow, features, stats, quotes and cta. The Marlo sample is made up, so leave none of its names, numbers or quotes in. Use only numbers and quotes that are on the site or that I give you. If there are none, fill those two scenes with plain facts about the product. Keep the scene times on the beat.
+4. Show me the CONFIG text and anything you could not find, then render it to an MP4 with its sound as starters/README.md describes. Look at a still from each scene for cut-off or leftover sample text before you give me the file.`;
   if (it.section === "starters") return `Make a video from the "${it.title}" starter (${it.id}) in ai-video-library. Install it via ${addCmd}, then ${it.ask || "ask me for my product name, tagline, colours, screenshot, features, real numbers and quotes, and put them in CONFIG. Every name, quote and number in it now is made up, so leave none of them in. Keep the scene times on the beat"} and render it as starters/README.md describes.`;
   return `Use the "${it.title}" ${ONE[it.section]} (${it.id}) from ai-video-library in this video (${addCmd}).`;
 }
@@ -1456,7 +1493,7 @@ function itemPanel(it){
     <div><h2 class="ptitle">${esc(it.title)}${it.pro ? `<span class="pro">Coming soon</span>` : ""}</h2>${s === "skills" ? `<div class="sk-meta"><span class="sk-slug">/${esc(it.slug)}</span><span>By ${esc(it.author)}</span></div>` : ""}</div>
     ${it.desc || it.bestFor ? `<p class="lead">${esc(it.desc || it.bestFor)}</p>` : ""}
     ${film ? filmBlock(film) : ""}
-    ${it.pro ? `<div class="acts2"><button class="btn go" data-act="access" data-id="${it.id}"><span>Get notified</span></button></div>
+    ${it.pro ? `${accessForm(it.id)}
     <div class="sect"><h3>What you get</h3><ul class="inc">${it.includes.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : `<div class="acts2"><button class="btn go" data-act="copyprompt" data-id="${it.id}">${I.copy}<span>Copy ${s === "skills" ? "install" : "AI"} prompt</span></button>${second}</div>`}
     ${it.pro ? "" : s === "skills" ? (skCmd ? `<div><span class="lab">Install with one command</span>${copyRow(skCmd, "Copy install command", "Install command copied")}</div>` : "") + `<div><span class="lab">Then ask your agent</span><div class="say"><span>${esc(it.try)}</span><button class="ic" data-act="copy" data-text="${esc(it.try)}" data-said="Example request copied" aria-label="Copy example request">${I.copy}</button></div></div><div><span class="lab">What it needs</span><p>${esc(it.needs)}</p></div>`
       : `<div><span class="lab">Add it to a project, no clone needed</span>${copyRow(cli, "Copy CLI command", "Command copied")}</div>`}
@@ -1588,7 +1625,7 @@ function step(by){ const i = shown.findIndex(x => x.id === panel?.id), n = shown
 const setRate = r => { V.rate = r; keepV(); toLive("rate", {v:r}); if (panel?.id === air) au.playbackRate = r; $$("[data-act=rate]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === r)); };
 const ACT = {
   sec: d => visit(d.sec, {}), job: d => visit("animations", {type:d.type}), mood: d => visit("music", {cat:d.cat}),
-  wide: () => visit("animations", {aspect:"16:9"}),
+  wide: () => visit("animations", {aspect:"16:9"}), soon: () => visit("themes", {aspect:"soon"}),
   homejob: d => setJob(d.type),
   reelplay: () => { Reel.want = !Reel.want; Reel.sync(); }, reelopen: () => open(Reel.piece().id),
   guidetab: d => { guideTab = d.tab; main(); },
@@ -1626,11 +1663,16 @@ const ACT = {
     else phTrack("guide_copy", {kind:d.said === "Code copied" ? "code" : "cmd", ...(S.sec === "guide" ? {tab:guideTab} : {})});
     if (t.classList.contains("sk-cmd")){ t.classList.add("done"); t.lastElementChild.outerHTML = I.check; setTimeout(() => { t.classList.remove("done"); t.lastElementChild.outerHTML = I.copy; }, 1600); }
   },
-  access: (d, e, t) => { const box = t.closest(".acts2"); box.outerHTML = accessForm(d.id); $("#panel .ask input").focus(); phTrack("access_open", {id:d.id}); },
-  /* closing by accident keeps what was typed; another piece, or a sent brief, starts a new form */
-  custom: d => { const b = $("#brief"), id = d.id || ""; if (b.dataset.about !== id || !b.querySelector("form [name=email]")){ b.innerHTML = briefHtml(byId[id]); b.dataset.about = id; } b.showModal(); b.scrollTop = 0; phTrack("custom_open", {id:id || null, where:id ? "panel" : "footer"}); },
+  /* what was typed stays, whether the dialog closed by accident or to watch an example. A sent brief starts a new form */
+  custom: (d, e, t) => {
+    const b = $("#brief"), id = d.id || "", f = b.querySelector("form");
+    if (!f?.elements.email) b.innerHTML = briefHtml(byId[id]);
+    else if (f.elements.about.value !== id){ f.elements.about.value = id; const n = f.querySelector(".ask-note"); n.textContent = briefNote(byId[id]); n.classList.remove("bad"); }
+    b.showModal(); b.scrollTop = 0; phTrack("custom_open", {id:id || null, where:id ? "panel" : t.closest("#foot") ? "footer" : "home"});
+  },
+  example: d => { $("#brief").close(); open(d.id, "custom_example"); },
   briefclose: () => $("#brief").close(),
-  copyprompt: d => { const it = byId[d.id]; copy(itemPrompt(it), "Prompt copied. Paste it into your AI agent"); phTrack("item_copy", {id:d.id, section:it?.section, kind:"prompt"}); },
+  copyprompt: d => { const it = byId[d.id]; copy(itemPrompt(it), d.id === "starter-saas-launch-16x9" ? "Prompt copied. Add your product URL when you paste it" : "Prompt copied. Paste it into your AI agent"); phTrack("item_copy", {id:d.id, section:it?.section, kind:"prompt"}); },
   zoom: d => { $("#box img").src = d.src; $("#box").classList.add("show"); },
 };
 function btnText(el){
@@ -1666,13 +1708,14 @@ function trackButtonClick(el){
   } else if (el.tagName === "SUMMARY") button = `Toggle: ${label}`;
   else if (act === "sec") button = el.classList.contains("tab") ? `Tab: ${label}` : el.classList.contains("brand") ? "Brand: AI Video Library" : el.classList.contains("quiet") && /^See all\b/i.test(label) ? `See all: ${SECS.find(x => x[0] === d.sec)?.[1] || d.sec}` : label;
   else if (act === "setupai") button = el.classList.contains("agent-btn") ? `Setup prompt: ${label}` : "cta" in d ? "Copy setup prompt" : label;
-  else if (act === "open") button = el.classList.contains("quiet") ? "Open theme" : el.classList.contains("cell") ? "Open reel item" : el.closest(".cuts") ? "Open cutout" : el.closest(".mini") ? "Open related item" : el.closest("#dock") ? "Open sound in visualizer" : "Open item";
+  else if (act === "open") button = el.classList.contains("quiet") ? "Open theme" : el.classList.contains("cell") ? "Open reel item" : el.closest(".mini") ? "Open related item" : el.closest("#dock") ? "Open sound in visualizer" : "Open item";
   else if (act === "togglecard") button = el.closest(".card")?.classList.contains("playing") ? "Stop card preview" : "Play card preview";
   else if (act === "play") button = el.closest(".on-air") ? "Pause sound" : "Play sound";
   else if (act === "set") button = `Filter (${d.k}): ${label}`;
   else if (act === "homejob") button = `Home job: ${label}`;
   else if (act === "job") button = `See all job: ${TYPE[d.type]?.label || d.type}`;
   else if (act === "wide") button = "See all: Widescreen";
+  else if (act === "soon") button = "See all: Coming soon";
   else if (act === "mood") button = `Music mood: ${label}`;
   else if (act === "jump") button = `Guide jump: ${label}`;
   else if (act === "guidetab") button = `Guide tab: ${label}`;
@@ -1697,7 +1740,8 @@ function trackButtonClick(el){
   else if (act === "safezone") button = safeZone ? "Hide safe zone" : "Show safe zone";
   else if (act === "restart" || act === "arestart") button = "Restart preview";
   else if (act === "stopsound") button = "Stop sound dock";
-  else if (act === "custom") button = `${loc === "footer" ? "Footer" : "Panel"}: ${label}`;
+  else if (act === "custom") button = `${loc === "footer" ? "Footer" : loc === "panel" ? "Panel" : "Home"}: ${label}`;
+  else if (act === "example") button = `Custom inquiry example: ${label}`;
   else if (act === "briefclose") button = "Close custom inquiry";
   else if (el.type === "submit" && loc === "custom_modal") button = "Custom inquiry: Send brief";
   else if (act === "close") button = "Close inspector";
@@ -1732,23 +1776,31 @@ document.addEventListener("click", e => {
   const t = e.target.closest("[data-act]"); if (t){ if (!t.disabled) ACT[t.dataset.act](t.dataset, e, t); return; }
   const r = e.target.closest(".row"); if (r){ cur = r.dataset.card; play(byId[cur]); }
 });
+/* counted once per theme, when someone first touches its form: item_open already counts the panels that were only looked at */
+const asked = new Set();
+document.addEventListener("focusin", e => {
+  const id = e.target.closest("#panel .ask")?.dataset.id;
+  if (id && !asked.has(id)){ asked.add(id); phTrack("access_open", {id}); }
+});
 document.addEventListener("submit", async e => {
   const f = e.target.closest(".ask"); if (!f) return;
   e.preventDefault();
-  const btn = f.querySelector("button"), said = f.querySelector(".ask-note"), say = (t, bad) => { said.textContent = t; said.classList.toggle("bad", !!bad); };
+  const btn = f.querySelector("[type=submit]"), said = f.querySelector(".ask-note"), say = (t, bad) => { said.textContent = t; said.classList.toggle("bad", !!bad); };
   if (location.protocol === "file:") return say("Nothing was sent: this copy is open from your disk. The form works on the website.", true);
+  const custom = f.dataset.id === CUSTOM, data = Object.fromEntries(new FormData(f)), pack = PACKS.find(p => p.id === data.package);
+  if (custom){ data.note = packNote(pack, data.url.trim(), data.note.trim()); delete data.url; delete data.package; }
   btn.disabled = true; say("Sending...");
   try {
-    const r = await fetch("/api/access", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({...Object.fromEntries(new FormData(f)), theme:f.dataset.id})});
+    const r = await fetch("/api/access", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({...data, theme:f.dataset.id})});
     const out = await r.json().catch(() => ({}));
     if (!r.ok || !out.ok) throw new Error(out.error || "That didn't send. Please try again.");
-    const custom = f.dataset.id === CUSTOM;
-    if (custom) phTrack("custom_request", {id:f.elements.about.value || null}); else phTrack("access_request", {id:f.dataset.id});
+    if (custom) phTrack("custom_request", {id:data.about || null, package:pack.id}); else phTrack("access_request", {id:f.dataset.id});
     f.innerHTML = `<p class="ask-done" role="status" tabindex="-1">${custom ? "<b>Your brief is in.</b> You'll get a reply by email." : `<b>You're on the list.</b> You'll get an email when ${esc(byId[f.dataset.id].title)} is ready.`}</p>`; f.querySelector(".ask-done").focus({preventScroll:true});
   } catch (x){ btn.disabled = false; say(x instanceof TypeError ? "Could not reach the site. Check your connection and try again." : x.message, true); }
 });
 document.addEventListener("change", e => {
   const d = e.target.dataset;
+  if (e.target.name === "package") e.target.form.elements.note.placeholder = PACKS.find(p => p.id === e.target.value).ask;
   if (d.menu){ if (["sort","group"].includes(d.menu)){ pref(d.menu, e.target.value); main(); } else go({[d.menu]: e.target.value}); }
 });
 let wasPlaying = false;
