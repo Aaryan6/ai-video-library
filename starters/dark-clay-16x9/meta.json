@@ -1,0 +1,39 @@
+{
+  "id": "starter-dark-clay-16x9",
+  "slug": "dark-clay-16x9",
+  "title": "Dark Clay Film",
+  "file": "index.html",
+  "poster": "poster.jpg",
+  "duration": 37.1,
+  "posterAt": 3.3,
+  "audio": true,
+  "theme": "theme-style-dark-clay",
+  "bestFor": "A 37 second launch film for an AI model or a product, built from its name, date, scores, quotes and price",
+  "desc": "Eight scenes of clay in a dark room, in one file with music and sound effects. The name, a claim that flattens it, a date that slipped, a wall of chips, a score chart with a rank, a quote with its small print, a percentage in balls, prices, and a verdict. All words, numbers and times are in one CONFIG block.",
+  "ask": "ask me which model or product it is about and for links to its launch post, benchmark page and pricing page, also add theme-style-dark-clay and read its THEME.md. Check every number, date and quote on those pages, and drop a scene when there is no source for it. Lump 2, its rivals, scores, prices and quotes are made up, so leave none of them in. If scene times change, use music/funk-pop-slap-bass.mp3 and place sounds from sfx/synth on the new beats. Render with --gpu",
+  "palette": [
+    "#0B0B10",
+    "#FBF3E4",
+    "#E5432D",
+    "#FFCB2E"
+  ],
+  "tags": [
+    "launch",
+    "ai-model",
+    "model-launch",
+    "product-launch",
+    "review",
+    "fact-check",
+    "benchmark",
+    "clay",
+    "claymation",
+    "stop-motion",
+    "3d",
+    "dark",
+    "16:9",
+    "film",
+    "starter",
+    "music",
+    "sound"
+  ]
+}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Dark Clay: Question, Then the Answer</title>
+<script>window.__timelines = window.__timelines || {};</script>
+<link rel="stylesheet" href="../../../themes/styles/dark-clay/theme.css" />
+</head>
+<body>
+<div id="stage" class="dc-stage" data-composition-id="dc-question-slab" data-start="0" data-duration="5.4" data-fps="30" data-width="1920" data-height="1080"></div>
+<script src="../../../assets/vendor/gsap.min.js"></script>
+<script src="../../../themes/styles/dark-clay/dark-clay.js"></script>
+<script>
+(function () {
+  /* The answer slab squashes the question. Keep the answer under about 16 letters. Every option is listed at the top of themes/styles/dark-clay/dark-clay.js. */
+  const CONFIG = {
+    duration: 5.4,
+    beat: 60 / 110,                                        // seconds per beat. Every "at" below is in beats
+    scenes: [
+      { at: 1, type: "name", word: "LUMP 2",
+        ask: { text: "shockingly good?", at: 1.8 }, answer: { text: "on a good day", at: 5.5 } },
+    ],
+  };
+  const tl = gsap.timeline({ paused: true });
+  DC.run(document.getElementById("stage"), tl, CONFIG).then(() => { window.__timelines["dc-question-slab"] = tl; });   // ready once the clay is made, about a second
+})();
+</script>
+<script src="../../../animations/embed.js"></script>
+</body>
+</html>

@@ -6,7 +6,7 @@ That means any tool that can open a browser page and call `window.__timelines[id
 
 **Want a square short?** Try [Under One Hat](#under-one-hat).
 
-**Want a finished 16:9 film?** Pick one of the four starters below: [SaaS launch](#the-169-saas-launch-film), [Vox explainer](#starter-vox-explainer-169-long-form), [Transfusion launch](#starter-transfusion-169), or [Cut Paper](#starter-cut-paper-169).
+**Want a finished 16:9 film?** Pick one of the six starters below: [SaaS launch](#the-169-saas-launch-film), [Vox explainer](#starter-vox-explainer-169-long-form), [Transfusion launch](#starter-transfusion-169), [Cut Paper](#starter-cut-paper-169), [On Your Marks](#starter-on-your-marks-169), or [Dark Clay](#starter-dark-clay-169).
 
 ---
 
@@ -305,3 +305,37 @@ python starters/playwright-ffmpeg/render.py ./my-film/starters/on-your-marks-16x
 - **Your own clip:** run `npx ai-video-library add theme-style-on-your-marks ./my-film` too. It brings the guide and `frames.py`, which turns a video into frames and cuts the speaker out. The steps are in the [theme guide](../themes/styles/on-your-marks/THEME.md).
 - **Timing:** the sound file is made for these scene starts. If you move them, use `music/on-your-marks.mp3` and place sounds from `sfx/synth/` on your cuts.
 - **Before you publish:** the speaker, the runner and the words in the sample are made up. Replace them.
+
+---
+
+<a id="starter-dark-clay-169"></a>
+
+## The 16:9 Dark Clay film
+
+[`dark-clay-16x9/index.html`](dark-clay-16x9/index.html) is a 37-second launch film for an AI model or a product, in clay, at 1920x1080, with music and sound effects in one file. It works without a voice.
+
+```bash
+npx ai-video-library add starter-dark-clay-16x9 ./my-film
+# or
+python skill/scripts/lib.py use starter-dark-clay-16x9 ./my-film
+
+python starters/playwright-ffmpeg/render.py ./my-film/starters/dark-clay-16x9/index.html film.mp4 --jpeg --gpu
+```
+
+**Keep `--gpu`.** The clay is 3D and drawn by your graphics card. Without the flag a frame can take a minute. With built-in laptop graphics the whole film takes around 10 minutes.
+
+Open `./my-film/starters/dark-clay-16x9/index.html` and change `CONFIG`. Each scene is one line, and `at` is in beats:
+
+| Scene | Beat | Starts | `type` | What you change |
+|---|---:|---:|---|---|
+| Name, and the claim that lands on it | 1 | 0.5 s | `name` | `word`, `claim` |
+| A date that slipped | 8 | 4.4 s | `date` | `month`, `day`, `year`, `crush` |
+| A wall of chips | 16 | 8.7 s | `chips` | `label`, `count`, `unit`, `then` |
+| Scores and a rank | 24 | 13.1 s | `chart` | `bars`, `mark`, `rank`, `source` |
+| A quote and its small print | 35 | 19.1 s | `bubble` | `quote`, `by`, `print`, `source` |
+| A share, in balls | 44 | 24.0 s | `balls` | `lit`, `words`, `by`, `then` |
+| Prices | 52 | 28.4 s | `price` | `models`, `unit`, `currency` |
+| The verdict | 59 | 32.2 s | `name` | `word`, `ask`, `answer` |
+
+- **Timing:** the sound file is made for these scene starts. If you move them, use `music/funk-pop-slap-bass.mp3` and place sounds from `sfx/synth/` on your beats.
+- **Before you publish:** Lump 2, its rivals and every score, price, date and quote are made up. Replace them, and check each one against its source.

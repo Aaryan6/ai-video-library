@@ -1,0 +1,7 @@
+/* Dark Clay: clay letters and props in a dark room, one warm lamp. 1920x1080 stage.
+   The picture is drawn on a canvas by dark-clay.js, which takes its colours from CONFIG.colors. The variables here are for anything you add on top in HTML. */
+@font-face { font-family: "Dark Clay"; src: url("../../../assets/fonts/rubik-latin-900-normal.woff2") format("woff2"); font-weight: 900; font-display: block; }
+:root { --dc-black: #0b0b10; --dc-night: #0a1030; --dc-wine: #2a0810; --dc-pine: #051d17; --dc-plum: #1b0a2a; --dc-white: #fbf3e4; --dc-red: #e5432d; --dc-yellow: #ffcb2e; --dc-tan: #c9a98a; --dc-steel: #8d93a5; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--dc-black); }
+.dc-stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--dc-black); font-family: "Dark Clay", system-ui, sans-serif; }
