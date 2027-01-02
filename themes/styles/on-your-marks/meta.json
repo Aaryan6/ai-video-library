@@ -1,0 +1,53 @@
+{
+  "id": "theme-style-on-your-marks",
+  "group": "styles",
+  "slug": "on-your-marks",
+  "title": "On Your Marks",
+  "channels": [
+    "all"
+  ],
+  "status": "approved",
+  "default": false,
+  "type": "talking-head",
+  "bestFor": "Speeches, podcast clips and talking heads that should give goosebumps: motivation, founder stories, launches. Wide or upright",
+  "desc": "A speech cut like a sports campaign. Red, bone and black, a cut-out speaker in a deep red room, huge slanted words behind and beside the head, a silent line on black, sparks that turn into a runner, and a launch on the last words.",
+  "palette": [
+    "#FF4214",
+    "#FFEFD5",
+    "#0B0909"
+  ],
+  "how": "Copy starters/on-your-marks-16x9 and change CONFIG. For real footage, run themes/styles/on-your-marks/frames.py to cut the speaker out. THEME.md has the steps.",
+  "spec": "themes/styles/on-your-marks/THEME.md",
+  "preview": "themes/styles/on-your-marks/preview.html",
+  "sample": null,
+  "previews": [
+    "themes/styles/on-your-marks/previews/01-sheet.jpg",
+    "themes/styles/on-your-marks/previews/02-launch.jpg",
+    "themes/styles/on-your-marks/previews/03-behind.jpg",
+    "themes/styles/on-your-marks/previews/04-sparks.jpg",
+    "themes/styles/on-your-marks/previews/05-upright.jpg"
+  ],
+  "tags": [
+    "talking-head",
+    "speech",
+    "podcast",
+    "sports",
+    "campaign",
+    "motivational",
+    "cinematic",
+    "duotone",
+    "red",
+    "anton",
+    "behind-subject",
+    "cut-out",
+    "sparks",
+    "particles",
+    "runner",
+    "captions",
+    "film-grain",
+    "16:9",
+    "9:16",
+    "music",
+    "reusable"
+  ]
+}

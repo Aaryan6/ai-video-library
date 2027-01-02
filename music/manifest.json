@@ -633,5 +633,29 @@
       "tension",
       "thriller"
     ]
+  },
+  "music/on-your-marks.mp3": {
+    "id": "mus-on-your-marks",
+    "slug": "on-your-marks",
+    "title": "On Your Marks",
+    "mood": "epic",
+    "prompt": "An original instrumental score for an emotional cinematic sprint campaign. Starts in motion. A vulnerable, hopeful, huge build, hair-raising euphoric payoff. Intimate felt piano, urgent staccato string pulse, immersive rich analogue synths, huge soaring legato strings and arena-sized low percussion. Substantial low end. Polished wide soundtrack with room for dialogue. No voices. 120 BPM. Sections: 0 to 3 s sub impact and echoing piano, 3 to 10.5 s rising strings and drums, 10.5 to 14 s falls to near silence, 14 to 17 s swell, 17 to 24 s full strings and pounding drums, a short pause, then a huge hit. Made with OpenAI audio generation. The biggest hit is at 25.03 s, then the full drums run on to a hard stop at 28.03 s. Put the line that matters in the quiet part from 12 to 15 s.",
+    "tags": [
+      "120bpm",
+      "ai-generated",
+      "build",
+      "cinematic",
+      "drop",
+      "epic",
+      "inspiring",
+      "instrumental",
+      "orchestral",
+      "piano",
+      "silence",
+      "speech",
+      "sports",
+      "strings",
+      "trailer"
+    ]
   }
 }
