@@ -250,6 +250,8 @@ def build_themes() -> list[dict]:
             **(frame(ph) if preview_rel else {k: m[k] for k in ("aspect", "width", "height") if k in m}),
             # Coming-soon themes ("pro" in meta.json): only the facts, stills and a hosted film are here. The code is not in this repo.
             **({"pro": True, "video": m["video"], "includes": m.get("includes", []), "dur": m.get("duration", 0)} if m.get("pro") else {}),
+            # A real film edited in this theme. It is hosted outside the repo, only its links are here.
+            **({"example": m["example"]} if m.get("example") else {}),
             "path": preview_rel or spec_rel,
             "spec": spec_rel,
             "specText": spec_text,

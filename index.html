@@ -476,7 +476,7 @@ html:not(.locked):has(.brief[open]){overflow:hidden;scrollbar-gutter:stable}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:var(--paper);color:#161616;font-weight:600;padding:11px 20px;border-radius:99px;opacity:0;pointer-events:none;transition:.18s;z-index:60;max-width:min(560px,92vw)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .box{position:fixed;inset:0;background:rgba(10,10,10,.94);display:none;place-items:center;z-index:50;cursor:zoom-out}
-.box.show{display:grid}.box img{max-width:94vw;max-height:94vh}
+.box.show{display:grid}.box img{max-width:94vw;max-height:94vh}.box video{width:min(94vw,calc(90vh*16/9));max-height:90vh;background:#000;cursor:default}.box.film img{display:none}
 
 @media (max-width:1180px){
   .ai-btn .lbl{display:none}
@@ -1133,7 +1133,7 @@ function guidePage(){
     <section class="g-sec">
       <h2>Good to know</h2>
       <div class="g-faq">
-        <details><summary>Are the people in the previews real creators?</summary><p>No. Every presenter shown in captions, animations, and themes is a generated fictional stand-in. Swap those image paths for your own footage or cutout plates.</p></details>
+        <details><summary>Are the people in the previews real creators?</summary><p>No. Every presenter shown in captions, animations, and themes is a generated fictional stand-in. The one exception is a film marked <b>On a real video</b>: that is a real video edited in the style, and it is not part of the download. Swap those image paths for your own footage or cutout plates.</p></details>
         <details><summary>Can I use these in client or commercial videos?</summary><p>Yes. All original HTML/CSS/GSAP templates, themes, captions, CLI scripts, synthesized SFX, and AI instrumental music are MIT licensed (coming-soon themes are shown as films and stills only, without code). Bundled third-party files (such as GSAP, web fonts, and CC0/public-domain photos in <code>assets/round-photos/</code>) keep their respective licenses listed in the repo README.</p></details>
         <details><summary>Do I need to clone the whole GitHub repo?</summary><p>No. Installing via <code>npx skills add Aaryan6/skills --skill ai-video-library</code> or using the Node CLI downloads only the pieces you actually use. Cloning the repo is only needed for offline browsing or contributing new items.</p></details>
         <details><summary>How do I get newly added pieces later?</summary><p>In zero-clone mode, the catalog refreshes automatically every hour (or anytime you run <code>lib.py update</code> or pass <code>--refresh</code>). Skill instructions are never overwritten silently: run <code>lib.py update --preview</code> to inspect diffs first.</p></details>
@@ -1459,6 +1459,10 @@ function stageHtml(it){
 }
 const copyRow = (text, label, said) => `<div class="path"><span>${esc(text)}</span><button class="ic" data-act="copy" data-text="${esc(text)}"${said ? ` data-said="${said}"` : ""} aria-label="${label}" title="Copy">${I.copy}</button></div>`;
 
+/* a real video edited in this theme, hosted outside the repo */
+const exampleBlock = (it, x) => `<div class="sect filmbox"><h3>On a real video</h3><button class="filmshot" data-act="watch" data-id="${it.id}" aria-label="Watch ${esc(x.title)}"><img src="${esc(x.poster)}" alt=""><span>${I.play}Watch the edit</span></button>
+  <p><b>${esc(x.title)}</b>, ${len(x.duration)} with sound. ${esc(x.note)}</p></div>`;
+
 /* a theme's finished film, at the top of its page with its own prompt and command */
 const filmBlock = f => `<div class="sect filmbox"><h3>Full film</h3><button class="filmshot" data-act="open" data-id="${f.id}" aria-label="Watch ${esc(f.title)}"><img src="${esc(f.poster)}" alt=""><span>${I.play}Watch the film</span></button>
   <p><b>${esc(f.title)}</b>, ${len(f.dur)}${f.audio ? " with sound" : ""}. Every scene and cut in one page, ready to reword and render.</p>
@@ -1496,6 +1500,7 @@ function itemPanel(it){
   <div class="pbody" tabindex="-1">
     <div><h2 class="ptitle">${esc(it.title)}${it.pro ? `<span class="pro">Coming soon</span>` : ""}</h2>${s === "skills" ? `<div class="sk-meta"><span class="sk-slug">/${esc(it.slug)}</span><span>By ${esc(it.author)}</span></div>` : ""}</div>
     ${it.desc || it.bestFor ? `<p class="lead">${esc(it.desc || it.bestFor)}</p>` : ""}
+    ${it.example ? exampleBlock(it, it.example) : ""}
     ${film ? filmBlock(film) : ""}
     ${it.pro ? `${accessForm(it.id)}
     <div class="sect"><h3>What you get</h3><ul class="inc">${it.includes.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : `<div class="acts2"><button class="btn go" data-act="copyprompt" data-id="${it.id}">${I.copy}<span>Copy ${s === "skills" ? "install" : "AI"} prompt</span></button>${second}</div>`}
@@ -1678,6 +1683,13 @@ const ACT = {
   briefclose: () => $("#brief").close(),
   copyprompt: d => { const it = byId[d.id]; copy(itemPrompt(it), d.id === "starter-saas-launch-16x9" ? "Prompt copied. Add your product URL when you paste it" : "Prompt copied. Paste it into your AI agent"); phTrack("item_copy", {id:d.id, section:it?.section, kind:"prompt"}); },
   zoom: d => { $("#box img").src = d.src; $("#box").classList.add("show"); },
+  watch: d => {
+    const x = byId[d.id].example, box = $("#box"), v = Object.assign(document.createElement("video"), {src:x.film, poster:x.poster, controls:true, playsInline:true});
+    v.setAttribute("aria-label", x.title); v.onclick = e => e.stopPropagation();
+    box._resume = tlState.playing; toLive("pause"); au.pause();
+    box.append(v); box.classList.add("show", "film"); v.focus({preventScroll:true}); v.play().catch(() => {});
+    phTrack("example_watch", {id:d.id});
+  },
 };
 function btnText(el){
   const clone = el.cloneNode(true);
@@ -1825,7 +1837,14 @@ const pn = $("#panel");
 pn.addEventListener("touchstart", e => { if (innerWidth <= 980 && pn.scrollTop < 4 && e.target.closest(".ptop") && !e.target.closest("button,a")) dragY = e.touches[0].clientY; }, {passive:true});
 pn.addEventListener("touchmove", e => { if (dragY != null) pn.style.transform = `translateY(${Math.max(0, e.touches[0].clientY - dragY)}px)`; }, {passive:true});
 pn.addEventListener("touchend", e => { if (dragY == null) return; const dy = e.changedTouches[0].clientY - dragY; dragY = null; if (dy > 90) close(); else pn.style.transform = ""; });
-$("#box").onclick = () => $("#box").classList.remove("show");
+function unbox(){
+  const box = $("#box"), v = box.querySelector("video");
+  box.classList.remove("show", "film");
+  if (!v) return;
+  v.pause(); v.remove(); if (box._resume) toLive("play");
+  $("[data-act=watch]")?.focus({preventScroll:true});
+}
+$("#box").onclick = unbox;
 /* a press that starts and ends outside the dialog closes it; dragging a text selection out does not */
 let pressedOut = false;
 $("#brief").onpointerdown = e => { pressedOut = e.target === e.currentTarget; };
@@ -1833,7 +1852,8 @@ $("#brief").onclick = e => { if (pressedOut && e.target === e.currentTarget) e.c
 function key(e){
   if (e.ctrlKey || e.metaKey || e.altKey || $("#brief").open) return; /* the dialog handles its own Esc */
   const k = e.key, typing = e.target.matches("input:not([type=range]),textarea,select"), onBtn = e.target.matches("button,summary,a"), it = byId[panel?.id];
-  if (k === "Escape"){ if ($("#box").classList.contains("show")) $("#box").classList.remove("show"); else if (panel) close(); else if (typing) e.target.blur(); return; }
+  if (k === "Escape"){ if ($("#box").classList.contains("show")) unbox(); else if (panel) close(); else if (typing) e.target.blur(); return; }
+  if ($("#box").classList.contains("film")) return; /* keys belong to the video */
   if (typing || e.target.matches("input[type=range]") && /^Arrow/.test(k)) return;
   if (it){
     if (k === "ArrowRight" || k === "ArrowLeft"){ e.preventDefault(); step(k === "ArrowRight" ? 1 : -1); }
