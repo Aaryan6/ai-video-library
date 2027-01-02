@@ -283,3 +283,25 @@ Open `./my-film/starters/cut-paper-16x9/index.html` and change the words in `CON
 | 22.3 s | Same prompt. |
 | 24.3 s | AI Video Library. |
 | 26.1 s | Free, and open source. |
+
+---
+
+<a id="starter-on-your-marks-169"></a>
+
+## The On Your Marks film (16:9 or 9:16)
+
+[`on-your-marks-16x9/index.html`](on-your-marks-16x9/index.html) turns a speech or podcast clip into a 29-second film that feels like a sports campaign, with music and sound effects.
+
+```bash
+npx ai-video-library add starter-on-your-marks-16x9 ./my-film
+# or
+python skill/scripts/lib.py use starter-on-your-marks-16x9 ./my-film
+
+python starters/playwright-ffmpeg/render.py ./my-film/starters/on-your-marks-16x9/index.html film.mp4 --jpeg
+```
+
+- **Words, pictures and times:** all in `CONFIG`. Each scene is one line.
+- **Upright:** change `data-width` to `1080` and `data-height` to `1920` on the stage. The words move to fit. Check `x` and `y` on the photos.
+- **Your own clip:** run `npx ai-video-library add theme-style-on-your-marks ./my-film` too. It brings the guide and `frames.py`, which turns a video into frames and cuts the speaker out. The steps are in the [theme guide](../themes/styles/on-your-marks/THEME.md).
+- **Timing:** the sound file is made for these scene starts. If you move them, use `music/on-your-marks.mp3` and place sounds from `sfx/synth/` on your cuts.
+- **Before you publish:** the speaker, the runner and the words in the sample are made up. Replace them.

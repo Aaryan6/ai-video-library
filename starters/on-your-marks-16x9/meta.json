@@ -1,0 +1,37 @@
+{
+  "id": "starter-on-your-marks-16x9",
+  "slug": "on-your-marks-16x9",
+  "title": "On Your Marks Film",
+  "file": "index.html",
+  "poster": "poster.jpg",
+  "duration": 29.4,
+  "posterAt": 25.6,
+  "audio": true,
+  "theme": "theme-style-on-your-marks",
+  "bestFor": "Turning a speech, podcast clip or talking head into a 30 second film that feels like a sports campaign",
+  "desc": "Eighteen shots on a 120 beats per minute score: fingers on the line, a cut-out speaker in a red room, words behind and beside the head, a number, a silent line on black, sparks that become a runner, a launch, and a foot that lands. All words, pictures and times are in one CONFIG block. Set the stage to 1080 by 1920 for an upright film.",
+  "ask": "ask me for my clip (or a photo of the speaker), which part to use, and if I want it wide or upright. Get word times from the clip, also add theme-style-on-your-marks, read its THEME.md before choosing the big lines, and cut the speaker out with its frames.py. The sample speaker and words are made up, so leave none of them in. If scene times change, use music/on-your-marks.mp3 and place sounds from sfx/synth on the new cuts",
+  "palette": [
+    "#FF4214",
+    "#FFEFD5",
+    "#0B0909"
+  ],
+  "tags": [
+    "talking-head",
+    "speech",
+    "podcast",
+    "sports",
+    "campaign",
+    "motivational",
+    "cinematic",
+    "red",
+    "sparks",
+    "captions",
+    "16:9",
+    "9:16",
+    "film",
+    "starter",
+    "music",
+    "sound"
+  ]
+}
