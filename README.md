@@ -56,7 +56,7 @@ npx ai-video-library add cap-amber-skewed-glow ./my-video
 | **Assets** | `assets/<pack>/` | Collage cutouts, cartoon people, and round photos for match cuts |
 | **Sound effects** | `sfx/synth/` | Code-synthesized MP3 effects (+ `make_sfx.py` generator) |
 | **Music** | `music/` | AI-generated instrumental tracks + generation prompts |
-| **Starters** | `starters/<slug>/` | Six complete films with sound, including the square animated short [Under One Hat](starters/under-one-hat/) |
+| **Starters** | `starters/<slug>/` | Seven complete films with sound, including the square animated short [Under One Hat](starters/under-one-hat/) |
 | **AI Skill** | `skill/` | Portable `SKILL.md`, `DESIGN-TIPS.md`, and `scripts/lib.py` CLI |
 | **Skills that make videos** | `skills/skills.json` | Links to skills in [Aaryan6/skills](https://github.com/Aaryan6/skills) and tested community skills |
 

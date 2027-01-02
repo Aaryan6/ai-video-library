@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Dark Clay: Price Balls</title>
+<script>window.__timelines = window.__timelines || {};</script>
+<link rel="stylesheet" href="../../../themes/styles/dark-clay/theme.css" />
+</head>
+<body>
+<div id="stage" class="dc-stage" data-composition-id="dc-price-balls" data-start="0" data-duration="3.8" data-fps="30" data-width="1920" data-height="1080"></div>
+<script src="../../../assets/vendor/gsap.min.js"></script>
+<script src="../../../themes/styles/dark-clay/dark-clay.js"></script>
+<script>
+(function () {
+  /* The area of each ball is the price, so sizes can be compared by eye. Every option is listed at the top of themes/styles/dark-clay/dark-clay.js. */
+  const CONFIG = {
+    duration: 3.8,
+    beat: 60 / 110,                                        // seconds per beat. Every "at" below is in beats
+    scenes: [
+      { at: 0, type: "price", currency: "$", unit: "per million tokens",
+        models: [{ name: "Lump 2", in: 1, out: 4, mark: true }, { name: "Marble", in: 3, out: 15 }] },
+    ],
+  };
+  const tl = gsap.timeline({ paused: true });
+  DC.run(document.getElementById("stage"), tl, CONFIG).then(() => { window.__timelines["dc-price-balls"] = tl; });   // ready once the clay is made, about a second
+})();
+</script>
+<script src="../../../animations/embed.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+{
+  "id": "theme-style-dark-clay",
+  "group": "styles",
+  "slug": "dark-clay",
+  "title": "Dark Clay",
+  "channels": [
+    "all"
+  ],
+  "status": "approved",
+  "default": false,
+  "type": "saas",
+  "bestFor": "AI model and product launches, reviews, fact checks and yearly numbers, told with facts instead of screenshots. 16:9",
+  "desc": "Claymation drawn in code. One lump of clay in a dark room turns into a name, a calendar, a wall of chips, a score chart, a speech bubble and a price, and heavy slabs land on things and flatten them. Needs a graphics card to render.",
+  "palette": [
+    "#0B0B10",
+    "#FBF3E4",
+    "#E5432D",
+    "#FFCB2E"
+  ],
+  "how": "Copy starters/dark-clay-16x9 and change CONFIG. Render with --gpu. THEME.md has the steps.",
+  "spec": "themes/styles/dark-clay/THEME.md",
+  "preview": "themes/styles/dark-clay/preview.html",
+  "sample": null,
+  "previews": [
+    "themes/styles/dark-clay/previews/01-sheet.jpg",
+    "themes/styles/dark-clay/previews/02-burst.jpg",
+    "themes/styles/dark-clay/previews/03-crush.jpg",
+    "themes/styles/dark-clay/previews/04-wall.jpg",
+    "themes/styles/dark-clay/previews/05-chart.jpg"
+  ],
+  "tags": [
+    "launch",
+    "ai-model",
+    "model-launch",
+    "product-launch",
+    "review",
+    "fact-check",
+    "benchmark",
+    "clay",
+    "claymation",
+    "stop-motion",
+    "3d",
+    "webgl",
+    "dark",
+    "typography",
+    "rubik",
+    "numbers",
+    "16:9",
+    "faceless",
+    "music",
+    "reusable"
+  ]
+}

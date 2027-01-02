@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Dark Clay: Crushed Year Calendar</title>
+<script>window.__timelines = window.__timelines || {};</script>
+<link rel="stylesheet" href="../../../themes/styles/dark-clay/theme.css" />
+</head>
+<body>
+<div id="stage" class="dc-stage" data-composition-id="dc-crushed-date" data-start="0" data-duration="4.6" data-fps="30" data-width="1920" data-height="1080"></div>
+<script src="../../../assets/vendor/gsap.min.js"></script>
+<script src="../../../themes/styles/dark-clay/dark-clay.js"></script>
+<script>
+(function () {
+  /* Only the digits that differ get squashed. Leave crush out for a plain date. Every option is listed at the top of themes/styles/dark-clay/dark-clay.js. */
+  const CONFIG = {
+    duration: 4.6,
+    beat: 60 / 110,                                        // seconds per beat. Every "at" below is in beats
+    scenes: [
+      { at: 0, type: "date", month: "MAR", day: "31", year: "2025", crush: "2026", crushAt: 5 },
+    ],
+  };
+  const tl = gsap.timeline({ paused: true });
+  DC.run(document.getElementById("stage"), tl, CONFIG).then(() => { window.__timelines["dc-crushed-date"] = tl; });   // ready once the clay is made, about a second
+})();
+</script>
+<script src="../../../animations/embed.js"></script>
+</body>
+</html>

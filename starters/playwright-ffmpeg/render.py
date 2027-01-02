@@ -2,12 +2,13 @@
 with Playwright + FFmpeg. No video framework required.
 
 Usage:
-  python render.py path/to/caption.html out.mp4 [--fps 30] [--duration 3.6] [--audio voice.mp3] [--transparent] [--jpeg]
+  python render.py path/to/caption.html out.mp4 [--fps 30] [--duration 3.6] [--audio voice.mp3] [--transparent] [--jpeg] [--gpu]
   python render.py path/to/film/index.html mix.wav      sound only: the page's own <audio> elements mixed to one file
 
 Pages can carry their own sound: every <audio data-start data-duration data-media-start data-volume> element inside
 the stage is mixed into the video. Pass --audio to use one finished track instead, or --silent for no sound.
 --jpeg captures frames as JPEG (quality 100), several times faster on grainy or photographic pages (no alpha).
+--gpu draws with the graphics card. Needed for WebGL pages such as Dark Clay, which are far too slow without it.
 """
 from __future__ import annotations
 
@@ -43,8 +44,10 @@ def mix_audio(cues: list[dict], duration: float, out: Path) -> None:
     subprocess.run(cmd, check=True)
 
 
-def launch(pw):
+def launch(pw, gpu: bool = False):
     args = ["--allow-file-access-from-files"]
+    if gpu:
+        args += ["--ignore-gpu-blocklist", "--enable-gpu"] + (["--use-angle=d3d11"] if sys.platform == "win32" else [])
     try:
         return pw.chromium.launch(args=args)
     except Exception:  # Playwright's own Chromium is not installed: use the Chrome on this computer
@@ -60,6 +63,7 @@ def render(
     transparent: bool = False,
     silent: bool = False,
     jpeg: bool = False,
+    gpu: bool = False,
 ) -> None:
     if jpeg and transparent:
         sys.exit("--jpeg has no alpha channel; drop it when using --transparent")
@@ -68,7 +72,7 @@ def render(
         sys.exit(f"HTML file not found: {html_file}")
 
     with sync_playwright() as pw:
-        browser = launch(pw)
+        browser = launch(pw, gpu)
         page = browser.new_page(viewport={"width": 1080, "height": 1920}, device_scale_factor=1)
         page.goto(html_file.as_uri() + "#play=0", wait_until="load")
 
@@ -177,8 +181,9 @@ def main() -> None:
     ap.add_argument("--silent", action="store_true", help="Ignore the sound placed on the page")
     ap.add_argument("--transparent", action="store_true", help="Render with alpha channel (.webm or .mov)")
     ap.add_argument("--jpeg", action="store_true", help="Capture frames as JPEG: much faster, no alpha")
+    ap.add_argument("--gpu", action="store_true", help="Draw with the graphics card, for WebGL pages")
     args = ap.parse_args()
-    render(args.html, args.output, args.fps, args.duration, args.audio, args.transparent, args.silent, args.jpeg)
+    render(args.html, args.output, args.fps, args.duration, args.audio, args.transparent, args.silent, args.jpeg, args.gpu)
 
 
 if __name__ == "__main__":
