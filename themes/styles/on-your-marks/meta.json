@@ -20,6 +20,13 @@
   "spec": "themes/styles/on-your-marks/THEME.md",
   "preview": "themes/styles/on-your-marks/preview.html",
   "sample": null,
+  "example": {
+    "title": "Zuckerberg at Harvard, 2017",
+    "note": "The edit this theme was made from. Fan edit, not made with or endorsed by the speaker. The film itself is not part of the download.",
+    "film": "https://media.byap.dev/examples/on-your-marks-zuckerberg.mp4",
+    "poster": "https://media.byap.dev/examples/on-your-marks-zuckerberg.jpg",
+    "duration": 29.4
+  },
   "previews": [
     "themes/styles/on-your-marks/previews/01-sheet.jpg",
     "themes/styles/on-your-marks/previews/02-launch.jpg",
